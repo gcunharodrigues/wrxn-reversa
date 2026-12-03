@@ -68,6 +68,7 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
 | `engines` | string[] | Engines configuradas (ex: `["claude-code", "codex"]`) |
 | `agents` | string[] | Agentes instalados |
 | `created_files` | string[] | Todos os arquivos criados pelo Reversa (para uninstall seguro) |
+| `entry_blocks` | object | Arquivo → `{ mode: created \| merged \| skipped, sha256 }`: blocos do Reversa em arquivos compartilhados (`AGENTS.md`, `GEMINI.md`…) |
 
 ## Fases válidas
 

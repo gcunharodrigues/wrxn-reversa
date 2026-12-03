@@ -8,13 +8,13 @@ Reversa works with the leading AI engines on the market. The installer automatic
 
 | Engine | File created | Skills path | How to activate |
 |--------|-------------|-------------|-----------------|
-| **Claude Code** ⭐ | `CLAUDE.md` | `.claude/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
+| **Claude Code** ⭐ | `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
 | **Codex** ⭐ | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
-| **Cursor** ⭐ | `.cursorrules` | `.agents/skills/reversa-*/` | `/reversa` |
+| **Cursor** ⭐ | `.cursor/rules/reversa.mdc` | `.agents/skills/reversa-*/` | `/reversa` |
 | **Gemini CLI** | `GEMINI.md` | `.agents/skills/reversa-*/` | `/reversa` |
 | **Windsurf** | `.windsurfrules` | `.agents/skills/reversa-*/` | `/reversa` |
 | **Antigravity** | `AGENTS.md` | `.agents/skills/reversa-*/` | `/reversa` |
-| **Kiro** | (none) | `.kiro/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
+| **Kiro** | `.kiro/steering/reversa.md` | `.kiro/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
 | **Opencode** | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
 | **Hermes** | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
 | **Cline** | `.clinerules` | `.agents/skills/reversa-*/` | `/reversa` |
@@ -28,6 +28,8 @@ Reversa works with the leading AI engines on the market. The installer automatic
 ## Claude Code
 
 The most tested engine with the best support. Uses native slash commands, making activation intuitive. Reversa creates files in both `.claude/skills/` and `.agents/skills/` (for compatibility with other engines that may be added later).
+The routing card goes to `.claude/rules/reversa.md`, so Claude Code keeps loading your own `AGENTS.md`.
+`update` removes the Reversa text from a `CLAUDE.md` written by older versions and keeps your own text.
 
 ---
 
@@ -39,7 +41,7 @@ Fully compatible. Since Codex doesn't use slash commands, activation is by the a
 
 ## Cursor
 
-Compatible via `.cursorrules`. Cursor reads the rules from this file and the agents are available as skills.
+Compatible via `.cursor/rules/reversa.mdc` (`alwaysApply: true`). `update` moves the Reversa text out of an older `.cursorrules`.
 
 ---
 
@@ -57,7 +59,7 @@ Google's agentic development platform, released in November 2025. Reads `AGENTS.
 
 ## Kiro
 
-Amazon's agentic IDE. Kiro natively discovers skills in `.kiro/skills/`, no steering document required. The installer places agents in `.kiro/skills/` (and also in `.agents/skills/` for compatibility with other engines). Activation is via `/reversa` or auto-discovery from the skill description.
+Amazon's agentic IDE. Kiro natively discovers skills in `.kiro/skills/`. The installer places agents in `.kiro/skills/` (and also in `.agents/skills/` for compatibility with other engines) and writes the routing card to `.kiro/steering/reversa.md`. Activation is via `/reversa` or auto-discovery from the skill description.
 
 ---
 
@@ -101,6 +103,10 @@ AWS AI CLI. Uses rules in `.amazonq/rules/` to instruct the agent per project. T
 
 ## Multiple engines in the same project
 
-You can have all engines installed at the same time. Agents in `.agents/skills/` are shared by all of them. The installer creates the specific entry files for each engine without conflict.
+You can have all engines installed at the same time. Agents in `.agents/skills/` are shared by all of them.
+Every install also writes `.agents/rules/reversa.md` (`alwaysApply: true`), read by OMP and other harnesses that use `.agents/rules/`.
+In a shared file (`AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `CONVENTIONS.md`, `.windsurfrules`, `.clinerules`, `.roorules`), Reversa writes one block between `<!-- reversa:begin … -->` and `<!-- reversa:end -->`.
+`update` replaces only that block, and only if you did not edit it. `uninstall` removes only that block. Your text outside it never changes.
+If you answer "Skip" for a file, Reversa records it and does not ask again.
 
 If you work in a team where each person uses a different engine, this works normally: everyone uses their engine's entry file, but all agents are in the same place.

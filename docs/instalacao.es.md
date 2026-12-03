@@ -22,7 +22,7 @@ El instalador hace todo esto por ti:
 2. Pregunta qué **Teams** de agentes instalar. `Reversa Agents Core` y `Bug Agents` siempre están incluidos, no entran en la selección; `Migration Agents`, `Code Forward Agents`, `Code New Project Agents`, `Documentation Agents` y `Pricing and Size Agents` vienen marcados; `Translators N8N->Specs->Python` queda desmarcado por defecto. El CLI expande cada Team elegido en sus agentes y resuelve por sí solo las dependencias entre Teams (elegir `Code New Project Agents` trae también `Code Forward Agents`, donde sus specs continúan)
 3. Recopila el nombre del proyecto, idioma y preferencias
 4. Copia los agentes a `.agents/skills/` y `.claude/skills/` (para Claude Code)
-5. Crea el archivo de entrada del motor (`CLAUDE.md`, `AGENTS.md`, etc.)
+5. Escribe la tarjeta de enrutamiento de cada motor (`.claude/rules/reversa.md`, `.agents/rules/reversa.md` o un bloque marcado en `AGENTS.md`, etc.)
 6. Crea la estructura `.reversa/` con estado, configuración y plan
 7. Genera el manifiesto SHA-256 para actualizaciones seguras en el futuro
 
@@ -37,13 +37,14 @@ proyecto-heredado/
 ├── .reversa/               ← estado, config y contexto del análisis
 ├── .agents/skills/         ← agentes universales (todos los motores)
 ├── .claude/skills/         ← mirror para Claude Code
-├── CLAUDE.md               ← punto de entrada para Claude Code (si se detecta)
-├── AGENTS.md               ← punto de entrada para Codex (si se detecta)
+├── .claude/rules/reversa.md ← tarjeta de enrutamiento de Claude Code (si se elige)
+├── .agents/rules/reversa.md ← tarjeta de enrutamiento de OMP y otros harnesses
+├── AGENTS.md               ← bloque marcado de Reversa para Codex (si se elige)
 └── _reversa_sdd/           ← donde se generarán las specs (vacío inicialmente)
 ```
 
 !!! success "Tus archivos quedan intactos"
-    El instalador **solo crea archivos nuevos**. Nunca modifica ni elimina ningún archivo existente en tu proyecto.
+    El instalador crea archivos nuevos. En un archivo de instrucciones existente solo agrega un bloque marcado de Reversa, y solo si eliges "Merge". Nunca elimina tus archivos.
 
 ---
 

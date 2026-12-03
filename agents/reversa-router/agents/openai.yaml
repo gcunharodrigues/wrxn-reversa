@@ -1,0 +1,3 @@
+interface:
+  display_name: "Reversa Router"
+  short_description: "Diz onde o projeto está e qual skill do Reversa vem a seguir"

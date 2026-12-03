@@ -49,7 +49,7 @@ The installer will:
 2. Ask which agents to install — all selected by default
 3. Collect project name, language, and preferences
 4. Copy agents to `.agents/skills/` (and `.claude/skills/` for Claude Code)
-5. Create the engine entry file (`CLAUDE.md`, `AGENTS.md`, etc.)
+5. Write the routing card for each engine (`.claude/rules/reversa.md`, `.agents/rules/reversa.md`, or a marked block in `AGENTS.md`, etc.)
 6. Create the `.reversa/` structure with state, configuration, and plan
 7. Generate SHA-256 manifest for safe updates
 
@@ -63,7 +63,7 @@ The installer will:
 > [!IMPORTANT]
 > ### 🔒 Guaranteed immutability of the legacy project
 >
-> The installer only creates new files (`CLAUDE.md`, `AGENTS.md`, `.agents/skills/`, etc.) and **never modifies or deletes any existing file** in your project. During analysis, agents operate under a strict and inviolable directive: **all writes are restricted to `.reversa/` and `_reversa_sdd/`** — no other file in your project is touched.
+> The installer creates new files (`.claude/rules/reversa.md`, `.agents/rules/reversa.md`, `.agents/skills/`, etc.). In an existing instruction file such as `AGENTS.md` it only adds a marked Reversa block, and only if you choose "Merge"; it **never deletes any existing file** in your project. During analysis, agents operate under a strict and inviolable directive: **all writes are restricted to `.reversa/` and `_reversa_sdd/`** — no other file in your project is touched.
 
 > [!CAUTION]
 > ### 💾 Back up your project before starting
@@ -416,13 +416,13 @@ Every statement in the specs is marked with:
 
 | Engine | File created | Skills path | Activation |
 |--------|-------------|-------------|------------|
-| Claude Code ⭐ | `CLAUDE.md` | `.claude/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
+| Claude Code ⭐ | `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
 | Codex ⭐ | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
-| Cursor ⭐ | `.cursorrules` | `.agents/skills/reversa-*/` | `/reversa` |
+| Cursor ⭐ | `.cursor/rules/reversa.mdc` | `.agents/skills/reversa-*/` | `/reversa` |
 | Gemini CLI | `GEMINI.md` | `.agents/skills/reversa-*/` | `/reversa` |
 | Windsurf | `.windsurfrules` | `.agents/skills/reversa-*/` | `/reversa` |
 | Antigravity | `AGENTS.md` | `.agents/skills/reversa-*/` | `/reversa` |
-| Kiro | (none) | `.kiro/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
+| Kiro | `.kiro/steering/reversa.md` | `.kiro/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
 | Opencode | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
 | Hermes | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
 | Cline | `.clinerules` | `.agents/skills/reversa-*/` | `/reversa` |

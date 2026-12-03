@@ -8,13 +8,13 @@ Reversa funciona con los principales motores de IA del mercado. El instalador de
 
 | Motor | Archivo creado | Skills path | Cómo activar |
 |-------|---------------|-------------|--------------|
-| **Claude Code** ⭐ | `CLAUDE.md` | `.claude/skills/reversa-*/` y `.agents/skills/reversa-*/` | `/reversa` |
+| **Claude Code** ⭐ | `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` y `.agents/skills/reversa-*/` | `/reversa` |
 | **Codex** ⭐ | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
-| **Cursor** ⭐ | `.cursorrules` | `.agents/skills/reversa-*/` | `/reversa` |
+| **Cursor** ⭐ | `.cursor/rules/reversa.mdc` | `.agents/skills/reversa-*/` | `/reversa` |
 | **Gemini CLI** | `GEMINI.md` | `.agents/skills/reversa-*/` | `/reversa` |
 | **Windsurf** | `.windsurfrules` | `.agents/skills/reversa-*/` | `/reversa` |
 | **Antigravity** | `AGENTS.md` | `.agents/skills/reversa-*/` | `/reversa` |
-| **Kiro** | (ninguno) | `.kiro/skills/reversa-*/` y `.agents/skills/reversa-*/` | `/reversa` |
+| **Kiro** | `.kiro/steering/reversa.md` | `.kiro/skills/reversa-*/` y `.agents/skills/reversa-*/` | `/reversa` |
 | **Opencode** | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
 | **Hermes** | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
 | **Cline** | `.clinerules` | `.agents/skills/reversa-*/` | `/reversa` |
@@ -28,6 +28,8 @@ Reversa funciona con los principales motores de IA del mercado. El instalador de
 ## Claude Code
 
 El motor más probado y con mejor soporte. Usa slash commands nativos, lo que hace la activación intuitiva. Reversa crea los archivos en `.claude/skills/` y en `.agents/skills/` (para compatibilidad con otros motores que puedan agregarse después).
+La tarjeta de enrutamiento va en `.claude/rules/reversa.md`, así Claude Code sigue leyendo tu `AGENTS.md`.
+`update` quita el texto de Reversa de un `CLAUDE.md` escrito por versiones antiguas y conserva tu texto.
 
 ---
 
@@ -39,7 +41,7 @@ Totalmente compatible. Como Codex no usa slash commands, la activación es por e
 
 ## Cursor
 
-Compatible vía `.cursorrules`. Cursor lee las reglas de ese archivo y los agentes quedan disponibles como skills.
+Compatible vía `.cursor/rules/reversa.mdc` (`alwaysApply: true`). `update` saca el texto de Reversa de un `.cursorrules` antiguo.
 
 ---
 
@@ -57,7 +59,7 @@ Plataforma de desarrollo agéntico de Google, lanzada en noviembre de 2025. Lee 
 
 ## Kiro
 
-IDE agéntico de Amazon. Kiro descubre skills nativamente en `.kiro/skills/`, sin necesidad de steering documents. El instalador coloca los agentes en `.kiro/skills/` (y también en `.agents/skills/` para compatibilidad con otros motores). La activación es vía `/reversa` o auto-discovery por la descripción del skill.
+IDE agéntico de Amazon. Kiro descubre skills nativamente en `.kiro/skills/`. El instalador coloca los agentes en `.kiro/skills/` (y también en `.agents/skills/` para compatibilidad con otros motores) y escribe la tarjeta de enrutamiento en `.kiro/steering/reversa.md`. La activación es vía `/reversa` o auto-discovery por la descripción del skill.
 
 ---
 
@@ -101,6 +103,10 @@ CLI de IA de AWS. Usa reglas en `.amazonq/rules/` para instruir al agente por pr
 
 ## Múltiples motores en el mismo proyecto
 
-Puedes tener todos los motores instalados al mismo tiempo. Los agentes en `.agents/skills/` son compartidos por todos. El instalador crea los archivos de entrada específicos de cada motor sin conflicto entre ellos.
+Puedes tener todos los motores instalados al mismo tiempo. Los agentes en `.agents/skills/` son compartidos por todos.
+Cada instalación también escribe `.agents/rules/reversa.md` (`alwaysApply: true`), que leen OMP y otros harnesses que usan `.agents/rules/`.
+En un archivo compartido (`AGENTS.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `CONVENTIONS.md`, `.windsurfrules`, `.clinerules`, `.roorules`), Reversa escribe un bloque entre `<!-- reversa:begin … -->` y `<!-- reversa:end -->`.
+`update` reemplaza solo ese bloque, y solo si no lo editaste. `uninstall` elimina solo ese bloque. Tu texto fuera de él nunca cambia.
+Si respondes "Skip" para un archivo, Reversa lo registra y no vuelve a preguntar.
 
 Si trabajas en equipo y cada persona usa un motor diferente, funciona con normalidad: cada uno usa el archivo de entrada de su motor, pero todos los agentes están en el mismo lugar.

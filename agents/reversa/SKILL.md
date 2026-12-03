@@ -1,6 +1,6 @@
 ---
 name: reversa
-description: Ponto de entrada principal do Reversa. Orquestra a análise completa de um sistema legado, gerando especificações executáveis por agentes de IA. Use quando o usuário digitar "/reversa", "reversa", "iniciar análise" ou "engenharia reversa". É o primeiro skill a ser chamado em qualquer sessão.
+description: 'Orquestrador da extração (engenharia reversa) de um sistema legado: Scout, Archaeologist, Detective, Architect, Writer e Reviewer geram specs executáveis em `_reversa_sdd/`; inicia ou retoma a análise pelo `.reversa/state.json`. Use com "/reversa", "reversa", "iniciar análise", "engenharia reversa", "documentar o legado", "extrair specs do código". Não é a porta dos outros fluxos: feature vai para /reversa-forward, bug para /reversa-debugger; na dúvida, /reversa-router.'
 license: MIT
 compatibility: Claude Code, Codex, Cursor, Gemini CLI e demais agentes compatíveis com Agent Skills.
 metadata:

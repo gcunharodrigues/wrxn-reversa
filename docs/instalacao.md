@@ -22,7 +22,7 @@ The installer does all of this for you:
 2. Asks which agent **Teams** to install. `Reversa Agents Core` and `Bug Agents` are always included, they are not up for selection; `Migration Agents`, `Code Forward Agents`, `Code New Project Agents`, `Documentation Agents` and `Pricing and Size Agents` come pre-checked; `Translators N8N->Specs->Python` is unchecked by default. The CLI expands each chosen Team into its agents and resolves dependencies between Teams on its own (picking `Code New Project Agents` also brings in `Code Forward Agents`, which is where its specs continue)
 3. Collects project name, language, and preferences
 4. Copies agents to `.agents/skills/` and `.claude/skills/` (for Claude Code)
-5. Creates the engine entry file (`CLAUDE.md`, `AGENTS.md`, etc.)
+5. Writes the routing card for each engine (`.claude/rules/reversa.md`, `.agents/rules/reversa.md`, or a marked block in `AGENTS.md`, etc.)
 6. Creates the `.reversa/` structure with state, configuration, and plan
 7. Generates the SHA-256 manifest for safe future updates
 
@@ -37,13 +37,14 @@ legacy-project/
 ├── .reversa/               ← analysis state, config, and context
 ├── .agents/skills/         ← universal agents (all engines)
 ├── .claude/skills/         ← mirror for Claude Code
-├── CLAUDE.md               ← entry point for Claude Code (if detected)
-├── AGENTS.md               ← entry point for Codex (if detected)
+├── .claude/rules/reversa.md ← routing card for Claude Code (if selected)
+├── .agents/rules/reversa.md ← routing card for OMP and other harnesses
+├── AGENTS.md               ← marked Reversa block for Codex (if selected)
 └── _reversa_sdd/           ← where specs will be generated (empty initially)
 ```
 
 !!! success "Your files stay intact"
-    The installer **only creates new files**. It never modifies or deletes any existing file in your project.
+    The installer creates new files. In an existing instruction file it only adds a marked Reversa block, and only if you choose "Merge". It never deletes your files.
 
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: reversa-agents-help
-description: Explica com analogias o que cada agente do Reversa faz e quando usá-lo. Ative com /reversa-agents-help.
+description: Guia humano do Reversa, com analogias para o que cada agente faz e quando usá-lo, para quem está começando. Para descobrir o próximo passo do projeto, o caminho é o /reversa-router. Ativação: /reversa-agents-help.
+disable-model-invocation: true
 license: MIT
 compatibility: Claude Code, Codex, Cursor, Gemini CLI e demais agentes compatíveis com Agent Skills.
 metadata:

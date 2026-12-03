@@ -9,7 +9,9 @@ import inquirer from 'inquirer';
 import install from '../lib/commands/install.js';
 import update from '../lib/commands/update.js';
 import uninstall from '../lib/commands/uninstall.js';
-import { hashFile, indexManifest, loadManifest, saveManifest } from '../lib/installer/manifest.js';
+import { hashContent, hashFile, indexManifest, loadManifest, saveManifest } from '../lib/installer/manifest.js';
+import { findBlock, removeRange, renderCard } from '../lib/installer/entry-block.js';
+import { getPackageInfo } from '../lib/utils/package-info.js';
 
 // Run the command paths in a subprocess to verify their real console output.
 // Only the interactive answers and the registry response are substituted.
@@ -45,7 +47,7 @@ async function fixture() {
   writeFileSync('GEMINI.md', '# Reversa\nUser instructions.\n');
   await install();
   assert.equal(state().package_name, 'wrxn-reversa');
-  assert.equal(state().version, '1.3.7');
+  assert.equal(state().version, getPackageInfo().version);
   assert.ok(state().engines.includes('codex') && existsSync(SHARED_RESTORE));
 }
 
@@ -57,7 +59,7 @@ async function updateCases() {
   setState(original);
   writeFileSync(VERSION, '1.3.6');
   const copies = snapshot([RESTORE, SAME_SKILL, SHARED_RESTORE]);
-  for (const path of [RESTORE, SAME_SKILL, SHARED_RESTORE, 'CLAUDE.md']) unlinkSync(path);
+  for (const path of [RESTORE, SAME_SKILL, SHARED_RESTORE, '.claude/rules/reversa.md']) unlinkSync(path);
   writeFileSync(CUSTOM, 'Local skill edit\n');
   writeFileSync(LOST_HASH, 'Old installation lost this baseline\n');
   writeFileSync(OWN_NOTE, 'Local addition\n');
@@ -92,10 +94,10 @@ async function updateCases() {
     assert.ok(!manifest().has(LOST_HASH) && !manifest().has(OWN_NOTE) && !manifest().has(FORWARD_ASSET));
     assert.ok(!existsSync(OLD) && !existsSync(dirname(OLD)) && !manifest().has(OLD));
     assert.ok(!existsSync(dirname(RETIRED)) && !manifest().has(RETIRED));
-    assert.ok(existsSync('CLAUDE.md'));
+    assert.ok(existsSync('.claude/rules/reversa.md') && !existsSync('CLAUDE.md'));
     assert.equal(state().package_name, 'wrxn-reversa');
-    assert.equal(state().version, '1.3.7');
-    assert.equal(text(VERSION), '1.3.7');
+    assert.equal(state().version, getPackageInfo().version);
+    assert.equal(text(VERSION), getPackageInfo().version);
     if (CAN_LINK) {
       assert.ok(lstatSync(SKILL_LINK).isSymbolicLink());
       assert.equal(text('outside/SKILL.md'), 'Not owned by Reversa\n');
@@ -147,7 +149,8 @@ async function uninstallCases() {
   }
   await uninstall();
   assert.deepEqual(snapshot(kept), before);
-  for (const file of [STATE, VERSION, MANIFEST, '.reversa/_config/manifest.yaml', RESTORE, 'CLAUDE.md']) {
+  for (const file of [STATE, VERSION, MANIFEST, '.reversa/_config/manifest.yaml', RESTORE,
+    '.claude/rules/reversa.md', '.agents/rules/reversa.md', 'AGENTS.md']) {
     assert.ok(!existsSync(file), `${file} should be removed`);
   }
   assert.ok(!existsSync(dirname(RESTORE)), 'empty managed directory should be removed');
@@ -155,6 +158,114 @@ async function uninstallCases() {
   if (scenario === 'uninstall-outside') assert.equal(text('../outside/report.md'), 'Outside the project\n');
   assert.equal(specsPrompts, scenario === 'uninstall' ? 1 : 0);
 }
+
+const OWNER = '# Owner\nKeep me.\n';
+const LEGACY_END = 'alterações nesse arquivo são ato exclusivo do usuário.';
+const cardOptions = () => ({ outputFolder: state().output_folder, forwardFolder: state().forward_folder });
+
+async function blockCases() {
+  writeFileSync('AGENTS.md', OWNER);
+  await fixture();
+  assert.ok(!existsSync('CLAUDE.md'));
+  assert.ok(existsSync('.claude/rules/reversa.md'));
+  assert.ok(text('.agents/rules/reversa.md').startsWith('---\nalwaysApply: true\n---\n'));
+  let agents = text('AGENTS.md');
+  let found = findBlock(agents);
+  assert.equal(found.status, 'ok');
+  assert.equal(removeRange(agents, found), OWNER);
+  assert.equal(state().entry_blocks['AGENTS.md'].mode, 'merged');
+  assert.equal(state().entry_blocks['GEMINI.md'].mode, 'skipped');
+
+  asked.length = 0;
+  await install();
+  assert.deepEqual(asked, []);
+  assert.equal(text('AGENTS.md'), agents);
+
+  const old = '# Reversa\nold card\n';
+  writeFileSync('AGENTS.md', `${OWNER}\n<!-- reversa:begin v=0 sha256=${hashContent(old)} -->\n${old}<!-- reversa:end -->\nMore owner text\n`);
+  await update();
+  agents = text('AGENTS.md');
+  found = findBlock(agents);
+  assert.equal(found.status, 'ok');
+  assert.equal(found.inner, renderCard({ file: 'AGENTS.md', kind: 'block' }, cardOptions()));
+  assert.equal(agents.slice(0, found.start), `${OWNER}\n`);
+  assert.equal(agents.slice(found.end), 'More owner text\n');
+
+  const edited = agents.replace('## Roteamento', '## Roteamento editado');
+  writeFileSync('AGENTS.md', edited);
+  const gemini = text('GEMINI.md');
+  for (let run = 0; run < 2; run++) {
+    await update();
+    assert.equal(text('AGENTS.md'), edited);
+    assert.equal(text('GEMINI.md'), gemini);
+  }
+  assert.ok(existsSync('.reversa/_config/entry-blocks/AGENTS.md.new'));
+  assert.equal(state().entry_blocks['GEMINI.md'].mode, 'skipped');
+
+  const damaged = `${OWNER}<!-- reversa:begin v=1 -->\nbroken\n`;
+  writeFileSync('AGENTS.md', damaged);
+  await update();
+  assert.equal(text('AGENTS.md'), damaged);
+  await uninstall();
+  assert.equal(text('AGENTS.md'), damaged);
+}
+
+async function uninstallBlockCases() {
+  writeFileSync('AGENTS.md', OWNER);
+  await fixture();
+  await uninstall();
+  assert.equal(text('AGENTS.md'), OWNER);
+  assert.ok(!existsSync('.claude/rules/reversa.md') && !existsSync('.agents/rules/reversa.md'));
+}
+
+async function sizeCase() {
+  const big = `# Owner\n${'x'.repeat(31 * 1024)}\n`;
+  writeFileSync('AGENTS.md', big);
+  await fixture();
+  assert.equal(text('AGENTS.md'), big);
+  assert.equal(state().entry_blocks['AGENTS.md'].mode, 'skipped');
+}
+
+async function legacyCases() {
+  writeFileSync('AGENTS.md', OWNER);
+  await fixture();
+  // State and files as left by 1.3.7.
+  const old = loadManifest(process.cwd());
+  for (const file of ['.claude/rules/reversa.md', '.agents/rules/reversa.md']) {
+    delete old[manifest().get(file).key];
+    unlinkSync(file);
+  }
+  const legacy = `# Reversa\n\nTexto antigo.\n\n${LEGACY_END}\n`;
+  writeFileSync('CLAUDE.md', legacy);
+  old['CLAUDE.md'] = hashFile('CLAUDE.md');
+  saveManifest(process.cwd(), old);
+  writeFileSync('AGENTS.md', `${OWNER}\n\n---\n\n${legacy}`);
+  const previous = state();
+  delete previous.entry_blocks;
+  setState(previous);
+
+  await update();
+  assert.ok(!existsSync('CLAUDE.md'));
+  assert.ok(existsSync('.claude/rules/reversa.md') && existsSync('.agents/rules/reversa.md'));
+  const agents = text('AGENTS.md');
+  const found = findBlock(agents);
+  assert.equal(found.status, 'ok');
+  assert.equal(agents.slice(0, found.start), OWNER);
+  assert.equal(agents.slice(found.end), '');
+
+  writeFileSync('CLAUDE.md', `${legacy}\nMinha regra\n`);
+  await update();
+  assert.equal(text('CLAUDE.md'), '\nMinha regra\n');
+}
+
+const SCENARIOS = {
+  update: () => updateCases(),
+  blocks: blockCases,
+  'uninstall-blocks': uninstallBlockCases,
+  size: sizeCase,
+  legacy: legacyCases,
+};
+const asked = [];
 
 let confirmUpdate = true;
 let uninstallAnswer = 'remove';
@@ -171,7 +282,12 @@ if (scenario) {
           project_name: 'Installer test', user_name: 'Test user', chat_language: 'pt-br',
           doc_language: 'English', output_folder: '_reversa_sdd', git_strategy: 'commit', answer_mode: 'chat',
         };
-        case 'strategy': return { strategy: 'skip' };
+        case 'strategy': {
+          const file = /"(.+)"/.exec(question.message)[1];
+          asked.push(file);
+          return { strategy: file === 'AGENTS.md' ? 'merge' : 'skip' };
+        }
+        case 'proceed': return { proceed: true };
         case 'confirm': return { confirm: confirmUpdate };
         case 'confirmed': return { confirmed: uninstallAnswer };
         case 'removeOutput': specsPrompts++; return { removeOutput: false };
@@ -183,8 +299,7 @@ if (scenario) {
       if (registryCalls.length === 2) throw new Error('Registry unavailable');
       return { ok: true, json: async () => ({ version: '8.0.0' }) };
     };
-    if (scenario === 'update') await updateCases();
-    else await uninstallCases();
+    await (SCENARIOS[scenario] ?? uninstallCases)();
   } finally {
     inquirer.prompt = prompt;
     globalThis.fetch = fetch;
@@ -192,7 +307,7 @@ if (scenario) {
 } else {
   const tmp = mkdtempSync(join(tmpdir(), 'reversa-lifecycle-'));
   try {
-    const cases = ['update', 'uninstall', 'uninstall-outside'];
+    const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy'];
     if (CAN_LINK) cases.push('uninstall-link');
     for (const name of cases) {
       const cwd = join(tmp, name);
@@ -211,6 +326,17 @@ if (scenario) {
         assert.match(stdout, /Keep .*reversa-forward-autonomous\/SKILL.md \(modified\)/);
         assert.match(stdout, /Remove obsolete .*old\/obsolete.txt/);
         assert.match(stdout, /Cannot update v2\.0\.0/);
+      } else if (name === 'blocks') {
+        assert.match(stdout, /Keep AGENTS\.md \(edited block; proposal in \.reversa\/_config\/entry-blocks\/\)/);
+        assert.match(stdout, /Keep AGENTS\.md \(damaged markers\)/);
+      } else if (name === 'uninstall-blocks') {
+        assert.match(stdout, /Remove Reversa block from AGENTS\.md \(your text stays\)/);
+      } else if (name === 'size') {
+        assert.match(stdout, /Not merged into AGENTS\.md/);
+      } else if (name === 'legacy') {
+        assert.match(stdout, /Migrate AGENTS\.md/);
+        assert.match(stdout, /Remove CLAUDE\.md/);
+        assert.match(stdout, /Migrate CLAUDE\.md/);
       } else {
         assert.match(stdout, /Keep .*reversa-add\/notes.md/);
         assert.match(stdout, /Remove .*reversa-forward\/SKILL.md/);

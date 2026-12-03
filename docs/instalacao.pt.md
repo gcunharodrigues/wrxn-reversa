@@ -22,7 +22,7 @@ O instalador faz tudo isso pra você:
 2. Pergunta quais **Teams** de agentes instalar. `Reversa Agents Core` e `Bug Agents` estão sempre incluídos, não entram na seleção; `Migration Agents`, `Code Forward Agents`, `Code New Project Agents`, `Documentation Agents` e `Pricing and Size Agents` já vêm marcados; `Translators N8N->Specs->Python` fica desmarcado por padrão. O CLI expande cada Team escolhido nos seus agentes e resolve sozinho as dependências entre Teams (escolher `Code New Project Agents` traz junto o `Code Forward Agents`, que é onde as specs dele continuam)
 3. Coleta nome do projeto, idioma e preferências
 4. Copia os agentes para `.agents/skills/` e `.claude/skills/` (para Claude Code)
-5. Cria o arquivo de entrada da engine escolhida (`CLAUDE.md`, `AGENTS.md`, etc.)
+5. Grava o cartão de roteamento de cada engine (`.claude/rules/reversa.md`, `.agents/rules/reversa.md` ou um bloco com marcas no `AGENTS.md` etc.)
 6. Cria a estrutura `.reversa/` com estado, configuração e plano
 7. Gera o manifesto SHA-256 para atualizações seguras no futuro
 
@@ -37,13 +37,14 @@ projeto-legado/
 ├── .reversa/               ← estado, config e contexto da análise
 ├── .agents/skills/         ← agentes universais (todas as engines)
 ├── .claude/skills/         ← mirror para Claude Code
-├── CLAUDE.md               ← ponto de entrada para Claude Code (se detectado)
-├── AGENTS.md               ← ponto de entrada para Codex (se detectado)
+├── .claude/rules/reversa.md ← cartão de roteamento do Claude Code (se escolhido)
+├── .agents/rules/reversa.md ← cartão de roteamento do OMP e de outros harnesses
+├── AGENTS.md               ← bloco do Reversa com marcas, para o Codex (se escolhido)
 └── _reversa_sdd/           ← onde as especificações serão geradas (vazio inicialmente)
 ```
 
 !!! success "Seus arquivos ficam intactos"
-    O instalador **só cria arquivos novos**. Jamais modifica ou apaga qualquer arquivo já existente no seu projeto.
+    O instalador cria arquivos novos. Num arquivo de instruções que já existe, ele só adiciona um bloco do Reversa com marcas, e só se você escolher "Merge". Ele nunca apaga os seus arquivos.
 
 ---
 

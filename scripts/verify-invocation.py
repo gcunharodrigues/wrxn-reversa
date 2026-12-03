@@ -36,6 +36,8 @@ def check(raiz):
     if not skills:
         return [f"{raiz}: nenhuma SKILL.md encontrada"], 0, 0
     n_user = 0
+    model = set()
+    esperado = {"impeccable"}
     for sk in skills:
         nome = sk.parent.name
         fm = frontmatter(sk)
@@ -43,6 +45,11 @@ def check(raiz):
             erros.append(f"{nome}: SKILL.md sem frontmatter"); continue
 
         claude_user = bool(re.search(r"^disable-model-invocation:\s*true\s*$", fm, re.M))
+        papel = re.search(r"^\s*role:\s*(\S+)", fm, re.M)
+        if papel and papel.group(1) in ("orchestrator", "router"):
+            esperado.add(nome)
+        if not claude_user:
+            model.add(nome)
 
         y = sk.parent / "agents" / "openai.yaml"
         if not y.exists():
@@ -72,6 +79,23 @@ def check(raiz):
                     erros.append(
                         f"{nome}: description de user-invoked ainda tem gatilho de modelo "
                         f"(assinatura {hit!r}) — deve ser um resumo humano sem lista de gatilhos")
+    if model != esperado:
+        erros.append(
+            f"invocação: conjunto model-invoked inesperado: sobra {sorted(model - esperado)}, "
+            f"falta {sorted(esperado - model)}")
+    if raiz.name == "agents":
+        router = raiz / "reversa-router" / "SKILL.md"
+        card = raiz.parent / "templates" / "engines" / "card.md"
+        for arq in (card, router):
+            if not arq.exists():
+                erros.append(f"arquivo ausente: {arq}"); continue
+            texto = arq.read_text(encoding="utf-8")
+            # Só comandos (`/reversa-x`): uma barra precedida de letra ou ponto é caminho.
+            for m in re.finditer(r"(?<![\w.])/((?:reversa(?:-[a-z0-9]+)*)|impeccable)\b", texto):
+                if not (raiz / m.group(1)).is_dir():
+                    erros.append(f"referência a skill inexistente: /{m.group(1)} em {arq}")
+        if router.exists() and len(router.read_text(encoding="utf-8")) >= 14000:
+            erros.append("reversa-router excede 14000 caracteres")
     return erros, len(skills), n_user
 
 

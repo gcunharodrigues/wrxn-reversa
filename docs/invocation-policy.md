@@ -19,15 +19,19 @@ Toda skill é **user-invoked** ou **model-invoked** — não há terceiro estado
 > sem o usuário digitar o comando?*
 
 No Reversa a resposta é **sim apenas para os 13 pontos de entrada de fluxo**: os 11 orquestradores
-(`role: orchestrator`), `reversa-agents-help` e `impeccable` (porta do time de Front-end, skill upstream
-mantida verbatim). Todos os agentes de fase — Scout, Architect,
+(`role: orchestrator`), o roteador `reversa-router` (`role: router`) e `impeccable` (porta do time de
+Front-end, skill upstream mantida verbatim). Todos os agentes de fase — Scout, Architect,
 Reviewer, os `pricing-*`, os `debugger-*`, os `docs-*`, os especialistas de refactor e os
 renderizadores — são alcançados pelo **orquestrador lendo o `SKILL.md`**, nunca pelo modelo adivinhando.
-Logo, são user-invoked.
+Logo, são user-invoked. O guia humano `reversa-agents-help` também é user-invoked: quem pergunta
+"o que faço agora" vai para o `reversa-router`.
 
 **As 13 model-invoked:** `reversa`, `reversa-new`, `reversa-brainstorm`, `reversa-forward`, `reversa-forward-autonomous`,
 `reversa-pricing`, `reversa-migrate`, `reversa-autonomous`, `reversa-refactor`, `reversa-debugger`,
-`reversa-docs`, `reversa-agents-help`, `impeccable`.
+`reversa-docs`, `reversa-router`, `impeccable`.
+
+O verificador reprova qualquer skill model-invoked fora desse conjunto
+(`role: orchestrator` ∪ `role: router` ∪ `impeccable`).
 
 ## As duas marcas, em lockstep
 
@@ -56,19 +60,19 @@ um orquestrador novo, use sempre esse padrão de leitura.
 - **Model-invoked** — model-facing: mantém o fraseado rico de gatilhos, porque é o que dispara a
   auto-invocação. **Não mexa nelas.**
 
-## O custo, medido (31/07/2026, v1.2.57)
+## O custo, medido
 
 A carga permanente de contexto das `description` model-invoked:
 
-| | Skills model-invoked | Chars | Tokens |
+| Medição | Skills model-invoked | Chars | Tokens |
 | --- | ---: | ---: | ---: |
-| Antes (todas) | 65 | 19.948 | ~4.987 |
-| Depois (Cenário B) | 9 | 2.336 | ~668 |
-| | | | **−4.319 tokens (−86%)** |
+| Antes do eixo (v1.2.57, todas) | 65 | 19.948 | ~4.987 |
+| Cenário B (v1.2.57) | 9 | 2.336 | ~668 |
+| v1.4.0 (com `reversa-router`) | 13 | 5.079 | ~1.450 |
 
 É isto que torna o eixo *"decisão de engenharia com custo medido e assumido"* — não convenção tácita.
-A economia é de janela de contexto e de precisão de roteamento (o modelo escolhe entre 9 descrições, não
-65). Em tokens de fatura, o ganho é parcialmente mitigado por prompt caching — não prometa economia
+A economia é de janela de contexto e de precisão de roteamento (o modelo escolhe entre 13 descrições, não
+79). Em tokens de fatura, o ganho é parcialmente mitigado por prompt caching — não prometa economia
 proporcional na conta.
 
 ## O executor
