@@ -7,6 +7,7 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
 ```json
 {
   "version": "1.0.0",
+  "package_name": "wrxn-reversa",
   "project": "nome-do-projeto",
   "user_name": "Nome do Usuário",
   "chat_language": "pt-br",
@@ -52,6 +53,7 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
 | Campo | Tipo | Descrição |
 |-------|------|-----------|
 | `version` | string | Versão do Reversa instalada |
+| `package_name` | string | Distribuição no npm; ausente em instalações antigas do pacote `reversa` |
 | `project` | string | Nome do projeto legado |
 | `user_name` | string | Nome do usuário (para interações) |
 | `chat_language` | string | Idioma das interações (ex: pt-br, en-us) |

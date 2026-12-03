@@ -57,7 +57,9 @@ Los subagentes de Claude Code y la configuración de hooks del repositorio upstr
 
 ## Mantenerlo al día
 
-`scripts/sync-impeccable.mjs` resuelve la última tag de release del upstream (`skill-vX.Y.Z`), la clona y reemplaza `agents/impeccable/`. Un GitHub Action lo ejecuta a diario; cuando hay release nueva incrementa el patch de Reversa y abre un pull request. Tras publicar el merge, `npx reversa update` reinstala todos los agentes, así que tu proyecto recibe el Impeccable nuevo sin pasos extra.
+`scripts/sync-impeccable.mjs` importa una versión del proyecto original a `agents/impeccable/`.
+Cuando se publique un paquete nuevo, ejecuta `npx wrxn-reversa@latest update`.
+La actualización conserva los cambios locales.
 
 ```bash
 node scripts/sync-impeccable.mjs            # última release

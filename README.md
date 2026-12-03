@@ -35,10 +35,13 @@ The result is not documentation for humans to read. These are **operational cont
 
 ## Installation
 
+`wrxn-reversa` is the WRXN distribution of [Reversa by Sandeco](https://github.com/sandeco/reversa).
+It keeps the original skill names and licenses.
+
 In the root of the legacy project:
 
 ```bash
-npx reversa install
+npx wrxn-reversa install
 ```
 
 The installer will:
@@ -265,7 +268,9 @@ Reversa ships **[Impeccable](https://github.com/pbakaus/impeccable)** as its Fro
 
 Start with `/impeccable init` once per project, then `/impeccable <command> <target>` (e.g. `/impeccable critique landing`, `/impeccable polish settings`). The first run downloads the Impeccable engine binary into `~/.impeccable/bin`; no Node runtime is required.
 
-The copy under `agents/impeccable/` is synced verbatim from the upstream release tags by `scripts/sync-impeccable.mjs`; a daily GitHub Action opens a pull request whenever Impeccable publishes a new release, so `npx reversa update` always carries the current version. Source, version and commit are recorded in `agents/impeccable/reversa-bundle.json`.
+The bundled copy under `agents/impeccable/` comes from upstream release tags through `scripts/sync-impeccable.mjs`.
+Updating applies the Impeccable version shipped with the running package.
+See `agents/impeccable/reversa-bundle.json` for the source, version, and commit.
 
 ### Translators (input adapters)
 
@@ -431,15 +436,16 @@ Every statement in the specs is marked with:
 ## CLI commands
 
 ```bash
-npx reversa install      # Install Reversa in the project (all agents)
-npx reversa status       # Show current analysis state
-npx reversa update       # Update everything to the latest version (all agents)
-npx reversa add-engine   # Add support for a new engine
-npx reversa uninstall    # Remove Reversa from the project
+npx wrxn-reversa install      # Install Reversa in the project (all agents)
+npx wrxn-reversa status       # Show current analysis state
+npx wrxn-reversa@latest update    # Apply the latest published bundle without replacing local edits
+npx wrxn-reversa add-engine   # Add support for a new engine
+npx wrxn-reversa uninstall    # Remove Reversa from the project
 ```
 
-The `update` command detects files you modified via SHA-256 and never overwrites customizations.
-The `uninstall` command removes only files created by Reversa — nothing from the legacy project is touched.
+`update` uses a SHA-256 manifest to preserve local edits and untracked files.
+`uninstall` removes unchanged installer-owned files and installation metadata.
+It keeps project configuration and asks separately before removing generated specifications.
 
 ---
 

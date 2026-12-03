@@ -1,13 +1,11 @@
 #!/usr/bin/env node
 
-import { readFileSync } from 'fs';
-import { fileURLToPath } from 'url';
-import { dirname, join } from 'path';
 import chalk from 'chalk';
 import { clearTerminalForLogo, renderReversaLogo } from '../lib/utils/banner.js';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const pkg = JSON.parse(readFileSync(join(__dirname, '../package.json'), 'utf8'));
+import { getPackageInfo } from '../lib/utils/package-info.js';
+
+const pkg = getPackageInfo();
 
 const [,, command, ...args] = process.argv;
 
@@ -24,13 +22,13 @@ if (!command || command === '--help' || command === '-h') {
   clearTerminalForLogo();
   console.log(renderReversaLogo(chalk) + `
 
-  reversa v${pkg.version}
+  ${pkg.name} v${pkg.version}
 
-  Uso: npx reversa <comando>
+  Uso: npx ${pkg.name} <comando>
 
   Comandos:
     install            Instala o Reversa no projeto atual (todos os agentes)
-    update             Atualiza tudo para a última versão (todos os agentes)
+    update             Atualiza as skills usando este pacote, sem sobrescrever edições
     status             Mostra o estado atual da análise
     uninstall          Remove o Reversa do projeto
     add-engine         Adiciona suporte a uma engine
@@ -45,7 +43,7 @@ if (!command || command === '--help' || command === '-h') {
     /reversa-migrate  Planeja a migração de um sistema legado
     /reversa-docs     Gera o mini-site visual da documentação
 
-  Documentação: https://github.com/sandeco/reversa
+  Documentação: ${pkg.homepage}
   `);
   process.exit(0);
 }
@@ -57,7 +55,7 @@ if (command === '--version' || command === '-v') {
 
 if (!commands[command]) {
   console.error(`\n  Comando desconhecido: "${command}"`);
-  console.error('  Execute "npx reversa --help" para ver os comandos disponíveis.\n');
+  console.error(`  Execute "npx ${pkg.name} --help" para ver os comandos disponíveis.\n`);
   process.exit(1);
 }
 

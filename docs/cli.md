@@ -1,6 +1,6 @@
 # CLI
 
-Reversa has a simple CLI to manage the installation and lifecycle of agents in your project. All commands run with `npx reversa` in the project root.
+Reversa has a simple CLI to manage the installation and lifecycle of agents in your project. All commands run with `npx wrxn-reversa` in the project root.
 
 ---
 
@@ -30,7 +30,7 @@ Expected format:
 ### `install`
 
 ```bash
-npx reversa install
+npx wrxn-reversa install
 ```
 
 Installs Reversa in the current legacy project. Detects present engines, asks for your preferences, and creates the entire required structure.
@@ -53,7 +53,7 @@ There is no agent selection: the installer always installs **all** agents shippe
 ### `status`
 
 ```bash
-npx reversa status
+npx wrxn-reversa status
 ```
 
 Shows the current analysis state: which phase is in progress, which agents have already run, what's left to complete.
@@ -65,19 +65,20 @@ Useful for a quick overview before resuming a session.
 ### `update`
 
 ```bash
-npx reversa update
+npx wrxn-reversa@latest update
 ```
 
-Updates everything to the latest version of Reversa: all agents shipped with the package are reinstalled, including agents that didn't exist when you first installed.
-
-The command is smart: it checks the SHA-256 manifest of each file and never overwrites files you've customized. If you made adjustments to any agent, they stay intact.
+Applies the skills and assets from the running package.
+Use `npx wrxn-reversa@latest update` to request the latest published bundle.
+The command restores missing bundled files and preserves edits and untracked files.
+It also leaves instruction files untouched if the installer skipped or merged them.
 
 ---
 
 ### `add-engine`
 
 ```bash
-npx reversa add-engine
+npx wrxn-reversa add-engine
 ```
 
 Adds support for an AI engine that wasn't present when you installed. For example: you installed only for Claude Code and now want to add Codex.
@@ -87,10 +88,9 @@ Adds support for an AI engine that wasn't present when you installed. For exampl
 ### `uninstall`
 
 ```bash
-npx reversa uninstall
+npx wrxn-reversa uninstall
 ```
 
-Removes Reversa from the project: deletes the files created by the installation (`.reversa/`, `.agents/skills/reversa-*/`, engine entry files).
-
-!!! info "Your files stay intact"
-    `uninstall` removes **only** what Reversa created. No original project file is touched. Specifications generated in `_reversa_sdd/` are also preserved by default.
+Removes unchanged files from the installation and removes its metadata.
+The command preserves local edits, untracked files, and project configuration.
+It asks separately whether to remove the specifications folder.

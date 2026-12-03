@@ -1,6 +1,6 @@
 # CLI
 
-O Reversa tem um CLI simples para gerenciar a instalação e o ciclo de vida dos agentes no seu projeto. Todos os comandos rodam com `npx reversa` na raiz do projeto.
+O Reversa tem um CLI simples para gerenciar a instalação e o ciclo de vida dos agentes no seu projeto. Todos os comandos rodam com `npx wrxn-reversa` na raiz do projeto.
 
 ---
 
@@ -30,7 +30,7 @@ Formato esperado:
 ### `install`
 
 ```bash
-npx reversa install
+npx wrxn-reversa install
 ```
 
 Instala o Reversa no projeto legado atual. Detecta as engines presentes, pergunta suas preferências e cria toda a estrutura necessária.
@@ -53,7 +53,7 @@ Não existe seleção de agentes: o instalador sempre instala **todos** os agent
 ### `status`
 
 ```bash
-npx reversa status
+npx wrxn-reversa status
 ```
 
 Mostra o estado atual da análise: qual fase está em andamento, quais agentes já rodaram, o que falta completar.
@@ -65,19 +65,20 @@ Mostra o estado atual da análise: qual fase está em andamento, quais agentes j
 ### `update`
 
 ```bash
-npx reversa update
+npx wrxn-reversa@latest update
 ```
 
-Atualiza tudo para a versão mais recente do Reversa: todos os agentes do pacote são reinstalados, incluindo agentes que não existiam quando você instalou.
-
-O comando é inteligente: ele verifica o manifesto SHA-256 de cada arquivo e nunca sobrescreve arquivos que você personalizou. Se você fez ajustes em algum agente, eles ficam intactos.
+Aplica as skills e os arquivos do pacote em execução.
+Use `npx wrxn-reversa@latest update` para solicitar a versão publicada mais recente.
+O comando restaura arquivos ausentes do pacote e preserva edições e arquivos não rastreados.
+Ele não altera arquivos de instruções que a instalação pulou ou mesclou.
 
 ---
 
 ### `add-engine`
 
 ```bash
-npx reversa add-engine
+npx wrxn-reversa add-engine
 ```
 
 Adiciona suporte a uma engine de IA que não estava presente quando você instalou. Por exemplo: instalou só para Claude Code e agora quer adicionar Codex também.
@@ -87,10 +88,9 @@ Adiciona suporte a uma engine de IA que não estava presente quando você instal
 ### `uninstall`
 
 ```bash
-npx reversa uninstall
+npx wrxn-reversa uninstall
 ```
 
-Remove o Reversa do projeto: apaga os arquivos criados pela instalação (`.reversa/`, `.agents/skills/reversa-*/`, os arquivos de entrada das engines).
-
-!!! info "Seus arquivos continuam intactos"
-    O `uninstall` remove **apenas** o que o Reversa criou. Nenhum arquivo original do projeto é tocado. As especificações geradas em `_reversa_sdd/` também são preservadas por padrão.
+Remove os arquivos intactos da instalação e os metadados.
+O comando preserva edições locais, arquivos não rastreados e a configuração do projeto.
+Ele pede confirmação separada para remover a pasta de especificações.

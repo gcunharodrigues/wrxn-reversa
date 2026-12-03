@@ -1,5 +1,6 @@
 {
   "version": "{{VERSION}}",
+  "package_name": "",
   "project": "",
   "user_name": "",
   "chat_language": "pt-br",

@@ -19,7 +19,7 @@ O Reversa é um framework de engenharia reversa de especificações. Você o ins
 Na raiz do seu projeto:
 
 ```bash
-npx reversa install
+npx wrxn-reversa install
 ```
 
 Depois, abra o projeto no seu agente de IA favorito e escolha o fluxo:
