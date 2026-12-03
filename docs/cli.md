@@ -48,6 +48,13 @@ After the user confirms a multi-select question, the CLI must not print every se
 
 There is no agent selection: the installer always installs **all** agents shipped with the package. The final installation summary breaks the count down by team (Discovery, Migration, Code Forward, New Project, Documentation, Translators and Pricing).
 
+The complete skill bundle lives in `.agents/skills/`.
+Claude Code discovers it through `.claude/skills/`; Kiro discovers it through `.kiro/skills/`.
+On macOS and Linux the installer creates one relative directory link per skill in each selected compatibility directory.
+Windows defaults to independent compatibility copies, and the installer uses a copy if a filesystem refuses a requested link.
+Use `install --copy` or `install --symlink` to select the requested mode.
+Do not pass both flags.
+
 ---
 
 ### `status`
@@ -72,6 +79,12 @@ Applies the skills and assets from the running package.
 Use `npx wrxn-reversa@latest update` to request the latest published bundle.
 The command restores missing bundled files and preserves edits and untracked files.
 It also leaves instruction files untouched if the installer skipped or merged them.
+The command previews which compatibility copies it can replace with links.
+Edited, untracked, or retargeted entries stay in place and are reported.
+Use `update --copy` to turn managed links into physical copies before downgrading or sharing a checkout that cannot use links.
+This is useful for Git checkouts on Windows that materialize links as text files.
+Verify engine discovery in a fresh session after switching modes.
+Use `update --symlink` to switch back when the copies have no local changes.
 
 ---
 
@@ -82,6 +95,7 @@ npx wrxn-reversa add-engine
 ```
 
 Adds support for an AI engine that wasn't present when you installed. For example: you installed only for Claude Code and now want to add Codex.
+The command reuses the canonical bundle and the installed layout mode.
 
 ---
 
@@ -93,4 +107,6 @@ npx wrxn-reversa uninstall
 
 Removes unchanged files from the installation and removes its metadata.
 The command preserves local edits, untracked files, and project configuration.
+It unlinks managed mirrors even when their canonical target is missing.
+It never removes an unrelated or retargeted link or follows it into another checkout.
 It asks separately whether to remove the specifications folder.

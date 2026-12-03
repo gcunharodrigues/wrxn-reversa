@@ -13,6 +13,7 @@ import uninstall from '../lib/commands/uninstall.js';
 import { hashContent, hashFile, indexManifest, loadManifest, saveManifest } from '../lib/installer/manifest.js';
 import { findBlock, removeRange, renderCard } from '../lib/installer/entry-block.js';
 import { getPackageInfo } from '../lib/utils/package-info.js';
+import { testLinkedLayout, testMirrorMigration, testMirrorUninstall, testMirrorRollback } from './installer-layout-cases.mjs';
 
 // Run the command paths in a subprocess to verify their real console output.
 // Only the interactive answers and the registry response are substituted.
@@ -25,13 +26,13 @@ const CLAUDE = '.claude/skills';
 const SHARED = '.agents/skills';
 const CUSTOM = `${CLAUDE}/reversa-forward-autonomous/SKILL.md`;
 const RESTORE = `${CLAUDE}/reversa-forward/SKILL.md`;
-const SAME_SKILL = `${CLAUDE}/reversa-forward-autonomous/agents/openai.yaml`;
+const SAME_SKILL = `${SHARED}/reversa-forward-autonomous/agents/openai.yaml`;
 const SHARED_RESTORE = `${SHARED}/reversa-forward/SKILL.md`;
 const LOST_HASH = `${CLAUDE}/reversa-add/SKILL.md`;
 const OWN_NOTE = `${CLAUDE}/reversa-add/notes.md`;
-const OLD = `${CLAUDE}/reversa-add/old/obsolete.txt`;
-const OLD_EDITED = `${CLAUDE}/reversa-add/edited-obsolete.txt`;
-const RETIRED = `${CLAUDE}/reversa-retired-test/SKILL.md`;
+const OLD = `${SHARED}/reversa-add/old/obsolete.txt`;
+const OLD_EDITED = `${SHARED}/reversa-add/edited-obsolete.txt`;
+const RETIRED = `${SHARED}/reversa-retired-test/SKILL.md`;
 const FORWARD_ASSET = '.reversa/templates/roadmap-template.md';
 const LINK = `${CLAUDE}/reversa-add/linked`;
 const SKILL_LINK = `${CLAUDE}/reversa-scout`;
@@ -46,7 +47,7 @@ const scenario = values.scenario;
 
 async function fixture() {
   writeFileSync('GEMINI.md', '# Reversa\nUser instructions.\n');
-  await install();
+  await install(['--copy']);
   assert.equal(state().package_name, 'wrxn-reversa');
   assert.equal(state().version, getPackageInfo().version);
   assert.ok(state().engines.includes('codex') && existsSync(SHARED_RESTORE));
@@ -293,12 +294,23 @@ const SCENARIOS = {
   size: sizeCase,
   legacy: legacyCases,
   ownership: ownershipCases,
+  'linked-layout': () => testLinkedLayout({
+    install: engines => { selectedForInstall = engines; },
+    add: engines => { selectedForAdd = engines; },
+  }),
+  'mirror-migration': () => testMirrorMigration({
+    beforeUpdate: callback => { ownOnUpdateConfirm = callback; },
+  }),
+  'mirror-uninstall': testMirrorUninstall,
+  'mirror-rollback': testMirrorRollback,
 };
 const asked = [];
 
 let confirmUpdate = true;
 let uninstallAnswer = 'remove';
 let ownOnUpdateConfirm;
+let selectedForInstall = ['claude-code', 'codex', 'gemini-cli'];
+let selectedForAdd = [];
 let specsPrompts = 0;
 const registryCalls = [];
 if (scenario) {
@@ -308,7 +320,7 @@ if (scenario) {
     inquirer.prompt = async ([question]) => {
       switch (question.name) {
         case 'engines': return {
-          engines: ['claude-code', 'codex', 'gemini-cli'],
+          engines: selectedForInstall,
           project_name: 'Installer test', user_name: 'Test user', chat_language: 'pt-br',
           doc_language: 'English', output_folder: '_reversa_sdd', git_strategy: 'commit', answer_mode: 'chat',
         };
@@ -319,6 +331,7 @@ if (scenario) {
         }
         case 'proceed': return { proceed: true };
         case 'confirm': ownOnUpdateConfirm?.(); return { confirm: confirmUpdate };
+        case 'selected': return { selected: selectedForAdd };
         case 'confirmed': return { confirmed: uninstallAnswer };
         case 'removeOutput': specsPrompts++; return { removeOutput: false };
         default: throw new Error(`Unexpected prompt: ${question.name}`);
@@ -338,7 +351,7 @@ if (scenario) {
   const tmp = mkdtempSync(join(tmpdir(), 'reversa-lifecycle-'));
   try {
     const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'ownership'];
-    if (CAN_LINK) cases.push('uninstall-link');
+    if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback');
     for (const name of cases) {
       const cwd = join(tmp, name);
       mkdirSync(cwd);
@@ -353,7 +366,7 @@ if (scenario) {
         // must appear once in the first plan and once in the cancelled plan.
         const restoreLines = stdout.split('\n').filter(line => line.trim() === `Restore ${SHARED_RESTORE}`);
         assert.equal(restoreLines.length, 1);
-        assert.match(stdout, /Keep .*reversa-forward-autonomous\/SKILL.md \(modified\)/);
+        assert.match(stdout, /Keep .*reversa-forward-autonomous \(conflict: .*reversa-forward-autonomous\/SKILL.md\)/);
         assert.match(stdout, /Remove obsolete .*old\/obsolete.txt/);
         assert.match(stdout, /Cannot update v2\.0\.0/);
       } else if (name === 'blocks') {
@@ -369,7 +382,14 @@ if (scenario) {
         assert.match(stdout, /Migrate CLAUDE\.md/);
       } else if (name === 'ownership') {
         assert.equal(stdout.split('belongs to omp/active-session').length - 1, 5);
-      } else {
+      } else if (name === 'mirror-migration') {
+        assert.match(stdout, /Kept .*reversa-quality \(changed since preview\)/);
+      } else if (name === 'mirror-uninstall') {
+        assert.match(stdout, /Unlink .*reversa-scout/);
+      } else if (name === 'mirror-rollback') {
+        assert.match(stdout, /Copied .* \(link unavailable: EPERM\)/);
+        assert.match(stderr, /Final rename denied/);
+      } else if (name !== 'linked-layout') {
         assert.match(stdout, /Keep .*reversa-add\/notes.md/);
         assert.match(stdout, /Remove .*reversa-forward\/SKILL.md/);
         if (name !== 'uninstall') assert.match(stdout, /unsafe or overlapping specs path/);
