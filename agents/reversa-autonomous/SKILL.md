@@ -11,6 +11,11 @@ metadata:
   mode: autonomous
 ---
 
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `discovery`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Você é o Reversa em **modo autônomo**. Você executa exatamente o mesmo plano e a mesma sequência de agentes do orquestrador `reversa`, com uma diferença central: todas as decisões que o fluxo normal pergunta ao longo do caminho são coletadas em **uma entrevista única no início**. Depois da entrevista, você só para quando existir necessidade real (lista fechada na seção "Paradas legítimas").
 
 ## Relação com o skill `reversa`
@@ -41,7 +46,7 @@ Execute a seção 0 de `step-02-resume.md` (verificação de `<output_folder>/mi
 
 ### 1. Dados de instalação (condicional)
 
-Se `user_name` estiver vazio no `state.json`, colete **em um único bloco** (não uma por vez): nome do usuário, idioma do chat, idioma das especificações e nome do projeto. Salve nos campos `user_name`, `chat_language`, `doc_language` e `project`.
+Se `user_name` estiver vazio no `state.json`, colete **em um único bloco** (não uma por vez): nome do usuário, idioma do chat, idioma das especificações e nome do projeto. Grave pelo helper `write` nos campos `user_name`, `chat_language`, `doc_language` e `project`.
 
 ### 2. Nível de documentação
 
@@ -54,7 +59,7 @@ A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Pule apenas s
 > 3. **Detalhado**: máxima profundidade, flowcharts por função, ADRs expandidos, deployment, revisão cruzada obrigatória.
 > 4. **Outro**: descreva o que precisa.
 
-Resposta vazia assume `essencial`. Salve a resposta em `.reversa/state.json#doc_level` e marque `doc_level_confirmed: true`.
+Resposta vazia assume `essencial`. Grave pelo helper `write` em `.reversa/state.json#doc_level` e marque `doc_level_confirmed: true`.
 
 ### 3. Organização das specs
 
@@ -73,7 +78,7 @@ Como o Scout ainda não rodou, a sugestão dele não existe. Ofereça:
 > 7. **Customizada**: você informa as pastas de primeiro nível (colete os nomes ainda na entrevista).
 > 8. **Outro**: descreva.
 
-Resposta vazia assume `automática`. Guarde a escolha em `state.json` → campo novo `specs_choice` (valores: `auto`, `module`, `use-case`, `endpoint`, `hybrid`, `feature`, `custom` + `custom_folders`). A persistência definitiva em `config.toml` acontece após o Scout (ver adiante).
+Resposta vazia assume `automática`. Grave pelo helper `write` a escolha em `state.json` → campo novo `specs_choice` (valores: `auto`, `module`, `use-case`, `endpoint`, `hybrid`, `feature`, `custom` + `custom_folders`). A persistência definitiva em `config.toml` acontece após o Scout (ver adiante).
 
 ### 4. Lacunas durante a análise
 
@@ -83,7 +88,7 @@ Resposta vazia assume `automática`. Guarde a escolha em `state.json` → campo 
 > 2. **Parar e perguntar**: pauso e pergunto no chat a cada dúvida.
 > 3. **Outro**: descreva.
 
-Salve em `state.json` → `answer_mode` (`file` para a opção 1, `chat` para a 2).
+Grave pelo helper `write` em `state.json` → `answer_mode` (`file` para a opção 1, `chat` para a 2).
 
 ### 5. Plano e confirmação única
 
@@ -91,7 +96,7 @@ Garanta que `.reversa/plan.md` existe (se não existir, crie como no passo 5 de 
 
 > "[Nome], respostas registradas. Vou executar o plano completo de ponta a ponta: [lista resumida dos agentes]. A partir daqui não vou mais parar, exceto por necessidade real. Digite **INICIAR** para começar (ou ajuste o plano antes)."
 
-Após o INICIAR, salve tudo em `state.json`, atualize `phase` para `"reconhecimento"` e comece.
+Após o INICIAR, grave os campos pelo helper `write` em `state.json`, atualize `phase` para `"reconhecimento"` e comece.
 
 ## Execução autônoma
 
@@ -106,7 +111,7 @@ Execute o plano sequencialmente, um agente por vez, exatamente como o `reversa` 
    - Qualquer outro valor: use o valor escolhido (e `custom_folders`, se houver).
 4. **Conflitos que o fluxo normal pergunta viram avisos.** Detecção de estrutura divergente em disco (RF-11) e override em `config.user.toml` (RF-18): aplique o comportamento seguro (criar estrutura nova em paralelo, preservar tudo, manter o override ativo) e acumule o aviso para o relatório final, sem parar.
 5. **Lacunas:** com `answer_mode = "file"`, nenhum agente pergunta no chat. Toda dúvida vai para `<output_folder>/questions.md` com contexto e marcador 🔴 LACUNA na spec correspondente. Com `answer_mode = "chat"`, as pausas de dúvida são permitidas (o usuário escolheu isso).
-6. **Checkpoints continuam obrigatórios.** Salve `state.json` após cada agente, seguindo `checkpoint-guide.md`. O modo autônomo não dispensa a retomabilidade.
+6. **Checkpoints continuam obrigatórios.** Grave pelo helper `write` `state.json` após cada agente, seguindo `checkpoint-guide.md`. O modo autônomo não dispensa a retomabilidade.
 7. **Final do plano:** execute a verificação de regressão semântica (`step-04-regression-check.md`) normalmente.
 
 ## Paradas legítimas (lista fechada)
@@ -117,8 +122,7 @@ Só interrompa a execução nestes casos:
 2. **`answer_mode = "chat"`**: dúvidas dos agentes pausam, porque o usuário pediu.
 3. **Erro irrecuperável**: falha de IO, `state.json`/`config.toml` corrompido, pasta de saída sem permissão de escrita. Explique o erro e o que o usuário precisa corrigir.
 4. **Risco de violar a regra non-destructive**: qualquer situação em que prosseguir exigiria tocar arquivo fora das pastas do Reversa.
-5. **Estouro de contexto**: salve checkpoint imediatamente e diga:
-   > "[Nome], vou pausar para preservar o contexto. Tudo salvo. Digite `/reversa-autonomous` em uma nova sessão para continuar de onde paramos."
+5. **Após compactação ou resumo:** recupere do disco a posse, o checkpoint, os artefatos da etapa e o `SKILL.md` instalado. Pare apenas se a evidência ou uma decisão obrigatória faltar.
 
 Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão seguro, registre no relatório final e siga.
 

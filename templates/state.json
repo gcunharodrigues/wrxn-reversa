@@ -10,6 +10,7 @@
   "doc_level_confirmed": false,
   "output_folder": "_reversa_sdd",
   "forward_folder": "_reversa_forward",
+  "active": null,
   "phase": null,
   "completed": [],
   "pending": ["reconhecimento", "escavacao", "interpretacao", "geracao", "revisao"],

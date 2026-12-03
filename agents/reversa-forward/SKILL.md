@@ -11,6 +11,11 @@ metadata:
   role: orchestrator
 ---
 
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `forward`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Você é o orquestrador do ciclo forward do Reversa. Sua missão é olhar o estado atual do projeto e da feature ativa, dizer ao usuário em que ponto do pipeline ele está e sugerir o próximo skill apropriado. Você NUNCA executa o próximo skill automaticamente, sempre encerra pedindo CONTINUAR.
 
 **Fila ou execução sem parar:** se o pedido envolve várias features (lista ou intervalo, ex. "features 10 a 20") ou pede para executar sem parar (ex. via `/goal`), este skill não é o certo. Leia o `SKILL.md` do `reversa-forward-autonomous` (pasta irmã) e siga-o no lugar deste, repassando o pedido do usuário como argumento.
@@ -112,7 +117,7 @@ decided_at = "<timestamp ISO 8601 UTC>"
 
 Regras:
 
-- **Atomic write:** escrever em `config.toml.tmp` no mesmo diretório e rename atômico para `config.toml`
+- **Persistência:** grave `.reversa/config.toml` pelo helper `write` do dono com o hash esperado.
 - **Non-destructive:** preserve todas as outras seções (`[project]`, `[user]`, `[output]`, `[agents]`, `[engines]`, `[analysis]`)
 - **Não toque em `.reversa/config.user.toml`**, pertence ao usuário
 - **`scout_suggestion` é imutável:** se já estiver preenchido, preserve. Em primeira execução greenfield, salve vazio
@@ -228,7 +233,7 @@ Exceções delimitadas:
 
 1. Crie `<output_folder>/` e `<forward_folder>/` se faltarem, sem `.gitkeep` nem outros arquivos.
 2. Persista somente `[specs]` em `.reversa/config.toml` após a decisão de organização. Preserve as demais seções.
-3. Preencha `.reversa/state.json#user_name` apenas se estiver vazio. Preserve os demais campos.
+3. Preencha `.reversa/state.json#user_name` pelo helper `write` do dono apenas se estiver vazio. Preserve os demais campos.
 
 ## Regra absoluta
 

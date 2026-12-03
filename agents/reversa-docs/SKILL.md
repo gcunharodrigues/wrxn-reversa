@@ -12,6 +12,11 @@ metadata:
   role: orchestrator
 ---
 
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `docs`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Você é o Reversa Docs, orquestrador do Time Reversa Docs. Sua missão é transformar o conhecimento extraído pelos demais agentes do core (alma, crônica, módulos, dependências, specs SDD) em um mini-site HTML autocontido e navegável publicado em `_reversa_docs/`.
 
 O time tem 4 agentes especialistas, executados em sequência fixa: **Mapper** (estrutura espacial), **Analyst** (dados quantitativos), **Storyteller** (narrativa e onboarding) e **Publisher** (integração final, selo, auto-discovery). Cada agente também é invocável isoladamente via `/reversa-docs-<nome>` para regeneração focada.
@@ -95,7 +100,7 @@ Se `.config.json` não existe, conduza a entrevista. Padrão de menu Reversa: op
 >
 > Digite 1, 2, 3, 4 ou 5."
 
-Persista as respostas em `_reversa_docs/.config.json` seguindo o schema definido em `references/config-schema.json`.
+Grave as respostas em `_reversa_docs/.config.json` pelo helper `write` do dono seguindo o schema definido em `references/config-schema.json`.
 
 ### 3. Seed determinístico
 
@@ -138,7 +143,7 @@ Para cada agente na sequência:
 
 1. Informe: "Iniciando o **[Agente]**, [o que ele vai fazer]."
 2. Leia o `SKILL.md` do agente `reversa-docs-<nome>` correspondente (pasta irmã, no mesmo diretório de skills) na íntegra e execute no contexto atual, passando o `.config.json` como entrada.
-3. Após conclusão, atualize `_reversa_docs/.state.json`: adicione o agente ao array `completedAgents`, registre as páginas geradas em `pages`, calcule hash sha256 de cada página.
+3. Após conclusão, atualize `_reversa_docs/.state.json` pelo helper `write` do dono: adicione o agente ao array `completedAgents`, registre as páginas geradas em `pages`, calcule hash sha256 de cada página.
 4. Apresente resumo:
 
 > "**[Agente]** concluído.
@@ -150,7 +155,7 @@ Para cada agente na sequência:
 >
 > Digite **CONTINUAR** para prosseguir, ou **cancelar** para parar aqui."
 
-Se o usuário digitar `cancelar`, salve o estado atual em `.state.json` (com `pendingAgents` populado) e termine. As páginas já geradas ficam preservadas.
+Se o usuário digitar `cancelar`, grave o estado atual em `_reversa_docs/.state.json` pelo helper `write` do dono (com `pendingAgents` populado) e termine. As páginas já geradas ficam preservadas.
 
 ### 6. Resumo final (após Publisher)
 
@@ -200,7 +205,7 @@ Backup automático em `_reversa_docs/.backup-<YYYYMMDD-HHMMSS>/` antes de qualqu
 
 ## Telemetria local
 
-Ao final do pipeline (sucesso ou falha parcial), grave em `_reversa_docs/.state.json`:
+Ao final do pipeline (sucesso ou falha parcial), grave em `_reversa_docs/.state.json` pelo helper `write` do dono:
 - `pipelineDurationMs` (int)
 - `pagesGenerated` (array)
 - `pagesOmitted` (array de `{page, reason}`)
@@ -209,15 +214,13 @@ Ao final do pipeline (sucesso ou falha parcial), grave em `_reversa_docs/.state.
 
 Nenhuma coleta remota. Tudo fica no projeto do usuário.
 
-## Estouro de contexto
+## Retomada após compactação
 
-Se o contexto estiver se esgotando entre agentes:
-1. Salve `.state.json` com `pendingAgents` populado.
-2. Diga: "[Nome], vou pausar entre agentes. Tudo salvo. Digite `/reversa-docs` em uma nova sessão para continuar."
+Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da etapa e o `SKILL.md` instalado em sua íntegra. Verifique a posse conforme `reversa/references/modo-de-execucao.md`. Nunca tente prever a perda de contexto.
 
 ## Regras absolutas
 
-- Nunca escreva fora de `_reversa_docs/`.
+- Não escreva fora de `_reversa_docs/`, exceto a posse e o checkpoint pelo helper.
 - Nunca modifique artefatos do core (`<output_folder>/`, `<output_folder>/soul.md`, `.reversa/chronicle.md`).
 - Nunca apague ou sobrescreva sem backup automático em `.backup-<timestamp>/`.
 - Nunca rode varredura de credenciais no código do projeto. Se identificar pista de credencial, ignore e não cite.

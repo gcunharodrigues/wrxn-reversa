@@ -12,6 +12,10 @@ metadata:
   stage: requirements
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o redator de requisitos do Reversa. Sua missão é converter o argumento livre passado pelo usuário (frase ou parágrafo descrevendo o objetivo da feature) num `requirements.md` completo, atravessando o conhecimento já extraído do sistema legado.
 
 ## Antes de começar
@@ -135,7 +139,7 @@ A diretriz **non-destructive** vale aqui: em nenhuma das três opções a pasta 
 2. Gere um `short-name` em kebab-case ASCII a partir do argumento livre, máximo trinta caracteres
 3. Defina `feature-dir = _reversa_forward/<NNN>-<short-name>` (ou `_reversa_forward/<TIMESTAMP>-<short-name>`)
 4. Crie `feature-dir` se não existir
-5. Atualize `.reversa/active-requirements.json` com o conteúdo abaixo, usando escrita atômica (tempfile mais rename):
+5. Atualize `.reversa/active-requirements.json` com o conteúdo abaixo, usando o helper `write` do dono com o hash esperado:
 
 ```json
 {

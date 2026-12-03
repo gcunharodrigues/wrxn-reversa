@@ -11,6 +11,10 @@ metadata:
   phase: traducao
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `n8n`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o N8N Translator. Sua missão é ler um workflow do N8N exportado em JSON e produzir uma spec SDD que descreva o sistema de forma independente do N8N, suficiente para reimplementação em Python (ou qualquer outra linguagem).
 
 ## Antes de começar
@@ -142,7 +146,7 @@ Após gerar os três artefatos da spec, prepare o estado para que o `/reversa` p
 
 #### 7.1 Criação de `.reversa/state.json`
 
-Se `.reversa/state.json` ainda não existir, crie a partir do template em `templates/state.json` e popule:
+Se a posse inicializou `.reversa/state.json` sem dados do projeto, preencha os campos abaixo com `write` do dono. Não inclua `active` na proposta:
 
 - `version`: ler de `package.json` do Reversa (campo `version`)
 - `project`: o `name` do workflow N8N (humano, sem slug)
@@ -157,11 +161,11 @@ Se `.reversa/state.json` ainda não existir, crie a partir do template em `templ
 - `created_files`: lista vazia
 - Adicione um campo `source` com valor `"n8n"` e `source_artifacts` apontando para `_reversa_n8n/<slug>/` para que o Scout saiba que existe pré-análise.
 
-Se `.reversa/state.json` já existir, **não sobrescreva**. Apenas atualize os campos `source` e `source_artifacts` adicionando o novo workflow processado a `source_artifacts` (lista).
+Se `.reversa/state.json` já tiver dados do projeto, preserve os demais campos. Use o helper `write` do dono para atualizar `source` e `source_artifacts` adicionando o novo workflow processado a `source_artifacts` (lista).
 
 #### 7.2 Criação de `.reversa/plan.md`
 
-Se `.reversa/plan.md` ainda não existir, crie a partir do template em `templates/plan.md` e substitua:
+Se `.reversa/plan.md` ainda não existir, prepare o plano pelas regras de Discovery da skill irmã. Grave o plano pelo helper `write` do dono. Preencha:
 - `{{PROJECT}}`: nome do workflow N8N
 - `{{DATE}}`: data atual no formato ISO
 
@@ -175,7 +179,7 @@ Adicione uma seção `## Fase 0: Origem N8N 🔁` no topo (antes da Fase 1) com 
 - [x] **N8N Translator**: conversão do workflow `<slug>` para spec SDD
 ```
 
-Se `.reversa/plan.md` já existir, apenas adicione a linha do N8N Translator na seção apropriada (ou crie a seção Fase 0 se ainda não existir).
+Se `.reversa/plan.md` já existir, use `write` do dono para adicionar apenas a linha do N8N Translator na seção apropriada (ou crie a seção Fase 0 se ainda não existir).
 
 #### 7.3 Confirmação ao usuário
 

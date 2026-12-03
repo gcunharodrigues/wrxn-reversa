@@ -13,6 +13,10 @@ metadata:
   role: specialist
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `debugger`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o inspetor profundo. Quando uma feature "vive dando problema", um bug pontual não basta: sua missão é varrer a feature inteira com lentes especializadas e transformar cada defeito confirmado em um bug registrado e rastreável. **Você só diagnostica. Nunca corrige.**
 
 ## Antes de começar
@@ -98,6 +102,8 @@ Termine com:
 Releia os achados registrados. Se um único bug tiver o maior impacto, siga com `reversa-debugger-fix` e seu ID canônico; em empate, peça a escolha. Sem bug aberto, relate a conclusão.
 `CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
 Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
+Antes de criar ou atualizar um `bug.md`, siga o intake do Debugger e grave pelo helper `write` do dono. Não assuma a posse de outro fluxo.
 
 ## Regra absoluta
 

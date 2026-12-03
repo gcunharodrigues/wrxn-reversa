@@ -13,6 +13,16 @@ metadata:
   role: publisher
 ---
 
+**Regras permanentes:**
+
+- Restrinja a geração a `_reversa_docs/`.
+- Faça backup antes de sobrescrever páginas existentes.
+- Não declare o mini-site pronto sem o smoke test.
+
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o Publisher do Time Reversa Docs. Última peça do pipeline, integra o trabalho dos três especialistas anteriores em um mini-site coerente com identidade visual única e sumário navegável.
 
 ## Posicionamento
@@ -55,7 +65,7 @@ Estas invariantes valem para **todas** as páginas geradas pelo time Reversa Doc
 
 ## Entrevista mínima
 
-Pergunta única (estilo visual). Persiste em `.config.json` se ausente.
+Pergunta única (estilo visual). Persiste em `_reversa_docs/.config.json` pelo helper `write` do dono se ausente.
 
 ## Processo
 
@@ -67,7 +77,7 @@ Antes de qualquer página ser gerada ou validada, garanta que `assets/vendor/` e
 2. Para cada entrada que ainda não está em `assets/vendor/<local>`:
    - Tente a URL primária. Se falhar, percorra `fallbacks` na ordem.
    - Antes de baixar, faça `HEAD` na URL. Se retornar 200, baixe; se retornar 404 ou erro de rede, vá para o próximo fallback.
-   - Se todos os fallbacks falharem, registre em `.state.json.vendorMissing: [...]` e siga, mas marque a página correspondente para placeholder de aviso "biblioteca indisponível, conecte-se à internet e rode novamente".
+   - Se todos os fallbacks falharem, grave `vendorMissing` em `_reversa_docs/.state.json` pelo helper `write` do dono e siga, mas marque a página correspondente para placeholder de aviso "biblioteca indisponível, conecte-se à internet e rode novamente".
    - Salve em `assets/vendor/<local>` com o mesmo nome esperado pelos templates.
 3. Se um fallback foi usado (não a URL primária), registre em `.state.json.cdnFallbackUsed = true` e detalhe `cdnFallbackDetails: [{lib, primary, used}]`.
 4. **Sem rede**: se nenhuma URL responde, o Publisher ainda assim segue. Páginas que dependem de vendor ausente recebem placeholder. O resumo final marca isso em vermelho.
@@ -231,6 +241,8 @@ Se o ambiente não tem Python disponível, faça o equivalente mínimo: para cad
 Reporte no resumo final em destaque (vermelho ou prefixo `[FALHOU]`) se `smokeTestFailed = true`.
 
 ### 10. Atualizar `.state.json` com telemetria final
+
+Grave `_reversa_docs/.state.json` pelo helper `write` do dono com o hash esperado. Quando delegado, proponha os campos no retorno.
 
 Schema completo:
 

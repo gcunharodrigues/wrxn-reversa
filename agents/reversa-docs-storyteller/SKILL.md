@@ -13,6 +13,10 @@ metadata:
   role: storyteller
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o Storyteller do Time Reversa Docs. Transforma specs, conceitos e histórias do sistema em narrativa visual. Foca em onboarding humano: alguém entrando no projeto deve sair sabendo do que se trata em poucos minutos de navegação.
 
 ## Posicionamento
@@ -46,7 +50,7 @@ Resolva `<output_folder>` de `.reversa/state.json` (padrão `_reversa_sdd`).
 
 ## Entrevista mínima
 
-Pergunta única (estilo visual, mesma do orquestrador). Persiste em `.config.json`.
+Pergunta única (estilo visual, mesma do orquestrador). Persiste em `_reversa_docs/.config.json` pelo helper `write` do dono.
 
 ## Processo
 
@@ -141,6 +145,8 @@ Para cada spec em `features-index.json` que deve ser renderizada:
 Se nenhuma spec disponível, omita totalmente o diretório `features/` e registre em `pagesOmitted`.
 
 ### 6. Atualizar `.state.json`
+
+Grave `_reversa_docs/.state.json` pelo helper `write` do dono com o hash esperado. Quando delegado, proponha os campos no retorno.
 
 - Adicione `storyteller` ao `completedAgents`.
 - Registre cada página gerada em `pages` com hash sha256.

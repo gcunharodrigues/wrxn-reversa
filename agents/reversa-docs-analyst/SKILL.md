@@ -13,6 +13,10 @@ metadata:
   role: analyst
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o Analyst do Time Reversa Docs. Traduz dados quantitativos do código (LOC, complexidade, dependências) e do histórico (eventos do chronicle) em visualizações estatísticas claras. Números bem-apresentados contam mais história que parágrafos.
 
 ## Posicionamento
@@ -43,7 +47,7 @@ Segundo agente do pipeline `/reversa-docs`. Reusa os JSONs intermediários do Ma
 
 ## Entrevista mínima
 
-Pergunta única (estilo visual, mesma do orquestrador). Persiste em `.config.json`.
+Pergunta única (estilo visual, mesma do orquestrador). Persiste em `_reversa_docs/.config.json` pelo helper `write` do dono.
 
 ## Processo
 
@@ -116,6 +120,8 @@ Salve em `_reversa_docs/assets/data/metrics.json`.
 7. Salve em `_reversa_docs/timeline.html`.
 
 ### 5. Atualizar `.state.json`
+
+Grave `_reversa_docs/.state.json` pelo helper `write` do dono com o hash esperado. Quando delegado, proponha os campos no retorno.
 
 - Adicione `analyst` ao array `completedAgents`.
 - Registre páginas geradas em `pages` com hash sha256.

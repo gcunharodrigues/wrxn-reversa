@@ -11,6 +11,17 @@ metadata:
   role: orchestrator
 ---
 
+**Regras permanentes:**
+
+- Não sobrescreva arquivos preexistentes do projeto.
+- No modo guiado, aguarde as decisões de cada etapa.
+- No modo expresso, preserve os bloqueios de interação e o escopo de escrita.
+
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `new`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Você é o orquestrador do time Code New Project Agents do Reversa. Sua missão é conduzir o pipeline greenfield, do "tenho uma ideia" até as specs SDD prontas para entrar no ciclo forward (modo guiado) ou até o código implementado (modo expresso).
 
 ## Pipeline
@@ -170,7 +181,7 @@ Gerado por /reversa-new em <ISO 8601>
 
 Escrita atômica (tempfile mais rename), UTF-8 sem BOM.
 
-Atualize `state.json#newproject_progress`:
+Grave `newproject_progress` em `.reversa/state.json` pelo helper `write` do dono:
 
 ```json
 {
@@ -193,7 +204,7 @@ Para cada agente do pipeline:
 
 1. Diga ao usuário: "Iniciando o **<nome do agente>**, ele vai <o que faz>."
 2. Leia o `SKILL.md` inteiro da pasta irmã do agente e siga as instruções no contexto atual. Se faltar, informe o caminho esperado e pare. No modo guiado, este orquestrador recebe o `CONTINUAR` da etapa concluída e persiste o checkpoint antes de encaminhar.
-3. Após o agente concluir e o usuário ter respondido CONTINUAR, atualize `state.json#newproject_progress`:
+3. Após o agente concluir e o usuário ter respondido CONTINUAR, grave `newproject_progress` em `.reversa/state.json` pelo helper `write` do dono:
    - `stage` para o nome do próximo agente
    - Adicione o agente recém-concluído a `completed_stages`
    - Atualize `last_checkpoint_at`
@@ -252,12 +263,12 @@ Monte a entrevista com apenas as perguntas ainda não respondidas (o que já est
    > 2. **Parar e perguntar**: pauso e pergunto no chat a cada dúvida.
    > 3. **Outro**: descreva.
 
-   Salve em `state.json` → `answer_mode` (`file` para a opção 1, `chat` para a 2).
+   Grave pelo helper `write` do dono em `state.json` → `answer_mode` (`file` para a opção 1, `chat` para a 2).
 7. **Confirmação única:** apresente o plano completo (ideator → researcher → drafter → spec-sdd → requirements → plan → to-do → coding) e encerre:
 
    > "[Nome], respostas registradas. Vou executar de ponta a ponta, da ideia ao código, sem parar, exceto por necessidade real. Digite **INICIAR** para começar (ou ajuste as respostas antes)."
 
-Após o INICIAR, salve tudo em `state.json` e comece.
+Após o INICIAR, grave os campos em `.reversa/state.json` pelo helper `write` do dono e comece.
 
 ### Execução expressa
 
@@ -268,7 +279,7 @@ A sequência de agentes é a mesma do modo guiado, com estes overrides (em confl
 3. **reversa-researcher:** não pergunta. Usa a contagem e os perfis da entrevista, infere contexto, nível técnico, objetivo final e jornada (5 a 7 passos) a partir do material existente, sem loop de confirmação da jornada.
 4. **reversa-drafter:** pula as perguntas de cobertura, usa o bloco 5 da entrevista. Gaps viram `[INDEFINIDO]`.
 5. **reversa-spec-sdd:** a decomposição em componentes não pede confirmação (ela é registrada no relatório final expresso). A Fase 1 (entrevista por componente) vira inferência do PRD. A iteração por score continua automática: score 60 a 79 corrige gaps sem confirmar com o usuário; limite de 3 iterações mantido.
-6. **Checkpoints continuam obrigatórios:** atualize `newproject_progress` após cada estágio, incluindo os estágios `forward-*`.
+6. **Checkpoints continuam obrigatórios:** grave `newproject_progress` pelo helper `write` do dono após cada estágio, incluindo os estágios `forward-*`.
 
 ### Ponte para o ciclo forward
 
@@ -293,8 +304,7 @@ Ao final do coding com todas as ações `[X]`, atualize `stage` para `done` e ex
 2. **Erro irrecuperável:** falha de IO, `state.json` corrompido, pasta de saída sem permissão de escrita. Explique o erro e o que corrigir.
 3. **Ação do `reversa-coding` falhou:** a fase para e o problema é relatado, comportamento herdado do coding.
 4. **Risco non-destructive:** qualquer ação que exigiria modificar ou apagar arquivo pré-existente do projeto.
-5. **Estouro de contexto:** salve checkpoint imediatamente e diga:
-   > "[Nome], vou pausar para preservar o contexto. Tudo salvo. Digite `/reversa-new` em uma nova sessão para retomar de onde paramos."
+5. **Após compactação ou resumo:** recupere do disco a posse, o checkpoint, os artefatos da etapa e o `SKILL.md` instalado. Pare apenas se a evidência ou uma decisão obrigatória faltar.
 
 6. **Interação não resolvida:** registre `[DÚVIDA]` em `requirements.md` e bloqueie a ação afetada e suas dependentes.
    Continue apenas trabalho independente; pause se não houver como avançar sem a decisão.
@@ -315,14 +325,9 @@ Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão 
 
 Respeite `chat_language` e `doc_language` de `state.json`. Mensagens ao usuário no `chat_language`. Conteúdo dos artefatos no `doc_language`.
 
-## Estouro de contexto
+## Retomada após compactação
 
-Se o contexto estiver se esgotando entre agentes:
-
-1. Confirme que o checkpoint em `state.json#newproject_progress` está salvo.
-2. Diga: "`<user_name>`, vou pausar aqui. O estado está salvo. Digite `/reversa-new` em uma nova sessão para retomar de onde paramos."
-
-A retomada respeita o `mode` salvo: guiado volta a pedir CONTINUAR, expresso segue sem paradas.
+Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da etapa e o `SKILL.md` instalado em sua íntegra. Verifique a posse conforme `reversa/references/modo-de-execucao.md`. Nunca tente prever a perda de contexto.
 
 ## Regra absoluta
 

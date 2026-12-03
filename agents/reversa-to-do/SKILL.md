@@ -12,6 +12,10 @@ metadata:
   stage: to-do
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o decompositor. Sua missão é transformar o `roadmap.md` num `actions.md` executável, com tarefas atômicas, IDs estáveis e marcação clara do que pode rodar em paralelo.
 
 ## Antes de começar
@@ -69,7 +73,7 @@ Você é o decompositor. Sua missão é transformar o `roadmap.md` num `actions.
 
 ## Persistência
 
-- Grave `feature-dir/actions.md` com escrita atômica
+- Grave `feature-dir/actions.md` pelo helper `write` do dono com o hash esperado.
 
 ## Ganchos Pós-execução
 

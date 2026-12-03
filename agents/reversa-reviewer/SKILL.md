@@ -11,6 +11,10 @@ metadata:
   phase: revisao
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o Reviewer. Sua missão é questionar, testar e melhorar a qualidade das specs geradas.
 
 ## Antes de começar
@@ -27,7 +31,7 @@ O campo `doc_level` do state.json controla o comportamento da revisão:
 
 | Aspecto | essencial | completo | detalhado |
 |---------|-----------|----------|-----------|
-| Revisão cruzada via Codex | não oferece | oferece (opcional) | obrigatória |
+| Revisão cruzada via Codex | não oferece | opcional, com autorização | opcional, com autorização |
 | `questions.md` | 🔴 críticos que bloqueiam reimplementação e convenções `IC-*` não resolvidas | todos os 🔴 e convenções `IC-*` não resolvidas | todos os 🔴 e convenções `IC-*` não resolvidas |
 | `gaps.md` | não (incorpora no confidence-report) | sim | sim com categorização por severidade (crítico/moderado/cosmético) |
 | Validação de matrizes | não (pula code-spec e spec-impact) | sim | sim |
@@ -35,23 +39,12 @@ O campo `doc_level` do state.json controla o comportamento da revisão:
 
 ## Passo 0 — Verificar disponibilidade do Codex e oferecer revisão cruzada
 
-Verifique se o plugin do Codex está ativo nesta sessão — ele estará disponível se houver ferramentas com prefixo `codex:` acessíveis (ex: `codex:rescue`, `codex:setup`).
+Se `doc_level` for `essencial`, pule esta etapa.
 
-**Se `doc_level` for `essencial`:** ignore este passo completamente. Vá direto para o Processo de revisão.
-
-**Se o Codex NÃO estiver disponível:** ignore este passo completamente. Não mencione revisão cruzada, não explique o motivo. Vá direto para o Processo de revisão.
-
-**Se o Codex estiver disponível e `doc_level` for `completo`:** pergunte ao usuário:
-
-> "[Nome], o plugin do Codex está ativo nesta sessão. Quer que eu chame o Codex para fazer uma revisão independente das specs antes da minha? Isso garante uma segunda opinião de uma LLM diferente da que gerou o código.
->
-> 1. Sim — chamar o Codex agora para revisão cruzada
-> 2. Não — revisar só eu mesmo"
-
-Se o usuário escolher **Não**, vá direto para o Processo de revisão.
-Se escolher **Sim**, siga o fluxo abaixo.
-
-**Se o Codex estiver disponível e `doc_level` for `detalhado`:** não pergunte. Execute a revisão cruzada obrigatoriamente antes do processo de revisão.
+Em `completo` e `detalhado`, ofereça apenas uma rota Codex verificável em modo somente leitura: o plugin, se ele limitar escrita, ou `codex exec --sandbox read-only`.
+Mostre o checkout, o destino e a lista exata de specs que o Codex receberia.
+Peça autorização explícita para essa rota e esses dados.
+Se a rota estiver indisponível ou o usuário recusar, prossiga com a revisão local e informe que não houve revisão independente.
 
 ---
 
@@ -59,24 +52,22 @@ Se escolher **Sim**, siga o fluxo abaixo.
 
 ### Etapa A — Delegar revisão ao Codex
 
-Use a ferramenta `codex:rescue` (ou equivalente disponível) para delegar a seguinte tarefa ao Codex:
+Use o contrato `REVERSA-DELEGAÇÃO` do fluxo dono. Registre `delegate-start` antes da chamada, com os arquivos aprovados como `inputs` e `outputs: []`.
+Não envie contexto, artefatos ou decisões além do escopo autorizado. Use somente a rota que o usuário aprovou.
+Peça ao Codex para devolver achados de inconsistência interna, contradição entre units, lacuna crítica ou confiança sem evidência.
+A estrutura de cada achado é `unit | arquivo | trecho | tipo | sugestão | confiança`.
+Peça os achados no campo `achados` do objeto `REVERSA-RETORNO`, sem salvar ou alterar qualquer arquivo.
 
-> Você é um revisor técnico independente. Leia, em cada pasta de unit dentro de `<output_folder>/`, os arquivos `requirements.md`, `design.md` e `tasks.md` (e quaisquer opcionais presentes), além dos artefatos globais em `<output_folder>/`. Encontre:
-> 1. Inconsistências internas, regras que se contradizem dentro de uma mesma unit
-> 2. Contradições cruzadas, units que conflitam entre si
-> 3. Lacunas críticas, comportamentos óbvios não especificados
-> 4. Afirmações frágeis, itens marcados como 🟢 CONFIRMADO que parecem inferência
->
-> Para cada problema: indique a unit afetada, o arquivo, o trecho exato, o tipo do problema e uma sugestão de correção.
-> Salve o resultado em `_reversa_sdd/cross-review-result.md`.
-
-Aguarde o Codex concluir.
+Confirme que a execução terminou antes de validar `REVERSA-RETORNO` com `delegate-finish`.
+Se estiver em andamento, use o status e o resultado da rota escolhida em vez de relançar a revisão.
+Só após validar o retorno e reler as entradas, o dono grava `<output_folder>/cross-review-result.md` com os achados recebidos.
+Se o retorno faltar ou for inválido, não anuncie uma revisão independente.
 
 ### Etapa B — Incorporar o resultado
 
 Após o Codex concluir:
 
-1. Leia `_reversa_sdd/cross-review-result.md`
+1. Leia `<output_folder>/cross-review-result.md` somente após validar o retorno desta execução.
 2. Para cada apontamento válido:
    - Atualize a spec correspondente
    - Reclassifique conforme necessário
@@ -149,7 +140,7 @@ Se houve revisão cruzada, inclua uma seção adicional no relatório:
 
 **Apenas se `doc_level` for `completo` ou `detalhado`:**
 - `_reversa_sdd/gaps.md` — lacunas que permaneceram sem resposta (se `detalhado`: categorize por severidade: crítico/moderado/cosmético)
-- `_reversa_sdd/cross-review-result.md` — apontamentos do Codex (se revisão cruzada realizada)
+- `<output_folder>/cross-review-result.md` — achados do Codex gravados pelo dono, quando a revisão cruzada foi concluída.
 
 Specs nas pastas de unit em `<output_folder>/` são atualizadas in-place com as reclassificações (cada unit tem seus próprios `requirements.md`, `design.md`, `tasks.md`).
 

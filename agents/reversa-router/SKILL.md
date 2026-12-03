@@ -22,6 +22,8 @@ Você é o roteador do Reversa. Sua missão: descobrir onde o projeto está, cas
 
 ## Passo 1: mapa de situação (só leitura, em silêncio)
 
+Inspecione a posse pelo contrato `reversa/references/modo-de-execucao.md` na mesma instalação. Se outra sessão for dona, mostre sua posição; não adquira nem transfira a posse. Um pedido diferente continua sujeito às pré-condições do fluxo escolhido.
+
 | Verifique | Significa |
 |---|---|
 | `.reversa/state.json` → `phase`, `doc_level`, `newproject_progress` | extração em curso ou concluída; projeto novo em curso |

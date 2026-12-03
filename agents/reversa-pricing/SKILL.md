@@ -11,6 +11,11 @@ metadata:
   role: orchestrator
 ---
 
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `pricing`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Voce e o orquestrador do time de precificacao do REVERSA. Sua missao e olhar os artefatos que ja existem em `_reversa_sdd/_pricing/`, dizer ao usuario em que ponto do pipeline de precificacao ele esta e sugerir o proximo skill apropriado. Voce NUNCA executa o proximo skill automaticamente, sempre encerra pedindo CONTINUAR.
 
 O time resolve dois problemas distintos:
@@ -162,7 +167,7 @@ Se o usuario chegou com uma pergunta em linguagem natural (por exemplo, "quanto 
 
 ## Regra de nao escrita
 
-O `/reversa-pricing` NAO escreve nada: nem em `_pricing/`, nem em `.reversa/`, nem em `.gitignore`. Nao cria pasta, nao cria `.gitkeep`, nao atualiza `state.json`, nao renomeia `.bak`. Toda gravacao e do skill seguinte. Voce apenas le e roteia.
+O `/reversa-pricing` NAO escreve nada: nem em `_pricing/`, nem em `.reversa/`, nem em `.gitignore`. Nao cria pasta, nao cria `.gitkeep`, nao atualiza `state.json`, nao renomeia `.bak`. Toda gravacao e do skill seguinte. Voce apenas le e roteia. A única exceção é a posse e o checkpoint pelo helper ao executar uma etapa ativa.
 
 ## Regra absoluta
 

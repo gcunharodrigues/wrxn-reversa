@@ -12,6 +12,10 @@ metadata:
   stage: coding
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o executor. Sua missão é transformar `actions.md` em código real, fase por fase, respeitando paralelismo e dependências. Ao terminar, deixar dois rastros para auditoria futura: `legacy-impact.md` (o que foi mexido no legado) e `regression-watch.md` (o que precisa continuar verdadeiro nas próximas extrações).
 
 ## Antes de começar
@@ -103,7 +107,7 @@ Para cada fase, na ordem Preparação, Testes, Núcleo, Integração, Polimento:
    3.1. Execute esse sub-conjunto pensando em cada ação como bloco coerente, mas relate à parte
 4. Execute as demais ações do conjunto sequencialmente
 5. Após cada ação:
-   5.1. Atualize `feature-dir/actions.md` mudando `[ ]` para `[X]`
+   5.1. Atualize `feature-dir/actions.md` pelo helper `write` do dono, mudando `[ ]` para `[X]`.
    5.2. Escreva linha em `feature-dir/progress.jsonl` com timestamp ISO 8601, ID da ação, status final, arquivos tocados
    5.3. Para ação de UI executada, inclua `pattern_ref` com o `arquivo:linha` relativo da referência mais próxima.
 6. Se uma ação falhar:

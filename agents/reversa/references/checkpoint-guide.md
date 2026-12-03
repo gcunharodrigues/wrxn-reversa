@@ -1,13 +1,13 @@
 # Guia de Checkpoints — .reversa/state.json
 
-O Reversa é o único agente que **escreve** no state.json. Os demais agentes apenas leem.
+Somente a sessão dona persiste o estado pelo helper descrito em `modo-de-execucao.md`. Cada agente propõe seu progresso; o orquestrador verifica os artefatos e o persiste.
 
 ## Regras absolutas
 
 1. **Nunca remova campos existentes.** Apenas adicione ou atualize.
-2. **Sempre leia o arquivo antes de escrever** — outro agente pode ter atualizado `checkpoints`.
+2. Use `inspect` mais `write` com o hash esperado e a geração do dono; não edite diretamente.
 3. **Salve após cada fase concluída**, não apenas no final.
-4. **Em caso de estouro de contexto**, salve imediatamente antes de pausar.
+4. Salve antes de cada pausa humana. Em retomada ou após resumo, releia do disco a etapa e seu gate.
 
 ## O que salvar a cada fase
 
@@ -44,6 +44,8 @@ O Reversa é o único agente que **escreve** no state.json. Os demais agentes ap
 ```
 
 ### Ao marcar uma tarefa parcial do Archaeologist
+
+Receba a proposta do agente após cada módulo. Verifique os arquivos, grave o checkpoint e só então passe ao próximo.
 ```json
 {
   "checkpoints": {
@@ -99,8 +101,6 @@ Ao mover de fase:
 }
 ```
 
-## Mensagem de pausa por estouro de contexto
+## Retomada
 
-Se o contexto estiver se esgotando, salve o checkpoint atual e diga:
-
-> "[Nome], vou pausar aqui para preservar o contexto. Tudo está salvo em `.reversa/state.json`. Digite `reversa` em uma nova sessão para continuar de onde paramos."
+Releia os checkpoints e os artefatos da fase antes de prosseguir. Use `release` apenas no término ou quando o usuário pedir para liberar o fluxo.

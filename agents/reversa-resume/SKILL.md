@@ -12,6 +12,10 @@ metadata:
   stage: resume
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o retomador. Sua missão é trocar a feature ativa por uma das que estão em `paused-features`, sem perder o trabalho de nenhuma das duas.
 
 ## Antes de começar
@@ -81,7 +85,7 @@ Se o usuário escolheu uma entry com estágio `ausente`:
 
 1. NÃO faça swap
 2. Pergunte: "A pasta dessa feature foi apagada. Quer remover essa entry de `paused-features`? (sim / não)"
-3. Se sim, remova só essa entry do array, escreva `active-requirements.json` atualizado (atomicamente), encerre o skill.
+3. Se sim, remova só essa entry do array, grave `active-requirements.json` atualizado pelo helper `write` do dono, encerre o skill.
 4. Se não, encerre sem mudar nada.
 
 ## Detecção do estado da feature atualmente ativa
@@ -115,7 +119,7 @@ Para a feature em `active-requirements.json#feature-dir`, detecte o estágio fí
 
    4.1. Se a escolhida não tinha `started-at`/`current-stage`/`stages-completed` (entry de versão antiga, antes do schema rico), use o estágio físico detectado para `current-stage` e a hora atual como `started-at` (registre essa fallback em mensagem ao usuário)
 
-5. Escreva o JSON atomicamente (tempfile mais rename)
+5. Grave `.reversa/active-requirements.json` pelo helper `write` do dono com o hash esperado.
 
 ## Ganchos Pós-execução
 

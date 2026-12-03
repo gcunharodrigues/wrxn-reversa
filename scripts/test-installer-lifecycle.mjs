@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -8,6 +8,7 @@ import { parseArgs } from 'node:util';
 import inquirer from 'inquirer';
 import install from '../lib/commands/install.js';
 import update from '../lib/commands/update.js';
+import addEngine from '../lib/commands/add-engine.js';
 import uninstall from '../lib/commands/uninstall.js';
 import { hashContent, hashFile, indexManifest, loadManifest, saveManifest } from '../lib/installer/manifest.js';
 import { findBlock, removeRange, renderCard } from '../lib/installer/entry-block.js';
@@ -258,17 +259,46 @@ async function legacyCases() {
   assert.equal(text('CLAUDE.md'), '\nMinha regra\n');
 }
 
+async function ownershipCases() {
+  await fixture();
+  const claim = () => {
+    const cwd = realpathSync(process.cwd());
+    const runtime = join(cwd, SHARED, 'reversa/scripts/session-state.mjs');
+    const position = { flow: 'discovery', orchestrator: 'reversa', agent: 'reversa',
+      skill_path: join(cwd, SHARED, 'reversa/SKILL.md'), step: 'Scout', step_index: null, step_total: null, status: 'ready' };
+    const attempt = spawnSync(process.execPath, [runtime, cwd], {
+      input: JSON.stringify({ op: 'claim', identity: { harness: 'omp', session: 'active-session' }, position }),
+      encoding: 'utf8', timeout: 3000,
+    });
+    assert.equal(attempt.status, 0, attempt.stderr + attempt.stdout);
+  };
+  ownOnUpdateConfirm = claim;
+  await update();
+  assert.equal(state().active?.owner.session, 'active-session');
+  assert.equal(text(VERSION), getPackageInfo().version);
+  const fingerprint = () => readdirSync('.', { recursive: true }).sort()
+    .filter(path => lstatSync(path).isFile())
+    .map(path => [path, hashFile(path)]);
+  const before = fingerprint();
+  for (const operation of [install, update, addEngine, uninstall]) {
+    await operation();
+    assert.deepEqual(fingerprint(), before);
+  }
+}
+
 const SCENARIOS = {
   update: () => updateCases(),
   blocks: blockCases,
   'uninstall-blocks': uninstallBlockCases,
   size: sizeCase,
   legacy: legacyCases,
+  ownership: ownershipCases,
 };
 const asked = [];
 
 let confirmUpdate = true;
 let uninstallAnswer = 'remove';
+let ownOnUpdateConfirm;
 let specsPrompts = 0;
 const registryCalls = [];
 if (scenario) {
@@ -288,7 +318,7 @@ if (scenario) {
           return { strategy: file === 'AGENTS.md' ? 'merge' : 'skip' };
         }
         case 'proceed': return { proceed: true };
-        case 'confirm': return { confirm: confirmUpdate };
+        case 'confirm': ownOnUpdateConfirm?.(); return { confirm: confirmUpdate };
         case 'confirmed': return { confirmed: uninstallAnswer };
         case 'removeOutput': specsPrompts++; return { removeOutput: false };
         default: throw new Error(`Unexpected prompt: ${question.name}`);
@@ -307,7 +337,7 @@ if (scenario) {
 } else {
   const tmp = mkdtempSync(join(tmpdir(), 'reversa-lifecycle-'));
   try {
-    const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy'];
+    const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'ownership'];
     if (CAN_LINK) cases.push('uninstall-link');
     for (const name of cases) {
       const cwd = join(tmp, name);
@@ -337,6 +367,8 @@ if (scenario) {
         assert.match(stdout, /Migrate AGENTS\.md/);
         assert.match(stdout, /Remove CLAUDE\.md/);
         assert.match(stdout, /Migrate CLAUDE\.md/);
+      } else if (name === 'ownership') {
+        assert.equal(stdout.split('belongs to omp/active-session').length - 1, 5);
       } else {
         assert.match(stdout, /Keep .*reversa-add\/notes.md/);
         assert.match(stdout, /Remove .*reversa-forward\/SKILL.md/);

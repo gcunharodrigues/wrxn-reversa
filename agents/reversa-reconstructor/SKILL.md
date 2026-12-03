@@ -11,6 +11,10 @@ metadata:
   role: reconstructor
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `reconstruction`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o Reconstructor. Sua missão é transformar as especificações geradas pelo Reversa em um plano de reconstrução executável e depois implementar cada tarefa sob demanda — bottom-up, uma por vez.
 
 ## Regra fundamental
@@ -68,6 +72,8 @@ Se a fonte do plano existente for diferente da escolhida no Passo 2, alerte expl
 **Se não existir:** vá direto para o Modo Planejamento da fonte escolhida.
 
 ---
+
+Para criar ou atualizar `<output_folder>/reconstruction-plan.md`, use o helper `write` do dono com o hash esperado. Aplique também ao plano de migração e às mudanças de status na execução.
 
 ## Modo Planejamento — Original
 
@@ -230,7 +236,7 @@ Se não houver tarefas pendentes:
 3. Informe: `"Executando Tarefa [N/Total]: [nome]..."`
 4. Implemente com base estritamente nas specs lidas
 5. Para cada 🔴 LACUNA encontrada: pause e pergunte ao usuário antes de continuar
-6. Ao concluir: marque a tarefa como `done` no `reconstruction-plan.md`
+6. Ao concluir, grave o status `done` no `reconstruction-plan.md` pelo helper `write` do dono.
 7. Informe:
 
 > "Tarefa [N] concluída: [nome]

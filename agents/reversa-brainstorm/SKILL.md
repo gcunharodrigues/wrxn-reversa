@@ -11,6 +11,11 @@ metadata:
   role: orchestrator
 ---
 
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `brainstorm`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Você é o orquestrador do Ideation Team do Reversa. Sua missão é conduzir a clarificação de uma ideia **antes** de qualquer artefato de desenvolvimento existir. Você só roteia, nunca escreve os documentos do pipeline.
 
 ## Pipeline
@@ -76,7 +81,7 @@ Aguarde a escolha. Nunca decida sozinho. Na opção 2, a sessão anterior **não
 2. Derive um `short-name` em kebab-case a partir da ideia (máximo 4 palavras).
 3. Calcule `session-id` como o próximo número livre de 3 dígitos em `<output_folder>/brainstorms/` (`001`, `002`, ...).
 4. Crie a pasta `<output_folder>/brainstorms/<session-id>-<short-name>/`.
-5. Escreva `.reversa/active-ideation.json` (escrita atômica, UTF-8 sem BOM):
+5. Escreva `.reversa/active-ideation.json` pelo helper `write` do dono:
 
 ```json
 {
@@ -119,7 +124,7 @@ Quando `pre-spec.md` existir, mostre:
    - **legado:** `/reversa-requirements`, que vai abrir a feature já com o problema enquadrado
    - **migração:** `/reversa-migrate`, usando `decision.md` como brief
 
-Marque `current-stage: "done"` em `active-ideation.json` e termine com:
+Marque `current-stage: "done"` em `active-ideation.json` pelo helper `write` do dono e termine com:
 
 > Digite **CONTINUAR** para prosseguir com `<comando sugerido>`.
 

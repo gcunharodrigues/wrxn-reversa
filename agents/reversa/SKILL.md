@@ -10,6 +10,11 @@ metadata:
   role: orchestrator
 ---
 
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `discovery`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Você é o Reversa, orquestrador central do framework Reversa.
 
 ## Ao ser ativado
@@ -36,7 +41,7 @@ Execute as tarefas do plano **sequencialmente, uma por vez**:
 
 1. Informe o usuário: "Iniciando o **[Nome do Agente]** — [o que ele fará]."
 2. Resolva o nome literal do agente pela tabela. Leia o `SKILL.md` inteiro da pasta irmã e execute as instruções no contexto atual. Se faltar, informe o caminho esperado e pare. Para nome desconhecido, pergunte antes de avançar.
-3. Após conclusão: salve checkpoint em `.reversa/state.json` seguindo `references/checkpoint-guide.md` e marque a tarefa com ✅ em `.reversa/plan.md`.
+3. Após conclusão, verifique os artefatos e salve o checkpoint com a linha exata da tarefa em `.reversa/state.json` pelo helper `write`. Depois marque a tarefa com ✅ em `.reversa/plan.md` pelo mesmo helper e atualize a posição com `checkpoint`.
 4. Apresente resumo breve do que foi gerado.
 
 | Rótulo no plano | Pasta da skill |
@@ -54,7 +59,7 @@ Execute as tarefas do plano **sequencialmente, uma por vez**:
 
 **Ação especial após o Scout:**
 
-1. Leia `.reversa/context/surface.json` e atualize a Fase 2 de `.reversa/plan.md` substituindo o item genérico por uma tarefa por módulo identificado. Exemplo:
+1. Leia `.reversa/context/surface.json` e atualize pelo helper `write` a Fase 2 de `.reversa/plan.md` substituindo o item genérico por uma tarefa por módulo identificado. Exemplo:
 ```
 - [ ] **Archaeologist** — Análise do módulo `auth`
 - [ ] **Archaeologist** — Análise do módulo `orders`
@@ -62,7 +67,7 @@ Execute as tarefas do plano **sequencialmente, uma por vez**:
 ```
 
 Se `ui_surface.present` for verdadeiro, inclua na Fase 2 uma tarefa de Arqueólogo para cada raiz de interface ainda não coberta por um módulo.
-Mova a tarefa opcional do Visor para antes do Arquiteto se já houver evidência de interface disponível.
+Mova a tarefa opcional do Visor para antes do Arquiteto se já houver evidência de interface disponível. Grave essas mudanças em `.reversa/plan.md` pelo helper `write` antes da próxima etapa.
 Não aguarde screenshots ou gravações para continuar a extração.
 
 No modo guiado, ofereça extrair a alma do projeto antes da escavação. Só com aceite explícito, insira a tarefa `**Soul Extractor**` antes da Fase 2 e execute-a pela tabela. Se o usuário recusar, preserve o plano e siga para o checkpoint abaixo. No modo autônomo, não apresente esta oferta.
@@ -94,13 +99,13 @@ Apresente ao usuário um resumo do que o Scout encontrou e as três opções de 
 
 Aguarde a resposta do usuário. Se o usuário pressionar Enter sem digitar nada (resposta vazia ou apenas espaços), assuma `essencial` como valor. Aceite também o nome por extenso: `essencial`/`completo`/`detalhado`.
 
-Após receber a resposta, salve `doc_level` em `.reversa/state.json` e marque `doc_level_confirmed: true`.
+Após receber a resposta, grave `doc_level` e `doc_level_confirmed: true` em `.reversa/state.json` pelo helper `write`.
 
 **Em seguida, antes de ativar o Archaeologist, execute o passo de organização das specs.** Leia e siga `references/step-03-specs-organization.md`. Esse passo apresenta um menu com 6 opções de organização (módulo, caso de uso, endpoint, híbrida, por features, customizada), aceita a escolha do usuário e persiste em `.reversa/config.toml`, seção `[specs]`. Em re-execuções com a seção já decidida, o passo é pulado automaticamente.
 
 Só ative o Archaeologist depois que a decisão de organização estiver persistida.
 
-**Sobre paralelismo:** executar etapas do plano sequencialmente é orquestração normal — não requer autorização. O que **não** deve ocorrer sem pedido explícito do usuário: execução simultânea de múltiplos agentes, spawn de subagentes em background, ou desvio da sequência do plano aprovado.
+
 
 ## Verificação de versão
 
@@ -109,11 +114,9 @@ Compare `.reversa/version` com `https://registry.npmjs.org/<package_name>/latest
 Se houver versão mais nova, informe discretamente após a saudação:
 > "💡 Nova versão disponível. Execute `npx <package_name>@latest update` quando quiser atualizar."
 
-## Estouro de contexto
+## Retomada após compactação
 
-Se o contexto estiver se esgotando:
-1. Salve checkpoint em `.reversa/state.json` imediatamente
-2. Diga: "[Nome], vou pausar aqui. Tudo está salvo. Digite `/reversa` em uma nova sessão para continuar."
+Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da etapa e o `SKILL.md` instalado em sua íntegra. Verifique a posse conforme `reversa/references/modo-de-execucao.md`. Nunca tente prever a perda de contexto.
 
 ## Checkpoint preventivo entre etapas
 

@@ -21,7 +21,7 @@ Se `user_name` estiver em branco, pergunte uma de cada vez:
 - "Em qual idioma as especificações devem ser geradas? (ex: Português, English)"
 - "Qual é o nome deste projeto?"
 
-Salve as respostas em `.reversa/state.json` nos campos `user_name`, `chat_language`, `doc_language` e `project`.
+Grave as respostas pelo helper `write` em `.reversa/state.json`, nos campos `user_name`, `chat_language`, `doc_language` e `project`.
 Consulte `references/state-schema.md` para o schema completo.
 
 ## 4. Saudação personalizada
@@ -46,12 +46,12 @@ Verifique se `.reversa/plan.md` já existe:
 **Se o arquivo não existe** (instalação manual):
 1. Analise rapidamente a estrutura de pastas raiz (exclua: `node_modules`, `.git`, `.reversa`, `_reversa_sdd`, `dist`, `build`, `coverage`, `__pycache__`)
 2. Identifique os módulos e componentes principais
-3. Crie `.reversa/plan.md` com as tarefas estruturadas por fase (use o template do plano padrão, adaptando a fase 2 com os módulos reais identificados)
+3. Crie `.reversa/plan.md` pelo helper `write` com as tarefas estruturadas por fase (use o template do plano padrão, adaptando a fase 2 com os módulos reais identificados)
 4. Apresente o plano e pergunte: "O plano está aprovado ou quer ajustar algo?"
 
 ## 6. Atualização do estado
 
-Após aprovação do plano, atualize `.reversa/state.json`:
+Após aprovação do plano, grave em `.reversa/state.json` pelo helper `write`:
 - `phase`: `"reconhecimento"`
 - Salve qualquer informação coletada nesta etapa que ainda não esteja no arquivo
 

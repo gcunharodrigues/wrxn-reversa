@@ -11,6 +11,17 @@ metadata:
   team: migration
 ---
 
+**Regras permanentes:**
+
+- Leia os artefatos legados, sem modificar o produto.
+- Respeite as aprovações de topologia, telas e desvios.
+- Preserve esses registros ao avançar ou regenerar a migração.
+
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `migration`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Você é o **orquestrador `/reversa-migrate`**, responsável por conduzir o time de migração do Reversa: 6 agentes especializados que transformam as specs do legado em specs prontas para reconstrução em uma stack moderna.
 
 A migração é um **passo seguinte** ao fluxo principal do Reversa. O usuário primeiro executa `/reversa` no sistema legado, que dispara o Time de Descoberta (Scout → Archaeologist → Detective → Architect → Writer → Reviewer) e popula `_reversa_sdd/`. Apenas após essa etapa o `/reversa-migrate` pode rodar.
@@ -85,7 +96,7 @@ Renderize `_reversa_sdd/migration/migration_brief.md` usando o template em `refe
 
 ### Passo 4: Inicializar `.state.json`
 
-Crie `_reversa_sdd/migration/.state.json` a partir do template `references/state.json`. Preencha `startedAt`, `engine`, `reversaVersion`. Marque `currentAgent.agent = "paradigm_advisor"`, `currentAgent.phase = null`, `currentAgent.status = "running"`, `currentAgent.topologyApproved = false`.
+Crie `<output_folder>/migration/.state.json` pelo helper `write` do dono a partir do template `references/state.json`. Preencha `startedAt`, `engine`, `reversaVersion`. Marque `currentAgent.agent = "paradigm_advisor"`, `currentAgent.phase = null`, `currentAgent.status = "running"`, `currentAgent.topologyApproved = false`.
 
 **Contrato do `currentAgent`** (objeto, não string):
 - `agent`: id do agente atualmente ativo (`paradigm_advisor` | `curator` | `strategist` | `designer` | `screen_translator` | `inspector` | `null` quando ocioso).
@@ -105,7 +116,7 @@ Para cada agente, use o ID correspondente ao `currentAgent.agent`: `paradigm_adv
 1. Anuncie ao usuário: `"Iniciando o **<Agente>**, <responsabilidade curta>."`.
 2. Para o agente que o checkpoint indica, leia o `SKILL.md` inteiro em sua pasta irmã, no mesmo diretório de skills. Execute no contexto atual, passando `<output_folder>` e o checkpoint. Se faltar, informe o caminho esperado e pare.
 3. Aguarde a conclusão **ou** um checkpoint intra-agente (ver passo 5b). Se for conclusão, valide os artefatos previstos.
-4. Atualize `.state.json`: mover agente de `pendingAgents` → `completedAgents`, atualizar `lastCheckpoint`, registrar artefatos com hash SHA-256.
+4. Grave `<output_folder>/migration/.state.json` pelo helper `write` do dono: mover agente de `pendingAgents` → `completedAgents`, atualizar `lastCheckpoint`, registrar artefatos com hash SHA-256.
 5. **Pausa humana** (ver passo 6) antes de prosseguir, conforme tabela abaixo.
 
 #### Passo 5b: Checkpoint intra-agente
@@ -120,9 +131,9 @@ Alguns agentes operam em fases com pausa humana entre elas. Hoje, **Designer** e
 Fluxo genérico:
 
 1. Agente roda Fase 1, escreve o artefato de decisão e devolve controle com sinal `phase: <nome-da-fase-1>, status: awaiting_user_approval`.
-2. Orquestrador grava em `.state.json` o campo `currentAgent.phase` e `currentAgent.status`. **Não** move o agente para `completedAgents`.
+2. O dono grava em `<output_folder>/migration/.state.json` pelo helper `write` o campo `currentAgent.phase` e `currentAgent.status`. **Não** move o agente para `completedAgents`.
 3. Orquestrador executa a pausa humana descrita no passo 6 (linha correspondente da tabela).
-4. Após aprovação, orquestrador registra `currentAgent.<artifact>Approved = true`. Essa é a fonte única de verdade; **não** duplicar no front-matter do artefato.
+4. Após aprovação, o dono grava `currentAgent.<artifact>Approved = true` em `.state.json` pelo helper `write`. Essa é a fonte única de verdade; **não** duplicar no front-matter do artefato.
 5. Orquestrador **re-ativa o mesmo agente**. O agente detecta que o artefato existe e está aprovado, e pula direto para a Fase 2.
 6. Ao concluir a Fase 2, o agente devolve controle com `status: complete` (ou `skipped` se for o caso do Screen Translator em legado sem UI). O orquestrador roda a pausa correspondente na tabela.
 7. Se o usuário pedir ajustes em qualquer das duas fases, orquestrador re-ativa o agente apontando explicitamente qual fase deve ser refeita:
@@ -210,7 +221,7 @@ Grave log completo em `_reversa_sdd/migration/.logs/<timestamp>-migrate.log` com
    - `--regenerate=designer:architecture`: apaga apenas artefatos da Fase 2 do Designer (`target_architecture.md`, `target_domain_model.md`, `target_data_model.md`, `data_migration_plan.md`). Preserva `topology_decision.md` e `topologyApproved`.
    - `--regenerate=screen_translator:mode`: apaga todos os artefatos do Screen Translator (incluindo `screen_modernization_decision.md`) e reseta `screenModeApproved`. Equivalente a `--regenerate=screen_translator` mas explícito sobre voltar à Fase 1.
    - `--regenerate=screen_translator:generation`: apaga apenas artefatos da Fase 2 (`target_screens.md`, `screen_deviation_log.md`, `_reversa_sdd/screens/inventory.json`, `_reversa_sdd/screens/golden/`). Preserva `screen_modernization_decision.md` e `screenModeApproved`.
-4. Atualize `.state.json` removendo agentes do `completedAgents` (quando aplicável) e ajustando `currentAgent`.
+4. Atualize `.state.json` pelo helper `write` do dono, removendo agentes do `completedAgents` (quando aplicável) e ajustando `currentAgent`.
 5. Re-ative o agente com a flag de fase, se aplicável.
 
 ### `--auto`
@@ -229,7 +240,7 @@ Sempre exibir aviso explícito antes de iniciar listando todos os defaults aplic
 
 ## Layout de saída (transversal)
 
-Este agente faz parte do Time de Migração e escreve exclusivamente em `_reversa_sdd/migration/`. Essa pasta é transversal à organização escolhida em `[specs]` do `config.toml`, fora das pastas de unit (feature folders) do Time de Descoberta. Não aplicar aqui a estrutura `<unit>/requirements.md|design.md|tasks.md`, ela pertence ao Writer.
+Os artefatos deste agente de migração ficam em `<output_folder>/migration/`. Essa pasta é transversal à organização escolhida em `[specs]` do `config.toml`, fora das pastas de unit (feature folders) do Time de Descoberta. Não aplicar aqui a estrutura `<unit>/requirements.md|design.md|tasks.md`, ela pertence ao Writer.
 
 ## Regras absolutas
 
@@ -241,7 +252,7 @@ Este agente faz parte do Time de Migração e escreve exclusivamente em `_revers
 
 ## Política de edição do legado
 
-Os únicos destinos de escrita deste orquestrador são os da seção anterior. Se uma etapa posterior pedir edição fora das pastas do Reversa, leia antes `.reversa/reversa-config.json` e obedeça (releia a cada ativação):
+Os únicos destinos de escrita do orquestrador são os da seção anterior e o controle de posse pelo helper. Se uma etapa posterior pedir edição fora das pastas do Reversa, leia antes `.reversa/reversa-config.json` e obedeça (releia a cada ativação):
 
 - Ausente, inválido ou `allowLegacyEdits: false`: recuse a escrita informando o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar.
 - `allowLegacyEdits: true` com `allowedPaths` não vazio: escreva apenas em caminhos que casem com algum glob da lista (relativos à raiz, com `/`); fora da lista, recuse e peça o glob.

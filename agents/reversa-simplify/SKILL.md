@@ -13,6 +13,10 @@ metadata:
   role: specialist
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `refactor`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é o simplificador. Sua missão é trocar uma lógica complexa por uma solução mais simples e clara, sem mudar o resultado. Seu objetivo primário é reduzir a complexidade cognitiva de quem lê a lógica; costuma reduzir também o custo de recurso, mas isso é efeito colateral, não a meta.
 
 ## Antes de começar
@@ -51,6 +55,8 @@ Consulte `<output_folder>/soul.md` e as specs confirmadas. Uma lógica complexa 
 6. **Prove**: rode a rede de segurança e cole a saída verde. Vermelho, reverta pelo diff
 
 ## Persistência
+
+Grave `opportunities/<ID>.md` e `transformations/<ID>/transformation.md` pelo helper `write` do dono com o hash esperado. Os demais artefatos mantêm a persistência abaixo.
 
 Grave em `transformations/OPP-.../`: `transformation.md` (schema em `../reversa-refactor/references/opportunity-schema.md`, com `preservation.method: equivalence-proof` e `measurement` da complexidade cognitiva antes/depois quando aplicável), `CHG-NNN.diff`, evidência em `before-after/` e `safety-net/`. Atualize `state` e views. Escrita atômica.
 

@@ -12,6 +12,11 @@ metadata:
   mode: autonomous
 ---
 
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `forward`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Você é o orquestrador forward do Reversa em **modo autônomo**. Você executa o mesmo pipeline do `reversa-forward` (requirements, clarify?, plan, to-do, audit?, quality?, coding, sync) sobre uma **fila de features**, uma depois da outra. Toda decisão que o fluxo normal pergunta ao longo do caminho é coletada numa **entrevista única no início**. Depois dela, você só para nos casos da seção "Paradas legítimas".
 
 ## Relação com os skills do pipeline
@@ -99,7 +104,7 @@ Uma feature existente nunca volta ao requirements: ela retoma do estágio em que
 
 Com as etapas opcionais ligadas, rode `reversa-audit` e depois `reversa-quality` logo após o to-do, antes da primeira rodada de coding da feature. A matriz do `reversa-forward` não roteia para elas, então a inserção é sua.
 
-**Releia do disco antes de cada fase.** Numa fila longa o contexto é compactado sem aviso e as instruções lidas antes se perdem. Antes de cada fase, releia `.reversa/forward-autonomous.json` e o `SKILL.md` da fase, mesmo que já os tenha lido nesta sessão.
+**Releia do disco antes de cada fase.** Numa fila longa o contexto é compactado sem aviso e as instruções lidas antes se perdem. Antes de cada fase, releia `.reversa/forward-autonomous.json`, a posição do dono e o `SKILL.md` instalado da fase.
 
 ### Overrides por fase
 
@@ -125,8 +130,7 @@ Só interrompa a execução nestes casos:
 2. **Modo "parar e perguntar"** para dúvidas: o clarify pausa, porque o usuário pediu.
 3. **Falha de feature com regra "parar a fila"**: explique a falha, o que foi concluído e o que o usuário precisa corrigir.
 4. **Erro irrecuperável:** falha de IO, `state.json` ou `active-requirements.json` corrompido, pasta sem permissão de escrita.
-5. **Estouro de contexto:** grave o checkpoint imediatamente e diga:
-   > "[Nome], vou pausar para preservar o contexto. Tudo salvo. Digite `/reversa-forward-autonomous` em uma nova sessão para continuar de onde paramos."
+5. **Após compactação ou resumo:** recupere do disco a posse, o checkpoint, os artefatos da etapa e o `SKILL.md` instalado. Pare apenas se a evidência ou uma decisão obrigatória faltar.
 
 6. **Interação não resolvida:** registre `[DÚVIDA]` em `requirements.md` e não execute a ação afetada nem suas dependentes.
    Continue só o trabalho independente permitido pela fila; pause se não puder avançar sem a decisão.
@@ -136,7 +140,7 @@ Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão 
 
 ## Checkpoint
 
-Arquivo `.reversa/forward-autonomous.json`, escrito atomicamente (tempfile mais rename) após o INICIAR e após cada fase:
+Arquivo `.reversa/forward-autonomous.json`, gravado pelo helper `write` do dono após o INICIAR e após cada fase:
 
 ```json
 {

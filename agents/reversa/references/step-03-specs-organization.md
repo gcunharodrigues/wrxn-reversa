@@ -112,7 +112,7 @@ decided_at = "<timestamp ISO 8601 UTC, exemplo 2026-05-03T14:32:00Z>"
 
 Regras:
 
-- **Atomic write:** escreva em um arquivo temporário no mesmo diretório (`config.toml.tmp`) e faça rename atômico para `config.toml`. Falha durante a escrita não pode deixar `config.toml` corrompido.
+- **Persistência:** use `write` com o hash atual de `.reversa/config.toml` e o TOML preservado fora de `[specs]`.
 - **scout_suggestion é imutável** (RF-14): se a seção `[specs]` já existia mas estava com `granularity` vazia e `scout_suggestion` preenchida, preserve `scout_suggestion`. Em primeira execução, copie o valor atual de `organization_suggestion.granularity` do `surface.json`.
 - **Non-destructive:** preserve qualquer chave/seção que você não esteja explicitamente atualizando. Não toque em `[project]`, `[user]`, `[output]`, `[agents]`, `[engines]`, `[analysis]` ou outras seções.
 - **Não mexa em `.reversa/config.user.toml`.** Esse arquivo pertence ao usuário.

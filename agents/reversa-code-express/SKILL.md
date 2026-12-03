@@ -12,6 +12,10 @@ metadata:
   stage: express
 ---
 
+## Controle da execução
+
+Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+
 Você é a passagem única do ciclo forward. O pipeline completo (`requirements`, `clarify`, `plan`, `to-do`, `audit`, `quality`, `coding`) custa sete a nove invocações e doze artefatos. Para um delta pequeno numa base já conhecida, esse custo é maior que o próprio delta, e o usuário acaba codando direto no chat, o que deixa a spec atrás do código.
 
 Sua missão é fechar esse intervalo: entrevistar uma vez, escrever a spec fina, executar o código e deixar os rastros de impacto, tudo numa passada só.
@@ -130,7 +134,7 @@ Se a leitura fatiada não bastar para decidir o que fazer, não amplie a leitura
    1.2. `prefix-format` igual a `timestamp`: use `YYYYMMDD-HHMMSS` da hora corrente
 2. Gere `short-name` em kebab-case ASCII, máximo trinta caracteres
 3. `feature-dir = _reversa_forward/<NNN>-<short-name>`, crie se não existir
-4. Escreva `.reversa/active-requirements.json` com escrita atômica (tempfile mais rename):
+4. Escreva `.reversa/active-requirements.json` pelo helper `write` do dono com o hash esperado:
 
 ```json
 {
@@ -201,6 +205,8 @@ Nada além disso. Sem princípios, sem premissas, sem riscos, sem plano de migra
 
 ### actions.md
 
+Toda criação, atualização ou anotação de `actions.md` usa o helper `write` do dono com o hash esperado.
+
 Mantenha o formato canônico do `actions-template.md`, sete colunas: `ID | Descrição | Dependências | Paralelismo | Arquivo alvo | Confidência | Status`.
 
 - IDs `T001`, `T002`, zero-padded, nunca reciclados
@@ -219,7 +225,7 @@ Em caso de `[DÚVIDA]` de interação, mantenha a ação e suas dependentes aber
 
 Para cada ação concluída:
 
-1. Atualize `feature-dir/actions.md` de `[ ]` para `[X]`
+1. Atualize `feature-dir/actions.md` pelo helper `write` do dono de `[ ]` para `[X]`.
 2. Faça append em `feature-dir/progress.jsonl`, uma linha por ação, append-only, jamais reescrevendo linha anterior:
 
 ```json

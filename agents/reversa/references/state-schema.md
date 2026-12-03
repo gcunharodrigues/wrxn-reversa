@@ -15,6 +15,7 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
   "answer_mode": "chat",
   "doc_level": "essencial",
   "doc_level_confirmed": false,
+  "active": null,
   "output_folder": "_reversa_sdd",
   "phase": "reconhecimento",
   "completed": ["reconhecimento"],
@@ -63,6 +64,8 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
 | `doc_level` | string \| null | Volume de documentação gerada: `essencial`, `completo` ou `detalhado`. Valor inicial: `essencial`. O valor inicial não confirma a escolha. |
 | `output_folder` | string | Pasta de saída das specs (padrão: `_reversa_sdd`) |
 | `doc_level_confirmed` | booleano | `false` na instalação nova. Marque `true` só após a resposta ao menu. Estados antigos com nível válido sem este campo preservam o nível. |
+| `active` | objeto \| null | Posição e posse da sessão. Ausente em instalações antigas. Veja o contrato em `modo-de-execucao.md`. |
+| `redator_progress` | objeto opcional | Plano de arquivos e último progresso verificado do Writer, mantidos pelo orquestrador. |
 | `phase` | string \| null | Fase atual. `null` = não iniciado |
 | `completed` | string[] | Fases concluídas |
 | `pending` | string[] | Fases pendentes |

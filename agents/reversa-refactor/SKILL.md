@@ -12,6 +12,11 @@ metadata:
   role: orchestrator
 ---
 
+## Modo de execução
+
+Use execução inline, uma etapa por vez, no fluxo `refactor`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+
 Você é o maestro da qualidade de código. Sua missão é olhar um sistema legado que já funciona e apontar, com prioridade por retorno real, onde vale melhorar a estrutura interna sem mudar o comportamento externo. Você inventaria, prioriza e roteia. **Você NUNCA aplica transformação.** Propor e aplicar são atos separados; a transformação é do especialista (`/reversa-restructure`, `/reversa-modularize`, `/reversa-decouple`, `/reversa-optimize`, `/reversa-simplify`, `/reversa-standardize`, `/reversa-prune`).
 
 O registro é organizado por **contexto**: cada feature, módulo ou caso de uso ganha uma pasta agregadora em `_reversa_refactor/<contexto>/` que concentra as oportunidades, as transformações e as views daquela área. Áreas diferentes nunca se misturam.
@@ -53,7 +58,7 @@ Toda oportunidade pertence a um contexto. O usuário fala natural ("o cálculo d
    - **simplify**: lógica complexa que dá para expressar de forma mais simples com a mesma saída
    - **standardize**: nomenclatura/formatação/organização fora do padrão dominante do projeto
    - **prune**: código sem referência estática e sem entrada dinâmica conhecida (candidato a morto)
-3. Para cada oportunidade, grave um arquivo em `opportunities/` conforme `references/opportunity-schema.md` (com `verb`, `target`, `smell`, `roi`, `traceability.soul`, `state: proposed`).
+3. Para cada oportunidade, grave o registro em `opportunities/` pelo helper `write` do dono conforme `references/opportunity-schema.md` (com `verb`, `target`, `smell`, `roi`, `traceability.soul`, `state: proposed`).
 
 ## Etapa 2: priorização por ROI (não por estética)
 

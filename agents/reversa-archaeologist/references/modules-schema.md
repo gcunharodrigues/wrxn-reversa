@@ -72,4 +72,4 @@ Em artefatos antigos, consulte o código quando a lista não existir.
 
 ## Nota
 
-Salve o checkpoint em `.reversa/state.json` após cada módulo analisado, antes de iniciar o próximo.
+Proponha o checkpoint com a evidência de cada módulo ao orquestrador. O dono verifica e grava `checkpoints.archaeologist` pelo helper `write` antes do próximo módulo.
