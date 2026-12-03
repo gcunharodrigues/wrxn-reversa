@@ -40,6 +40,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 **Pontos de interpolação**: `{{var1}}`, `{{var2}}`
 **Transições de saída**: [<próxima tela ou evento>]
 **Tela crítica?**: sim | não (consulta `reversa-detective` quando disponível)
+**Interação do formulário**: <IDs IC aplicáveis, fonte e exceção aprovada, quando houver>.
 
 ### Especificação
 
@@ -71,9 +72,18 @@ spec.input_prompts:
 
 #### Exemplo: Win32/Delphi VCL → Web SPA (modernizado)
 
+Use este exemplo somente se o legado tiver envio explícito.
+
 ```yaml
 spec.kind: component-tree
 spec.states: [idle, loading, error, success]
+spec.interaction:
+  save_model: explicit-submit
+  save_scope: form
+  validation_timing: submit
+  feedback: form-level
+  dirty_guard: none
+  keyboard: enter-submits
 spec.root:
   component: PageLayout
   variant: form
@@ -118,13 +128,46 @@ spec.state_messages:
   success: "Cliente cadastrado com sucesso."
 ```
 
+#### Exemplo: formulário legado com autosave ao sair do campo (modernizado)
+
+Use este exemplo somente se o legado salvar por campo nesse gatilho.
+
+```yaml
+spec.kind: component-tree
+spec.interaction:
+  save_model: on-blur
+  save_scope: field
+  validation_timing: blur
+  feedback: inline-per-field
+  dirty_guard: none
+  keyboard: tab-moves-focus
+spec.root:
+  component: Form
+  children:
+    - component: FormField
+      name: email
+      legacy_origin: "src/clientes/form.js:42"
+      persist_on: blur
+      endpoint: "PATCH /clientes/{id}/email"
+      states: [idle, saving, saved, error]
+```
+
 #### Exemplo: HTML legado server-rendered → SPA componentizada (modernizado)
+
+Use `onSubmit` apenas quando o legado enviar o formulário explicitamente.
 
 ```yaml
 spec.kind: route-component
 spec.route: /clientes/novo
 spec.layout: AppLayout
 spec.states: [idle, loading, error, success]
+spec.interaction:
+  save_model: explicit-submit
+  save_scope: form
+  validation_timing: submit
+  feedback: form-level
+  dirty_guard: none
+  keyboard: enter-submits
 spec.component:
   component: ClientesNovoPage
   legacy_origin: "/admin/cliente_novo.asp"

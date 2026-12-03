@@ -27,9 +27,11 @@
 - [ ] **Detetive** — Arqueologia Git e ADRs retroativos
 - [ ] **Detetive** — Regras de negócio implícitas e máquinas de estado
 - [ ] **Detetive** — Matriz de permissões (RBAC/ACL)
+- [ ] **Visor** — Evidência de interface, somente quando disponível; não bloqueia a fase
 - [ ] **Arquiteto** — Diagramas C4 (Contexto, Containers, Componentes)
 - [ ] **Arquiteto** — ERD completo e integrações externas
 - [ ] **Arquiteto** — Spec Impact Matrix
+- [ ] **Arquiteto** — Convenções de interação e persistência (`interaction-conventions.md`, se houver UI, em qualquer nível)
 
 ## Fase 4: Geração 📝
 
@@ -50,7 +52,6 @@
 
 > Execute estes agentes quando os recursos estiverem disponíveis — podem rodar em qualquer fase.
 
-- [ ] **Visor** — Análise de interface via screenshots
 - [ ] **Data Master** — Análise completa do banco de dados
 - [ ] **Design System** — Extração de tokens de design
 - [ ] **Tracer** — Análise dinâmica (requer sistema acessível)

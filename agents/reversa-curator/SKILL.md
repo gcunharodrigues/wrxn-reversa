@@ -39,6 +39,7 @@ Se algum faltar, pare e instrua o usuário a executar `/reversa-migrate` ou roda
 - `_reversa_sdd/gaps.md`
 - `_reversa_sdd/questions.md` (se existir)
 - `_reversa_sdd/permissions.md` (se existir)
+- `<output_folder>/interaction-conventions.md`, se existir.
 
 ## Outputs
 
@@ -84,6 +85,11 @@ Construa internamente uma lista de regras de negócio encontradas. Cada regra de
 - Confiança original (🟢 / 🟡 / 🔴 / ⚠️)
 - Descrição curta
 - Referências a pain points / gaps, se houver
+
+Inventarie as convenções de interação em escopo separadamente das regras de negócio.
+Em `target_business_rules.md`, mantenha o comportamento observável e as exceções aprovadas, com IDs `IC-*`, escopo e fonte.
+Não descarte uma interação porque a implementação antiga usava outro paradigma.
+Registre dúvidas em `ambiguity_log.md` sem adotar um padrão novo.
 
 ### 3. Aplicar política
 

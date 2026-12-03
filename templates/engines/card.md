@@ -35,6 +35,9 @@ Antes de agir, case o pedido do usuário com uma linha da tabela e entre pela po
 4. **Reancoragem.** Se a conversa foi resumida ou compactada, ou se você não sabe em que etapa está, releia do disco o estado do fluxo (`.reversa/state.json`, `.reversa/active-requirements.json`, `.reversa/forward-autonomous.json`, `.reversa/active-ideation.json`, `_reversa_sdd/migration/.state.json`) e o `SKILL.md` da etapa antes de responder. O disco manda, não a memória da conversa.
 5. **Delegação.** Ao passar uma etapa a um subagente ou a outro agente (outro painel, Codex): entregue o caminho do `SKILL.md`, a feature ou o contexto ativo e os arquivos de estado. Quem recebe lê o `SKILL.md` e grava o resultado em disco; quem delegou relê o estado quando o trabalho volta. Checkpoints 🛑 (aprovação humana) ficam na sessão que conversa com o usuário. Nunca rode em paralelo duas etapas que gravam o mesmo arquivo de estado ou a mesma pasta de feature; features diferentes em paralelo pedem worktrees separados. Quem recebe devolve a lista de arquivos gravados e as perguntas pendentes; só quem delegou atualiza `.reversa/state.json` e `.reversa/plan.md`.
 
+Em trabalho de interface, inclusive com `/impeccable`, preserve quando e como os dados são salvos e validados.
+Peça aprovação antes de mudar.
+
 ## Regra não-negociável
 
 {{REVERSA_POLICY}}

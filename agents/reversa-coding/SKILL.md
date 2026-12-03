@@ -73,6 +73,21 @@ Executar `actions.md` quase sempre exige criar ou editar arquivos do projeto. An
 9. Deleção de arquivo pré-existente dentro de `allowedPaths`: permitida pela política, mas confirme com o usuário antes de apagar, listando o arquivo.
 10. As pastas próprias do Reversa continuam sempre graváveis, independentemente da política.
 
+## Fidelidade aos padrões do projeto
+
+Antes de cada ação de UI, leia o componente equivalente mais próximo e siga seu handler até o comportamento observável.
+Prefira a mesma tela, fluxo ou domínio a um helper genérico.
+Leia a decisão aplicável em `requirements.md` ou no plano de reconstrução.
+Compare a implementação com a spec e com os `IC-*` aplicáveis em `<output_folder>/interaction-conventions.md`, quando existir.
+Em instalações antigas sem esse contrato, use a implementação equivalente como evidência.
+Uma exceção observada vale para seu escopo; não a substitua pelo padrão da maioria.
+Se faltarem evidências, houver conflito ou a spec divergir sem aprovação explícita para esse escopo, registre `[DÚVIDA]` em `requirements.md` ou no plano de reconstrução.
+Não implemente a interação afetada até o usuário resolver a dúvida; execute apenas ações independentes.
+Mantenha a ação bloqueada em `[ ]` e não execute suas dependentes.
+Para um desvio, registre data, escopo, fonte, comportamento anterior e comportamento aprovado antes de implementar.
+Leia o código de referência sem pedir permissão de escrita.
+Qualquer modificação continua sujeita a `allowedPaths` e à política acima.
+
 ## Escopo da rodada
 
 1. Se o argumento livre indicar fase ou intervalo de IDs (ex.: "só Núcleo", "T001-T005"), restrinja a execução a esse escopo
@@ -83,13 +98,14 @@ Executar `actions.md` quase sempre exige criar ou editar arquivos do projeto. An
 Para cada fase, na ordem Preparação, Testes, Núcleo, Integração, Polimento:
 
 1. Selecione todas as ações da fase com status `[ ]`
-2. Calcule o conjunto independente (ações sem dependência aberta)
+2. Calcule o conjunto independente (ações sem dependência aberta) e aplique a fidelidade aos padrões antes de cada ação de UI.
 3. Para o conjunto independente, identifique sub-conjunto marcado `[//]`
    3.1. Execute esse sub-conjunto pensando em cada ação como bloco coerente, mas relate à parte
 4. Execute as demais ações do conjunto sequencialmente
 5. Após cada ação:
    5.1. Atualize `feature-dir/actions.md` mudando `[ ]` para `[X]`
    5.2. Escreva linha em `feature-dir/progress.jsonl` com timestamp ISO 8601, ID da ação, status final, arquivos tocados
+   5.3. Para ação de UI executada, inclua `pattern_ref` com o `arquivo:linha` relativo da referência mais próxima.
 6. Se uma ação falhar:
    6.1. Mantenha `[ ]` no actions
    6.2. Registre `status: failed` no progress
@@ -105,6 +121,7 @@ Após executar (mesmo que parcialmente):
 
 1. Para cada arquivo do projeto tocado, mapeie ao componente correspondente em `_reversa_sdd/architecture.md` quando possível
 2. Para cada componente afetado, classifique o tipo de impacto: `regra-alterada`, `regra-removida`, `regra-nova`, `componente-novo`, `componente-extinto`, `delta-de-dados`, `delta-de-contrato-externo`
+   Para um desvio de interação aprovado, use `padrao-de-interacao-alterado` e vincule a aprovação no `requirements.md`.
 3. Atribua severidade alinhada com `/reversa-audit` (CRITICAL, HIGH, MEDIUM, LOW)
 4. Liste regras 🟢 do `_reversa_sdd/domain.md` que continuam intactas (vão para a seção "Preservadas")
 5. Liste regras 🟢 que foram alteradas ou removidas (vão para a seção "Modificadas")
@@ -130,6 +147,8 @@ Grave em `feature-dir/legacy-impact.md` com escrita atômica, rewrite completo.
 3. Para regras alteradas, gere watch item do tipo `redação` ou `presença` conforme o caso
 4. Para regras com confidência rebaixada, gere watch item do tipo `confidência`
 5. Atribua ID estável `W001`, `W002`, ..., reciclando IDs antigos do arquivo se já existir
+
+Para cada desvio de interação aprovado, acrescente um cenário de regressão com gatilho, resultado observável e escopo da aprovação.
 
 Estrutura:
 

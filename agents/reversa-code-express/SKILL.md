@@ -116,6 +116,11 @@ O que faz o express ser rápido é o que ele NÃO lê. Não carregue o `_reversa
 
 **Cenário greenfield:** `_reversa_sdd/prd.md` mais SOMENTE as specs de `_reversa_sdd/sdd/` que a feature encosta.
 
+Se a entrega tocar UI, leia a seção `Fidelidade aos padrões do projeto` do `SKILL.md` irmão `reversa-coding` e aplique-a antes de implementar.
+Restrinja a leitura adicional ao contrato aplicável, à referência mais próxima e ao seu handler.
+Registre `pattern_ref` (`arquivo:linha`) na linha da ação de UI em `progress.jsonl`.
+Se a interação estiver bloqueada, grave `[DÚVIDA]` em `requirements.md` e não marque a ação como concluída.
+
 Se a leitura fatiada não bastar para decidir o que fazer, não amplie a leitura: isso é sinal de que o delta é maior do que a entrevista revelou. Volte à trava.
 
 ## Diretório da feature
@@ -208,7 +213,9 @@ O nome de fase canônico não é formalidade: se o express parar no meio, o `/re
 
 ## Execução
 
-Sem parada, sem confirmação, sem pedir CONTINUAR. Execute `## Fase 1, Preparação` antes de `## Fase 3, Núcleo`, respeitando dependências e o marcador `[//]`.
+Execute `## Fase 1, Preparação` antes de `## Fase 3, Núcleo`, respeitando dependências e o marcador `[//]`.
+Não peça CONTINUAR para ações liberadas.
+Em caso de `[DÚVIDA]` de interação, mantenha a ação e suas dependentes abertas; relate a decisão necessária.
 
 Para cada ação concluída:
 

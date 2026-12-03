@@ -48,6 +48,8 @@ Verifique cada par de artefatos quanto a:
 3. Coerência com o legado
    3.1. Decisões do roadmap não contradizem regras 🟢 do `_reversa_sdd/domain.md`
    3.2. Componentes do `_reversa_sdd/architecture.md` citados existem mesmo
+   3.3. Compare as interações do roadmap com `<output_folder>/interaction-conventions.md` ou com o código equivalente.
+   Confira escopo e evidência da aprovação em `requirements.md` para cada desvio; desvio sem aprovação é HIGH.
 4. Sanidade do actions
    4.1. Dependências apontam para IDs existentes
    4.2. Tarefas marcadas `[//]` não compartilham arquivo alvo

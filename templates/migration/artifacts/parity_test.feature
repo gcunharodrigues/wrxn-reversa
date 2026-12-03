@@ -38,3 +38,11 @@ Funcionalidade: <Nome do fluxo>
     Dado <chave de particionamento>
     Quando <evento A> é publicado antes de <evento B> com a mesma chave
     Então <efeito observável> reflete a ordem A → B
+
+  # Use este exemplo apenas para uma tela que salva por campo ao perder foco.
+  @paridade @paridade-interacao
+  Cenário: Campo válido é salvo ao perder foco
+    Dado que alterei o campo com um valor válido
+    Quando movo o foco para outro campo
+    Então o feedback de sucesso aparece junto ao campo
+    E o valor persiste após reabrir a tela sem clicar em Salvar

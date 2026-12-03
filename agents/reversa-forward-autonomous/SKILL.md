@@ -58,7 +58,8 @@ Use o menu interativo da engine (no Claude Code, `AskUserQuestion`). Em engines 
    2. **Até o coding**: o código fica pronto, sync fica para depois.
    3. **Até o to-do**: só planejamento, nenhuma linha de código.
 3. **Dúvidas nos requisitos (`[DÚVIDA]`):**
-   1. **Não parar** (padrão): o clarify é pulado. Cada `[DÚVIDA]` vira premissa explícita no `roadmap.md`, pelo caminho que o `reversa-plan` já prevê, e é registrada em `<forward_folder>/<feature>/questions.md`.
+   1. **Não parar** (padrão): pule o clarify e registre dúvidas em `<forward_folder>/<feature>/questions.md`.
+      Só dúvidas fora de interação podem virar premissas no `roadmap.md`.
    2. **Parar e perguntar**: o clarify roda normalmente e pausa a execução a cada dúvida.
 4. **Etapas opcionais:** rodar `/reversa-audit` e `/reversa-quality` antes do coding? Padrão: não.
 5. **Falha numa feature** (ação que falha, caminho fora de `allowedPaths`, aborto de fase):
@@ -107,7 +108,7 @@ Com as etapas opcionais ligadas, rode `reversa-audit` e depois `reversa-quality`
 | Todo skill termina com "Digite CONTINUAR" | O orquestrador responde: segue direto para a próxima fase ou feature |
 | `reversa-requirements`, política de re-execução (feature anterior em andamento) | Opção 2, criar em paralelo: a anterior vai para `paused-features`. Nunca abandona feature |
 | `reversa-clarify`, perguntas ao usuário | Modo "não parar": pulado. Modo "parar": roda normalmente |
-| `reversa-plan`, "prefere rodar o clarify antes?" | Modo "não parar": prossegue, cada `[DÚVIDA]` vira premissa explícita com aviso no `roadmap.md` |
+| `reversa-plan`, "prefere rodar o clarify antes?" | No modo "não parar", siga com premissas apenas para dúvidas fora de interação |
 | `reversa-coding`, deleção de arquivo pré-existente | Não apaga. Registra o arquivo no relatório para o usuário decidir |
 | `reversa-coding`, caminho fora de `allowedPaths` ou ação que falha | Não escreve. A feature fica **bloqueada** com os globs que faltam; aplica a regra de falha da entrevista |
 | `reversa-sync`, ações ainda abertas | Opção 2, aguardar: não gera adendo parcial. A feature fica bloqueada |
@@ -126,6 +127,10 @@ Só interrompa a execução nestes casos:
 4. **Erro irrecuperável:** falha de IO, `state.json` ou `active-requirements.json` corrompido, pasta sem permissão de escrita.
 5. **Estouro de contexto:** grave o checkpoint imediatamente e diga:
    > "[Nome], vou pausar para preservar o contexto. Tudo salvo. Digite `/reversa-forward-autonomous` em uma nova sessão para continuar de onde paramos."
+
+6. **Interação não resolvida:** registre `[DÚVIDA]` em `requirements.md` e não execute a ação afetada nem suas dependentes.
+   Continue só o trabalho independente permitido pela fila; pause se não puder avançar sem a decisão.
+   Nenhum override de fase transforma essa dúvida em premissa ou aprovação.
 
 Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão seguro, registre no relatório final e siga.
 

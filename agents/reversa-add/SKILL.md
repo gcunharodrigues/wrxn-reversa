@@ -76,6 +76,9 @@ Escrita atômica, tempfile mais rename, UTF-8 sem BOM.
 
 ## Implementação
 
+Para alterações de UI, leia e aplique `Fidelidade aos padrões do projeto` no `SKILL.md` irmão `reversa-coding`.
+Registre dúvidas e aprovações específicas sob o ID da emenda em `requirements.md` antes de implementar.
+
 1. Implemente a emenda, apenas ela
 2. Não aproveite a passagem para melhorar código adjacente, formatação ou comentários vizinhos
 3. Se durante a implementação a emenda revelar que precisa de algo da lista do teste de tamanho, pare, desfaça o que ainda não foi gravado, registre no `requirements.md` uma linha `Interrompida: <motivo>` sob o ID da emenda, e mande o usuário para `/reversa-requirements`
@@ -97,6 +100,9 @@ Na ordem, depois da implementação:
    ```json
    {"ts":"2026-05-05T16:30:00Z","action":"E001","status":"done","files":["src/x/y.js"]}
    ```
+
+Acrescente `pattern_ref` (`arquivo:linha`) ao registro da emenda de UI.
+Para desvio aprovado, vincule a decisão em `legacy-impact.md` e acrescente o cenário observável em `regression-watch.md`.
 
 Se a emenda mexeu em regra 🟢 do `_reversa_sdd/domain.md`, acrescente também o watch item correspondente em `feature-dir/regression-watch.md`, reciclando a numeração `W001`, `W002`, ... já existente. Se não mexeu, não invente item.
 

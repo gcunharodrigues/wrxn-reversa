@@ -165,6 +165,7 @@ Antes de escrever o requirements, leia, na ordem (pulando o que não existir):
 4. `_reversa_sdd/code-analysis.md` SOMENTE nas seções dos componentes que o argumento livre parece tocar
 5. `_reversa_sdd/addenda/*.md` (adendos de features já entregues pelo ciclo forward, criados pelo `/reversa-sync`). Considere APENAS os vigentes (seção Vigência sem linha de superação): eles corrigem a leitura dos artefatos acima para deltas que a extração ainda não absorveu
 6. `.reversa/principles.md` (princípios do projeto, se existir)
+7. `<output_folder>/interaction-conventions.md` (padrões e exceções de interface, se existir)
 
 Identifique os arquivos relevantes. Cada citação dentro do requirements precisa apontar para essas fontes no formato `_reversa_sdd/<arquivo>#<seção>`.
 
@@ -176,6 +177,9 @@ Identifique os arquivos relevantes. Cada citação dentro do requirements precis
 4. Marque com `[DÚVIDA]` qualquer ponto onde a informação faltar ou for ambígua
 5. Limite o número total de marcadores `[DÚVIDA]` a no máximo três no documento inicial
    5.1. Priorize, em ordem: escopo, segurança e privacidade, experiência do usuário, técnico
+   5.2. Registre toda dúvida de interação que bloqueie implementação, mesmo acima desse limite.
+   5.3. Em `## Convenções de interação`, cite o `IC-*` aplicável ou a implementação equivalente quando não houver contrato.
+   5.4. Para um desvio, registre a aprovação explícita com data, escopo, fonte, comportamento anterior e comportamento aprovado.
 6. Use a marcação 🟢 / 🟡 / 🔴 nos itens conforme a confidência da fonte original
 
 ## Auto-validação iterativa

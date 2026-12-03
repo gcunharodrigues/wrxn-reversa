@@ -61,7 +61,11 @@ Implementação alvo típica: uma função por tela em `pkg/menu/screens.<ext>` 
 
 ### `component-tree` (desktop/web/mobile gráfico, modo modernizado)
 
-Hierarquia de componentes nominais (`PageLayout`, `Form`, `FormField`, `Button`, ...). Tokens referenciados em `tokens: [...]`. Eventos em `submit_event`, `action`. Estados em `spec.states: [idle, loading, error, success]`. Mensagens por estado em `spec.state_messages`.
+Use componentes nominais e tokens.
+Use `submit_event` só para envio explícito e `persist_on` nos campos quando o gatilho observado for por campo.
+Registre `spec.interaction` para formulários de qualquer adapter: `save_model`, `save_scope`, `validation_timing`, `feedback`, `dirty_guard` e `keyboard`.
+Declare estados e mensagens na granularidade observada, como `saving`, `saved` e `error` por campo.
+Use `unknown` para o que não foi determinado; não escolha um modelo por padrão.
 
 Implementação alvo: framework livre (React, Vue, Svelte, SwiftUI, Compose, Tauri webview, etc.) salvo se `target_architecture.md` já fixou um framework específico.
 

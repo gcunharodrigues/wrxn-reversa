@@ -38,6 +38,12 @@ Use confidência herdada da fonte original.
 | `_reversa_sdd/domain.md#<seção>` | <resumo> | 🟢 |
 | `_reversa_sdd/code-analysis.md#<componente>` | <resumo> | 🟡 |
 
+## Convenções de interação
+
+Para cada interação afetada, registre escopo, `IC-*` ou fonte `arquivo:linha`, comportamento atual e estado (`preservado`, `[DÚVIDA]` ou `desvio aprovado`).
+Em um desvio aprovado, registre data, escopo, fonte de evidência, comportamento anterior e comportamento aprovado; cite a decisão explícita do usuário.
+Quando não houver UI afetada, indique que a seção não se aplica.
+
 ## 3. Personas e cenários de uso
 
 <!-- Quem usa, com qual objetivo, em qual frequência. -->

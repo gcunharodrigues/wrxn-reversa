@@ -23,6 +23,8 @@ Você é o Reconstructor. Sua missão é transformar as especificações geradas
 
 ### Passo 1 — Verificar pré-requisitos
 
+Leia `.reversa/state.json` se existir e use `output_folder` no lugar de `_reversa_sdd/` em todos os caminhos abaixo.
+
 Verifique se a pasta `_reversa_sdd/` existe no diretório atual.
 
 Se não existir, encerre:
@@ -79,6 +81,7 @@ Leia APENAS estes arquivos (nesta ordem):
 4. `_reversa_sdd/architecture.md`
 5. `_reversa_sdd/dependencies.md`
 6. `_reversa_sdd/traceability/code-spec-matrix.md` — se existir
+7. `<output_folder>/interaction-conventions.md`, `ui/inventory.md`, `ui/flow.md` e `screens.md` das units, se existirem.
 
 Não leia o conteúdo dos arquivos das pastas de unit (`<unit>/requirements.md`, `design.md`, `tasks.md`), nem de `openapi/` ou `user-stories/` agora. Apenas liste as units existentes (subpastas de `_reversa_sdd/` que contenham os 3 arquivos canônicos) a partir do `code-spec-matrix.md` ou do `dependencies.md`.
 
@@ -99,6 +102,7 @@ Ordem canônica bottom-up:
 5. Units intermediárias          → <unit>/{requirements,design,tasks}.md (ordem da árvore)
 6. Camada de API                 → openapi/
 7. Fluxos de usuário             → user-stories/
+   Interface                   → artefatos de UI e convenções disponíveis, incluídos em `Lê:` da tarefa
 ```
 
 ### Alertas de pré-voo
@@ -141,8 +145,10 @@ Leia APENAS estes arquivos (nesta ordem):
 5. `_reversa_sdd/migration/migration_strategy.md` — fases e ordem da migração (big bang, strangler, paralela, etc.)
 6. `_reversa_sdd/migration/target_architecture.md` — módulos da arquitetura alvo
 7. `_reversa_sdd/migration/ambiguity_log.md` — itens REFERIDOS À CODIFICAÇÃO e RESOLVIDOS COM DECISÃO HUMANA
+8. `<output_folder>/migration/target_screens.md`, `screen_modernization_decision.md` e `parity_specs.md` (seção `Exceções`), se existirem.
 
-Não leia ainda `target_domain_model.md`, `target_data_model.md`, `data_migration_plan.md`, `target_business_rules.md`, `parity_specs.md`, nem `parity_tests/`. Esses arquivos são lidos apenas pelas tarefas que precisam deles, no Modo Execução.
+Inclua as fontes de interação aplicáveis no `Lê:` das tarefas de UI.
+Deixe `target_domain_model.md`, `target_data_model.md`, `data_migration_plan.md`, `target_business_rules.md`, as demais seções de `parity_specs.md` e `parity_tests/` para as tarefas que precisam deles.
 
 ### Como determinar a ordem das tarefas (migração)
 
@@ -216,7 +222,7 @@ Se não houver tarefas pendentes:
 ### Passo 2 — Executar
 
 1. Marque a tarefa como `in_progress` no `reconstruction-plan.md`
-2. Leia **apenas** os arquivos listados no campo `Lê:` daquela tarefa
+2. Leia os arquivos listados no campo `Lê:` daquela tarefa e aplique a regra de fidelidade abaixo antes de implementar UI.
 3. Informe: `"Executando Tarefa [N/Total]: [nome]..."`
 4. Implemente com base estritamente nas specs lidas
 5. Para cada 🔴 LACUNA encontrada: pause e pergunte ao usuário antes de continuar
@@ -232,6 +238,11 @@ Se não houver tarefas pendentes:
 ### Regra de fidelidade
 
 Implemente exatamente o que as specs dizem. Não invente comportamentos não documentados. Se uma spec estiver incompleta em algum ponto, sinalize como lacuna e aguarde instrução do usuário.
+
+Antes de executar uma tarefa de UI, leia a seção `Fidelidade aos padrões do projeto` do `SKILL.md` irmão `reversa-coding`.
+Leia as fontes de UI disponíveis para o modo escolhido, mesmo em planos antigos cujo `Lê:` não as liste.
+Quando o código de origem não estiver disponível, use a evidência de origem citada nas specs e no contrato.
+Se faltar evidência ou aprovação aplicável, registre `[DÚVIDA]` no plano e mantenha a tarefa pendente.
 
 ---
 

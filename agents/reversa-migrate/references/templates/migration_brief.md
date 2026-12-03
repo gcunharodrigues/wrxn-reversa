@@ -44,6 +44,14 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 - **Infra**: <ex: AWS Lambda, Kubernetes, on-premise>
 - **Outros componentes relevantes**: <cache, observabilidade, gateway>
 
+## Interação e persistência
+
+| Escopo de UI | Persistência na origem | Validação na origem | Modelo alvo (padrão: preservar) | Evidência | Aprovação se diferente |
+|---|---|---|---|---|---|
+
+Identifique o gatilho e a granularidade de persistência e o momento da validação.
+Quando não souber, registre a lacuna; não use `preservar` para inventar um comportamento.
+
 ## Escopo declarado
 - **Incluído**: <módulos do legado que entram>
 - **Excluído**: <módulos que ficam de fora ou serão descontinuados>

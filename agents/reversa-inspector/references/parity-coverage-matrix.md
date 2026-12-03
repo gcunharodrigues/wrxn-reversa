@@ -29,6 +29,7 @@ Tabela de referência para definir o conjunto mínimo de cenários `.feature` po
 - `@composicao`: comportamento equivalente sob composição funcional.
 - `@imutabilidade`: não há mutação compartilhada.
 - `@supervisao`: supervisor recupera ator falhado.
+- `@paridade-interacao`: por formulário, cubra gatilho de persistência, validação, feedback e, quando aplicável, foco ou confirmação.
 
 ## Critérios de "paridade aceita" típicos
 

@@ -92,6 +92,16 @@
             "items": { "type": "string" },
             "description": "Próximas telas ou eventos disparados a partir desta."
           },
+          "interaction": {
+            "type": "object",
+            "required": ["save_model", "save_scope", "validation_timing", "evidence"],
+            "properties": {
+              "save_model": { "type": "string" },
+              "save_scope": { "type": "string" },
+              "validation_timing": { "type": "string" },
+              "evidence": { "type": "array", "items": { "type": "string" } }
+            }
+          },
           "tokens": {
             "type": "array",
             "items": { "type": "string" },

@@ -62,6 +62,14 @@ Preencha sempre:
 - `rationale` em uma frase curta no idioma da instalação
 - `signals` com `type` e `evidence` (lista de caminhos relativos que comprovam o sinal)
 
+### 7. Superfície de interface
+
+Localize raízes de interface, inclusive templates e assets fora dos módulos de domínio.
+Registre em `surface.json#ui_surface` a presença de UI, as raízes relativas e os sinais disponíveis de formulários, com `arquivo:linha` quando houver.
+Se houver indícios de UI, marque `present: true` e descreva a incerteza nos sinais.
+Não deduza gatilhos de persistência só pela estrutura ou pela biblioteca.
+Se não houver UI, registre `present: false` e listas vazias.
+
 ## Saída
 
 **Em `_reversa_sdd/`:**

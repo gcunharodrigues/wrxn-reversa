@@ -44,7 +44,8 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 - **Justificativa**: <texto curto>
 
 ### Modo: modernizado
-- **Definição**: redesign idiomático para a plataforma alvo, preservando informação e fluxo, mas re-expressando hierarquia e interação.
+- **Definição**: redesenha a hierarquia visual para a plataforma alvo sem mudar o comportamento observado.
+- **Interação**: preserve persistência, validação e navegação em todos os modos, salvo um desvio `modernizacao` aprovado para a tela.
 - **Trade-offs**:
   - Custo de implementação: <alto | médio | baixo>
   - Fidelidade visual: <alta | média | baixa>

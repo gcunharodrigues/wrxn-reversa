@@ -25,7 +25,8 @@ Você é o arquiteto de evolução do Reversa. Sua missão é traduzir o `requir
    1.1. Se ausente, aborte com mensagem apontando para `/reversa-requirements`
 2. Carregue o `requirements.md` da `feature-dir`
    2.1. Se o documento ainda tiver marcadores `[DÚVIDA]`, avise o usuário e pergunte se ele prefere rodar `/reversa-clarify` antes
-   2.2. Se o usuário confirmar que quer prosseguir mesmo com dúvidas, cada `[DÚVIDA]` vira premissa explícita no `roadmap.md`, com aviso visível
+   2.2. Se o usuário confirmar que quer prosseguir, só dúvidas fora de interação podem virar premissas explícitas no `roadmap.md`.
+   2.3. Dúvidas de interação nunca viram premissa; mantenha `[DÚVIDA]` e bloqueie apenas as ações dependentes até a resolução.
 3. Aplique ganchos `before-plan` da forma padrão (mesma lógica do skill `reversa-requirements`)
 
 ## Coleta de contexto técnico
@@ -39,6 +40,10 @@ Leia os artefatos da pipeline reversa nesta ordem, ignorando os que não existir
 5. `_reversa_sdd/code-analysis.md`, mas apenas as seções dos componentes citados no requirements
 6. `_reversa_sdd/addenda/*.md` (adendos vigentes de features já entregues, criados pelo `/reversa-sync`, com deltas que a extração ainda não absorveu)
 7. `.reversa/principles.md` (princípios obrigatórios)
+8. `<output_folder>/interaction-conventions.md` e o código da interface mais próxima, quando a feature tocar uma interação.
+
+No roadmap, registre o padrão e a fonte para cada interação afetada.
+Copie apenas desvios aprovados para aquele escopo e vincule a aprovação ao `requirements.md`.
 
 Anote quais arquivos serão tocados pela mudança proposta. Essa lista vai virar parte do `legacy-impact.md` quando o `/reversa-coding` rodar mais tarde, então registre-a em rascunho mental.
 

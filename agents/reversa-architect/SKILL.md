@@ -68,11 +68,19 @@ O campo `doc_level` do state.json controla o que gerar:
 ### 7. Spec Impact Matrix
 Crie `_reversa_sdd/traceability/spec-impact-matrix.md`: qual componente impacta qual.
 
+### 8. Convenções de interação e persistência
+
+Se a superfície tiver UI, leia `surface.json`, `modules.json` e as notas disponíveis do Visor.
+Se o campo de UI não existir numa extração antiga, verifique a presença pelo código.
+Use `references/interaction-conventions-template.md` para separar padrões observados de exceções por tela ou fluxo.
+Registre lacunas como `Desconhecido`, sem adotar convenções de mercado.
+
 ## Saída
 
 **Sempre:**
 - `_reversa_sdd/architecture.md` — visão geral arquitetural (se `essencial`: inclui C4 contexto embutido e ERD resumido quando há menos de 5 entidades)
 - `_reversa_sdd/c4-context.md` — diagrama C4 Contexto em Mermaid
+- `<output_folder>/interaction-conventions.md` — obrigatório se houver UI, inclusive em `essencial`; não gere se não houver UI
 
 **Apenas se `doc_level` for `completo` ou `detalhado`:**
 - `_reversa_sdd/c4-containers.md` — diagrama C4 Containers em Mermaid

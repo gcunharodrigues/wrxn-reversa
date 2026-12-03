@@ -63,7 +63,7 @@ REGRAS DE PREENCHIMENTO:
 
 ### SoluçãoImplícita
 
-- [ ] Q-017 | SoluçãoImplícita | O requirements descreve o quê, não o como
+- [ ] Q-017 | SoluçãoImplícita | O requirements descreve o quê, não o como; quando a UI salva e valida é comportamento observável
 - [ ] Q-018 | SoluçãoImplícita | Não há nome de biblioteca, framework ou produto comercial no documento
 
 ### Princípios

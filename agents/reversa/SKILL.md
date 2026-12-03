@@ -48,6 +48,10 @@ Execute as tarefas do plano **sequencialmente, uma por vez**:
 - [ ] **Archaeologist** — Análise do módulo `payments`
 ```
 
+Se `ui_surface.present` for verdadeiro, inclua na Fase 2 uma tarefa de Arqueólogo para cada raiz de interface ainda não coberta por um módulo.
+Mova a tarefa opcional do Visor para antes do Arquiteto se já houver evidência de interface disponível.
+Não aguarde screenshots ou gravações para continuar a extração.
+
 2. **🛑 Checkpoint bloqueante — não prossiga para o Archaeologist sem a resposta do usuário.**
 
 Apresente ao usuário um resumo do que o Scout encontrou e as três opções de nível de documentação. Use exatamente este formato:

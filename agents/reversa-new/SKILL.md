@@ -271,8 +271,10 @@ Ao concluir o `reversa-spec-sdd`, NÃO pare no handoff. Atualize `stage` para `f
 
 1. **reversa-requirements** com argumento derivado da seção "Escopo (in)" do `prd.md`: a primeira feature é o MVP descrito no PRD. Overrides:
    - Coleta de contexto greenfield: leia `prd.md`, `personas.md`, `ideation.md` e `sdd/*.md` no lugar de `architecture.md`, `domain.md`, `inventory.md` e `code-analysis.md`. As citações do requirements apontam para esses arquivos.
-   - `[DÚVIDA]`: antes de registrar, tente responder com o conteúdo das specs SDD. As que sobrarem (máximo 3) não param o fluxo.
-2. **reversa-clarify é pulado.** `[DÚVIDA]` remanescentes viram premissas 🟡 no `roadmap.md`, comportamento que o `reversa-plan` já prevê. A pergunta "prefere rodar clarify antes?" é respondida pelo orquestrador: prosseguir.
+   - `[DÚVIDA]`: tente resolver pelas specs SDD.
+   - Registre as dúvidas de interação restantes sem aplicar o limite de três.
+2. **reversa-clarify é pulado.** Só dúvidas fora de interação podem virar premissas 🟡 no `roadmap.md`.
+   Não use a resposta do orquestrador para liberar uma dúvida de interação.
 3. **reversa-plan** e **reversa-to-do** com o mesmo contexto greenfield (specs SDD e PRD no lugar dos artefatos de descoberta).
 4. **reversa-coding** em cenário greenfield, que o próprio skill já suporta nativamente: a âncora é `<output_folder>/prd.md` mais pelo menos uma spec em `<output_folder>/sdd/` (no lugar de `architecture.md` + `domain.md`), e `legacy-impact.md`/`regression-watch.md` se adaptam conforme descrito no SKILL.md do coding. Reforço do modo expresso:
    - Escrita de código: o coding pode criar arquivos novos no projeto e editar arquivos criados por ele mesmo nesta execução (rastreados em `progress.jsonl`). Modificar arquivo pré-existente ao pipeline é parada legítima, nunca ação silenciosa.
@@ -288,6 +290,10 @@ Ao final do coding com todas as ações `[X]`, atualize `stage` para `done` e ex
 4. **Risco non-destructive:** qualquer ação que exigiria modificar ou apagar arquivo pré-existente do projeto.
 5. **Estouro de contexto:** salve checkpoint imediatamente e diga:
    > "[Nome], vou pausar para preservar o contexto. Tudo salvo. Digite `/reversa-new` em uma nova sessão para retomar de onde paramos."
+
+6. **Interação não resolvida:** registre `[DÚVIDA]` em `requirements.md` e bloqueie a ação afetada e suas dependentes.
+   Continue apenas trabalho independente; pause se não houver como avançar sem a decisão.
+   O modo expresso não autoriza escolher um comportamento novo por padrão.
 
 Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão seguro, registre no relatório final e siga.
 

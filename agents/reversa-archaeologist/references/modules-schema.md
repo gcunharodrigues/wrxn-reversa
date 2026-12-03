@@ -46,6 +46,7 @@ Arquivo gerado pelo Arqueólogo. Usado pelo Detetive, Arquiteto e Redator.
       ],
       "dependencies": ["users", "notifications"],
       "algorithms": [],
+      "ui_bindings": [],
       "complexity": "medium"
     }
   ]
@@ -63,6 +64,11 @@ Arquivo gerado pelo Arqueólogo. Usado pelo Detetive, Arquiteto e Redator.
 ## Campos obrigatórios por módulo
 
 `name`, `path`, `purpose`, `primary_files`
+
+Novas extrações registram `ui_bindings` por módulo, inclusive como lista vazia.
+Cada item contém `trigger`, `effect`, `scope` e `source` como textos.
+Exemplo: `{"trigger":"blur","effect":"persiste o valor","scope":"campo de email","source":"src/users/form.tsx:42"}`.
+Em artefatos antigos, consulte o código quando a lista não existir.
 
 ## Nota
 

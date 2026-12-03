@@ -22,7 +22,10 @@ Quando o usuário invoca `/reversa-migrate --auto`, o orquestrador pula pausas h
 
 ## Screen Translator
 - **Modo (Fase 1)**: adota o modo recomendado pelo agente para o par origem→alvo detectado (literal para pares textuais; modernizado para mudanças de plataforma; híbrido só com lista explícita, portanto nunca em `--auto`).
+- **Interação**: preserve os gatilhos, a granularidade e a validação do legado, mesmo quando o visual mudar.
+- Registre evidência insuficiente em `ambiguity_log.md` como pendente; `--auto` não aprova desvios de interação.
 - **Geração (Fase 2)**: aceita o `target_screens.md` gerado e propaga deviations como `pendente`. `--auto` não aprova deviations sozinho; elas ficam em `ambiguity_log.md` como `auto-decidido` para revisão posterior, sem bloquear o handoff (exceção a `--auto`: se uma deviation for `tipo=correcao` em modo literal, o agente recusa e pede aprovação humana mesmo em `--auto`, pois mudar texto sem aval rompe expectativa).
+- A dispensa de bloqueio acima não se aplica a um desvio de interação pendente: mantenha o bloqueio da tela afetada.
 - **Captura de golden files**: não automatiza em `--auto` (driver de oráculo é OQ-02). Apenas emite `manifest.yaml` com comandos sugeridos.
 - **Legado sem UI**: marca status `skipped` automaticamente, sem perguntar.
 - **Pré-requisitos Discovery ausentes** (`_reversa_sdd/design-system/` ou `_reversa_sdd/ui/inventory.md`): cria `tokens-derived.md` mínimo e constrói inventário só a partir do código fonte; alerta no `ambiguity_log.md`.

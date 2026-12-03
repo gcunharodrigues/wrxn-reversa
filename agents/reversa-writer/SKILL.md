@@ -179,6 +179,9 @@ Se não encontrar evidência, omita a linha. Nunca preencha sem rastreabilidade.
 
 **Critérios de Aceitação** (em `requirements.md`)
 Derive dos fluxos e regras de negócio documentados em `design.md` (ou diretamente do código). Para cada fluxo principal, gere ao menos um cenário feliz e um cenário de falha. Use `Dado / Quando / Então` sem exceção.
+Para units com interface, leia `interaction-conventions.md` quando existir e cite os IDs `IC-*` aplicáveis com suas exceções.
+Use o gatilho real e o resultado observável nos cenários de sucesso e falha.
+Não substitua um gatilho desconhecido por um botão ou por autosave.
 
 **MoSCoW** (em `requirements.md`)
 - **Must:** caminho crítico ou chamado por múltiplos componentes

@@ -74,6 +74,8 @@ Perguntas mínimas (uma por vez ou agrupadas, conforme a engine):
 5. **Stakeholders**: quem precisa ser ouvido / informado?
 6. **Stack alvo**: linguagem, framework, banco, infra, mensageria, observabilidade.
 7. **Escopo**: módulos incluídos e excluídos.
+8. **Interação em escopo**: consulte o contrato e registre os modelos de persistência e validação na origem.
+   Proponha `preservar` no alvo e peça aprovação explícita apenas para um desvio definido.
 
 **Não pergunte paradigma. Não pergunte apetite.** Esses são responsabilidade do Paradigm Advisor.
 
@@ -152,6 +154,7 @@ Comportamento por engine:
 - **Engines com chat interativo (Claude Code, Cursor, Codex, etc.)**: pergunte direto no chat e aguarde.
 - **Engines sem TTY interativo**: escreva `_reversa_sdd/migration/pending_decisions.md` com as decisões abertas, instrua o usuário a editar e sinalizar conclusão; releia o arquivo após sinalização.
 - **Modo `--auto`**: aplique os defaults documentados em `references/auto-defaults.md`. Marque cada decisão auto-aplicada em `ambiguity_log.md` para revisão posterior.
+  Para desvio de interação, a pausa humana continua obrigatória; não marque essa decisão como auto-aplicada.
 
 ### Passo 7: Consolidar `ambiguity_log.md`
 

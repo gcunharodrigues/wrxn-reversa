@@ -70,11 +70,16 @@ Critérios de "paridade aceita" obrigatórios:
 Se `_reversa_sdd/migration/screen_modernization_decision.md` existe e não está em `skipped`:
 
 - Em modo **literal**: adicione modo de validação **golden file comparison** à `parity_specs.md`. Para cada tela com entrada em `_reversa_sdd/screens/golden/manifest.yaml`, exija comparação byte-a-byte (ou pixel-equivalente) entre o output da implementação alvo e o golden file, dentro das `normalizationRules` declaradas no manifest. Crie um cenário Gherkin por tela em `parity_tests/screens/<NN>-<tela>.feature` com tag `@paridade-visual`.
-- Em modo **modernizado**: adicione modo de validação **contract test de tela**. Para cada tela em `target_screens.md`, exija que a implementação respeite a hierarquia de componentes, eventos declarados, conteúdo textual e os 4 estados (idle, loading, error, success). Não há comparação byte-a-byte.
+- Em modo **modernizado**: adicione **contract test de tela**; verifique componentes, conteúdo, eventos e os estados observados na granularidade declarada. Não compare byte a byte.
 - Em modo **híbrido**: aplique cada estratégia conforme o modo declarado da tela em `screen_modernization_decision.md`.
 - Em status `skipped` (legado sem UI): pule esta seção; nenhum cenário de paridade visual é gerado.
 
 Toda deviation aprovada em `_reversa_sdd/migration/screen_deviation_log.md` deve ser propagada para `parity_specs.md § Exceções`, com referência ao `DEV-XXX` original. Deviations pendentes bloquearam o handoff e não chegam aqui.
+
+Em qualquer modo com UI, adicione ao menos um cenário `@paridade-interacao` por formulário.
+Compare a origem com `spec.interaction`: exercite o gatilho real, o momento da validação e o feedback.
+Verifique foco ou confirmações quando fizerem parte do comportamento.
+Teste o alvo aprovado em cada `DEV-XXX` explícito; registre incógnitas como lacunas, não como exceções.
 
 ### 3. Adaptar cobertura ao paradigma alvo
 

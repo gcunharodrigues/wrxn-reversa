@@ -28,7 +28,7 @@ O campo `doc_level` do state.json controla o comportamento da revisão:
 | Aspecto | essencial | completo | detalhado |
 |---------|-----------|----------|-----------|
 | Revisão cruzada via Codex | não oferece | oferece (opcional) | obrigatória |
-| `questions.md` | só para 🔴 críticos que bloqueiam reimplementação | todos os 🔴 | todos os 🔴 |
+| `questions.md` | 🔴 críticos que bloqueiam reimplementação e convenções `IC-*` não resolvidas | todos os 🔴 e convenções `IC-*` não resolvidas | todos os 🔴 e convenções `IC-*` não resolvidas |
 | `gaps.md` | não (incorpora no confidence-report) | sim | sim com categorização por severidade (crítico/moderado/cosmético) |
 | Validação de matrizes | não (pula code-spec e spec-impact) | sim | sim |
 | `confidence-report.md` | sim (simplificado) | sim (completo) | sim (completo) |
@@ -96,6 +96,10 @@ Para cada unit em `<output_folder>/`:
 - Há comportamentos óbvios não especificados?
 - Volte ao código original para checar afirmações 🟡, reclassifique conforme `references/confidence-rules.md`.
 
+Revise `interaction-conventions.md` quando existir.
+Para cada `IC-*` sem evidência suficiente ou com conflito pendente, grave uma pergunta com ID, escopo e fontes em `<output_folder>/questions.md`, mesmo em `essencial` e no modo chat.
+Ao resolver a pergunta, atualize o contrato e as specs afetadas sem apresentar relato do usuário como observação do código.
+
 ### 2. Revisão cruzada entre units
 - Contradições entre units diferentes
 - Dependências declaradas que não batem com as reais no código
@@ -141,7 +145,7 @@ Se houve revisão cruzada, inclua uma seção adicional no relatório:
 
 **Sempre:**
 - `_reversa_sdd/confidence-report.md` — contagem de 🟢/🟡/🔴 por spec e percentual geral (simplificado se `essencial`)
-- `_reversa_sdd/questions.md` — se `essencial`: apenas lacunas 🔴 que bloqueiam reimplementação; se `completo`/`detalhado`: todos os 🔴
+- `<output_folder>/questions.md` — conforme a tabela de nível; sempre inclui convenções de interação pendentes, se houver
 
 **Apenas se `doc_level` for `completo` ou `detalhado`:**
 - `_reversa_sdd/gaps.md` — lacunas que permaneceram sem resposta (se `detalhado`: categorize por severidade: crítico/moderado/cosmético)

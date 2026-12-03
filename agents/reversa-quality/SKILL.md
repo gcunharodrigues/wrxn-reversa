@@ -43,6 +43,9 @@ Cada item do relatório se encaixa em uma destas categorias:
 | Ausência de solução implícita | O texto descreve o quê, não o como (sem nome de biblioteca, sem framework) |
 | Alinhamento com princípios | Cada regra do requirements respeita `.reversa/principles.md` |
 
+Quando a feature tocar UI, verifique se o modelo de persistência e o momento da validação estão declarados e alinhados ao legado ou a uma aprovação específica.
+Gatilho, feedback e momento observáveis descrevem o que o usuário recebe; não os remova como detalhes de implementação.
+
 ## Como gerar os itens
 
 1. Carregue o template `.reversa/templates/quality-template.md`

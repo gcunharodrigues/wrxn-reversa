@@ -50,5 +50,10 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 
 <repetir por item>
 
+## Convenções de interação
+
+| ID ou fonte | Escopo | Comportamento preservado | Desvio aprovado e decisão, quando houver |
+|---|---|---|---|
+
 ## Notas
 <Observações gerais do Curator. Itens que serão consolidados em `ambiguity_log.md`.>

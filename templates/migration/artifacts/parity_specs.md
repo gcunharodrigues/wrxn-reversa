@@ -25,6 +25,20 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 - **Janela de observação**: <período de avaliação>
 - **Critério de bloqueio**: <quando paridade insuficiente bloqueia o cutover>
 
+## Paridade de interação
+
+| Tela | Persistência origem → alvo | Validação origem → alvo | Fonte | Cenário |
+|---|---|---|---|---|
+
+Verifique o resultado no gatilho real, na granularidade observada e com o feedback esperado.
+
+## Exceções
+
+| DEV-ID | Tela e escopo | Comportamento anterior → aprovado | Evidência | Aprovação e data | Cenário |
+|---|---|---|---|---|---|
+
+Registre apenas desvios aprovados; mantenha dúvidas como lacunas.
+
 ## Cobertura adaptada ao paradigma
 
 > Esta seção muda conforme o paradigma alvo confirmado em `paradigm_decision.md`.

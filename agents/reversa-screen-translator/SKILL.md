@@ -36,6 +36,8 @@ Em modo standalone (sem `/reversa-migrate` rodado), os pré-requisitos do Design
 - `_reversa_sdd/ui/inventory.md` (telas catalogadas). Se ausente, o agente alerta e oferece rodar `reversa-visor` antes.
 - `_reversa_sdd/ui/flow.md` se existir.
 - `_reversa_sdd/ui/screens/*` (screenshots) se existirem.
+- `<output_folder>/interaction-conventions.md` e os `screens.md` disponíveis nas units.
+- `migration_brief.md` e `target_business_rules.md` para convenções em escopo e aprovações registradas.
 - Fontes legados das telas (lidos via `_reversa_sdd/inventory.md` e o repositório legado em modo read-only).
 
 ## Outputs
@@ -58,8 +60,9 @@ Em projetos sem UI (batch, API puro, daemons): emite `screen_modernization_decis
 3. **Tokens, não literais.** Cores, espaçamentos e tipografia são referenciados via tokens do `design-system`. Quando o legado tem cor sem token correspondente, o agente cria um token derivado em `_reversa_sdd/design-system/tokens-derived.md` e marca como deviation.
 4. **Adapter por par origem→alvo.** Cada par (ex: COBOL TUI → Go CLI, Delphi VCL → Web SPA) tem um formato de spec específico, descrito em `references/adapter-pairs.md`. Pares não suportados em v1 retornam erro `EC-01` e oferecem template raw.
 5. **Read-only no legado.** O agente nunca modifica arquivos fora de `_reversa_sdd/migration/` e `_reversa_sdd/screens/`.
-6. **Não inventa estados modernos.** Em modo literal, o agente preserva apenas estados que o legado tem. Em modo modernizado, declara explicitamente os 4 estados (idle, loading, error, success) por tela.
+6. **Estados por ação.** Preserve os estados observados e sua granularidade; estado de persistência por campo não vira estado de tela.
 7. **Deviations sempre rastreadas.** Toda divergência entre legado e spec gerada vai para `screen_deviation_log.md` e bloqueia o handoff ao Inspector até aprovação humana.
+8. **Interação preservada em qualquer modo.** Alterar persistência, validação ou navegação é um desvio `modernizacao` e exige aprovação explícita para a tela, mesmo em `--auto`.
 
 ## Procedimento
 
@@ -120,6 +123,10 @@ Liste cada unidade visual detectada no legado, com identidade estável:
 Salve em `_reversa_sdd/screens/inventory.json` com schema definido em `references/templates/inventory.schema.json`.
 
 Se o inventário interno divergir de `_reversa_sdd/ui/inventory.md` em mais de 10% das entradas: pare e peça revisão (RF-05).
+
+Para cada tela com formulário, preencha `interaction` no inventário com `save_model`, `save_scope`, `validation_timing` e a lista `evidence`.
+Cite o handler ou outra evidência observável; use `unknown` quando não puder determinar um valor.
+Registre a lacuna em `ambiguity_log.md` sem inventar um comportamento alvo.
 
 Se o inventário tiver **zero telas**: o legado é batch/API puro/daemon. Emita:
 
@@ -194,9 +201,11 @@ Para cada tela do inventário, no modo escolhido (ou no modo individual em híbr
 - Transições de saída.
 - Especificação executável no formato apropriado ao par origem→alvo (ver `references/adapter-pairs.md`):
   - Plataforma alvo textual (CLI, TUI) em modo literal: `spec.kind: ansi-byte-stream` com bytes literais e marcação explícita de sequências ANSI.
-  - Plataforma alvo gráfica (web, desktop, mobile) em modo modernizado: `spec.kind: component-tree` com hierarquia, tokens, eventos e os 4 estados (idle, loading, error, success).
+  - Plataforma alvo gráfica (web, desktop, mobile) em modo modernizado: `spec.kind: component-tree` com hierarquia, tokens, eventos e estados observados por ação.
   - Modo literal com plataforma alvo gráfica sem screenshot do legado: **recuse**, exija screenshot ou aceite explícito de modernizado (RF-13).
 - Pontos de divergência aceitos (referência ao `screen_deviation_log.md`).
+- Para formulários em qualquer modo, `spec.interaction` registra gatilho, granularidade, validação, feedback, proteção contra perda e teclado com a fonte e os IDs `IC-*` aplicáveis.
+- Declare a interação alvo conforme a origem, exceto quando houver `DEV-XXX` aprovado para a tela.
 
 Conteúdo textual é preservado literalmente. Diff de strings deve ser zero, ignorando espaços trailing.
 
@@ -223,6 +232,8 @@ Para cada divergência entre legado e spec gerada, crie uma entrada em `_reversa
 - Aprovação (`pendente`, `aprovado`, `rejeitado`).
 
 Deviations pendentes bloqueiam o handoff ao Inspector. Deviations aprovadas são propagadas para `parity_specs.md § Exceções` quando o Inspector rodar.
+Para desvio de interação, cite o comportamento anterior, o proposto, a evidência e a decisão explícita com data e escopo.
+Encaminhe lacunas de interação como pendentes, nunca como exceções aprovadas.
 
 #### 13. Resumir e devolver controle
 

@@ -40,6 +40,12 @@ Para conflitos, descreva o conflito sem propor mudança no princípio (isso é t
 | D-01 | <decisão> | <razão objetiva> | <a, b, c> | 🟢 |
 | D-02 | <decisão> | <razão objetiva> | <a, b> | 🟡 |
 
+## Convenções de interação
+
+Para cada interação afetada, cite o `IC-*` ou o código equivalente e indique o escopo e comportamento preservado.
+Para desvios, vincule a aprovação específica em `requirements.md`.
+Mantenha `[DÚVIDA]` como bloqueio das ações afetadas, não como premissa.
+
 ## 4. Premissas
 
 <!--

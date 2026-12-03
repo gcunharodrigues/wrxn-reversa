@@ -29,6 +29,9 @@ A `granularity` define como cada tela é mapeada a uma unit (ver "Mapeamento tel
 Se ainda não tiver screenshots:
 > "[Nome], para documentar a interface, envie screenshots das telas do sistema. Pode enviar uma por vez ou várias de uma vez. Priorize as telas principais e os fluxos mais importantes."
 
+Aceite também gravações curtas ou o relato do usuário sobre quando a tela salva, valida e navega.
+Se não houver evidência disponível, não bloqueie a extração.
+
 ## Processo
 
 ### 1. Inventário de telas
@@ -78,6 +81,8 @@ Quando a pasta da unit ainda não existe (Writer não rodou), crie-a vazia para 
 
 - `<output_folder>/<unit>/screenshots/<nome-da-tela>.<ext>`, o(s) screenshot(s) original(is) capturado(s) pelo usuário (RF-09)
 - `<output_folder>/<unit>/screens.md`, spec detalhada das telas dessa unit (uma seção por tela). Substitui o antigo `screens/<nome-da-tela>.md` solto
+  Use uma subseção `Interação` por tela para separar elementos visíveis, eventos observados e relatos do usuário, com fonte.
+  Imagem estática não demonstra evento temporal; marque o gatilho como desconhecido e encaminhe a pergunta ao Revisor.
 
 **Globais, na raiz de `<output_folder>/ui/`:**
 

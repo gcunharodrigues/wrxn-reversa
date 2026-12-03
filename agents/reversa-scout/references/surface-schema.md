@@ -42,6 +42,11 @@ Arquivo gerado pelo Scout. Usado pelos demais agentes como fonte de contexto est
     "auth", "orders", "payments", "users", "notifications"
   ],
   "total_files": 312,
+  "ui_surface": {
+    "present": true,
+    "roots": ["src/app"],
+    "form_signals": ["src/app/customers/form.tsx:12 — formulário de cadastro"]
+  },
   "organization_suggestion": {
     "granularity": "module",
     "rationale": "A estrutura de pastas top-level está organizada por domínio: auth/, orders/, payments/, users/, notifications/.",
@@ -60,6 +65,10 @@ Arquivo gerado pelo Scout. Usado pelos demais agentes como fonte de contexto est
 ## Campos opcionais
 
 Todos os demais, inclua apenas o que for encontrado.
+
+Novas extrações sempre incluem `ui_surface`: `present` booleano, `roots` como caminhos relativos e `form_signals` como textos com fonte quando disponível.
+Sem UI, use `false` e listas vazias.
+Em artefatos antigos, a ausência do campo significa que a superfície ainda não foi verificada.
 
 ## Campo `organization_suggestion`
 

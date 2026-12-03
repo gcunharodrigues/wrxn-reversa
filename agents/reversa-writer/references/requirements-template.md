@@ -21,6 +21,11 @@
 | RF-01 | [Descrição] | Must | [Como validar] |
 | RF-02 | [Descrição] | Should | [Como validar] |
 
+## Comportamento de interação herdado
+
+Para units com UI, liste os IDs `IC-*`, o escopo e as exceções aplicáveis.
+Nos critérios de aceitação, descreva o gatilho observado e o resultado para o usuário.
+
 ## Requisitos Não Funcionais
 
 | Tipo | Requisito inferido | Evidência no código | Confiança |

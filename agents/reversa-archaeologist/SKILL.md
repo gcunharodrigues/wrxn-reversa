@@ -53,6 +53,11 @@ O campo `doc_level` do state.json controla o que gerar:
 - Feature flags e toggles
 - Parâmetros configuráveis por ambiente
 
+Em módulos com interface, siga os handlers de persistência, validação e navegação até seu efeito observável.
+Registre por ocorrência `trigger`, `effect`, `scope` e `source` (`arquivo:linha` relativo à raiz) em `modules.json#modules[].ui_bindings`.
+Use uma lista vazia quando não encontrar evidência.
+Não infira um gatilho pelo texto de um botão ou por uma imagem estática.
+
 ### 5. Checkpoint por módulo
 Após cada módulo, informe ao Reversa o módulo concluído para que ele salve o checkpoint em `.reversa/state.json`.
 

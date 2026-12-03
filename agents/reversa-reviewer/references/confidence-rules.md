@@ -18,6 +18,8 @@ Use esta escala em **toda** afirmação nas specs. Sem exceções.
 - A regra está em um comentário descritivo junto ao código relevante
 - Existe um teste automatizado que cobre exatamente esse comportamento
 - A DDL/migration define a constraint diretamente
+- Um handler de interface citado confirma seu comportamento naquele escopo.
+- Uma convenção transversal pode ser confirmada por implementação compartilhada com consumidores observados, ou por três ocorrências citadas com exceções revisadas.
 
 ### 🟡 INFERIDO
 - O nome da função/variável sugere o comportamento, mas não há lógica explícita
