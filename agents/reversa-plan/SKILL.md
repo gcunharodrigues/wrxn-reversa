@@ -95,3 +95,9 @@ Aplique `after-plan` da forma padrão.
 Termine com:
 
 > Digite **CONTINUAR** para prosseguir conforme a sugestão acima.
+
+## Ao receber CONTINUAR
+
+Confirme `roadmap.md` na feature ativa. Se o relatório indicar inconsistência, só encaminhe a `reversa-audit` quando os insumos dele existirem; se ainda faltar `actions.md`, siga com `reversa-to-do` e registre a necessidade de auditar depois. Preserve `[DÚVIDA]` de interação como bloqueio das ações dependentes.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.

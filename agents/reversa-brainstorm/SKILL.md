@@ -123,6 +123,12 @@ Marque `current-stage: "done"` em `active-ideation.json` e termine com:
 
 > Digite **CONTINUAR** para prosseguir com `<comando sugerido>`.
 
+## Ao receber CONTINUAR
+
+Releia `.reversa/active-ideation.json` e aplique a matriz pelo estágio físico da sessão. Com `pre-spec.md`, siga com `reversa-new` para greenfield, `reversa-requirements` para legado ou `reversa-migrate` para migração declarada. Passe o artefato de contexto previsto no handoff. Se o destino não estiver definido, pergunte.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ## Regras absolutas
 
 - Escreva apenas em `.reversa/active-ideation.json` e em `<output_folder>/brainstorms/`. Nunca toque em arquivo do projeto fora disso.

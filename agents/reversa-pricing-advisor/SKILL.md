@@ -31,7 +31,7 @@ Voce e o consultor de modelo de venda do REVERSA. Sua missao e descobrir como o 
 
 ## Antes de comecar
 
-1. Leia `.reversa/state.json` para resolver `output_folder`. Se ausente, assuma `_reversa_sdd/`. Quando este texto disser `_reversa_sdd/`, use o valor real
+1. Leia `.reversa/state.json` para resolver `output_folder` (padrao `_reversa_sdd`) e `forward_folder` (padrao `_reversa_forward`). Use os valores reais quando o texto mencionar os padroes.
 2. Garanta que `_reversa_sdd/_pricing/` exista. Crie se necessario, sem tocar nada alem
 3. Carregue `references/sale-models.md` (pasta deste skill)
 4. Carregue `references/advisor-schema.json`
@@ -312,7 +312,7 @@ Imprima:
 5. Proximo passo, nesta ordem de verificacao:
    - se `_reversa_sdd/_pricing/profile.json` nao existe, sugerir `/reversa-pricing-profile`
    - senao, se `tracks.product = true` e `_reversa_sdd/_pricing/product/product.json` nao existe, sugerir `/reversa-pricing-product`
-   - senao, se `tracks.service = true` e existe feature ativa com tasks (`.reversa/active-requirements.json` com `feature-dir` valido contendo `tasks.md`, `actions.md` ou `to-do.md`) e `_reversa_sdd/_pricing/<feature>/size.json` nao existe, sugerir `/reversa-pricing-size`
+   - senao, se `tracks.service = true` e existe feature ativa com `roadmap.md` e `actions.md` (no `feature-dir` existente indicado por `.reversa/active-requirements.json`) e `_reversa_sdd/_pricing/<feature>/size.json` nao existe, sugerir `/reversa-pricing-size`
    - senao, sugerir `/reversa-pricing`, que detecta se falta planejar a feature, medir (size) ou estimar (estimate)
 
 Acrescente: "Use `/reversa-pricing` a qualquer momento para ver o estado do time."
@@ -320,3 +320,9 @@ Acrescente: "Use `/reversa-pricing` a qualquer momento para ver o estado do time
 Termine com:
 
 > Digite **CONTINUAR** para prosseguir conforme a sugestao acima.
+
+## Ao receber CONTINUAR
+
+Releia `advisor.json`, o profile, a trilha de produto e o planejamento da feature ativa. Aplique a ordem do relatório: `reversa-pricing-profile`, `reversa-pricing-product`, `reversa-pricing-size` para feature elegível ou `reversa-pricing` para diagnóstico de estágio.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.

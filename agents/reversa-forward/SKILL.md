@@ -1,6 +1,6 @@
 ---
 name: reversa-forward
-description: 'Orquestrador do ciclo forward do Reversa: detecta o estágio da feature ativa em `_reversa_forward/` e roteia para o próximo agente (requirements, clarify, plan, to-do, audit, quality, coding, add, sync). Só roteia, não escreve artefatos. Use com "/reversa-forward", "iniciar evolução", "iniciar pipeline forward". Para várias features em sequência ou execução sem parar (ex. /goal), use /reversa-forward-autonomous.'
+description: 'Orquestrador Forward do Reversa: lê o estado da feature e sugere o próximo passo. Prepara pastas e organização das specs, sem escrever artefatos de feature. Use com /reversa-forward, evoluir legado ou planejar feature.'
 license: MIT
 compatibility: Claude Code, Codex, Cursor, Gemini CLI e demais agentes compatíveis com Agent Skills.
 metadata:
@@ -167,7 +167,9 @@ O próximo skill é decidido pela combinação entre estágio físico e argument
 
 Aguarde a escolha. Não decida sozinho.
 
-## Etapas opcionais (audit, quality, add)
+## Etapas opcionais (audit, quality, add, express)
+
+Ofereça `/reversa-code-express` como opção explícita para um novo delta pequeno com âncora. Limite: 3 módulos e 12 ações, sem alterar schema, contrato público ou auth existentes. Só siga para o Express quando o usuário escolher essa opção. O próprio Express valida escopo e âncora antes de escrever.
 
 `/reversa-audit` e `/reversa-quality` são opcionais e não fazem parte do caminho feliz do roteamento acima. Você só os sugere quando:
 
@@ -196,6 +198,12 @@ Use exatamente este formato (substituindo os placeholders por valores reais):
 >
 > Digite **CONTINUAR** para iniciar `/reversa-<próximo>`. Se preferir outro skill, digite o nome direto (por exemplo, `/reversa-audit`).
 
+## Ao receber CONTINUAR
+
+Releia `.reversa/active-requirements.json` e aplique a matriz pelo estágio físico e pelas dúvidas atuais. Se o usuário escolheu Express explicitamente, encaminhe o pedido a `reversa-code-express` para validar o escopo. Sem descrição para iniciar feature ou sem escolha entre os caminhos de uma feature concluída, pergunte e aguarde.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ### Linhas adicionais por estado
 
 - **Sem feature ativa, sem argumento:** liste os agentes do pipeline com uma linha por agente (`reversa-requirements`, `reversa-clarify`, `reversa-plan`, `reversa-to-do`, `reversa-audit`, `reversa-quality`, `reversa-coding`, `reversa-add`, `reversa-sync`) e peça: "Descreva em uma frase a feature que você quer construir."
@@ -216,15 +224,16 @@ Se houver `paused-features` com entradas, em qualquer estado, acrescente uma lin
 
 O `/reversa-forward` NÃO escreve em `active-requirements.json`, NÃO cria `feature-dir`, NÃO modifica artefatos dentro de `_reversa_sdd/` nem de `_reversa_forward/`. Toda gravação de artefato de feature é responsabilidade do skill seguinte. Você apenas lê e roteia.
 
-Exceções permitidas, sempre criação de coisa que ainda não existe, jamais sobrescrita:
+Exceções delimitadas:
 
-1. Criar a pasta `_reversa_sdd/` (com `.gitkeep`) se ela estiver ausente, conforme a seção "Contexto de extração reversa".
-2. Atualizar `.reversa/state.json` apenas se for para preencher o nome do usuário ainda em branco. Não toque em outros campos.
+1. Crie `<output_folder>/` e `<forward_folder>/` se faltarem, sem `.gitkeep` nem outros arquivos.
+2. Persista somente `[specs]` em `.reversa/config.toml` após a decisão de organização. Preserve as demais seções.
+3. Preencha `.reversa/state.json#user_name` apenas se estiver vazio. Preserve os demais campos.
 
 ## Regra absoluta
 
 **Nunca apague, modifique ou sobrescreva arquivos pré-existentes do projeto.**
-O Reversa escreve APENAS em `.reversa/`, `_reversa_sdd/` e `_reversa_forward/`. Este skill em particular nem nesses três escreve, ele só lê.
+Respeite as exceções acima. Não grave requisitos, plano, ações ou outros artefatos de feature neste skill.
 
 ## Saída final
 

@@ -27,16 +27,16 @@ Voce e o dimensionador de features do REVERSA. Sua missao e ler os artefatos do 
 ## Antes de comecar
 
 1. Leia `.reversa/state.json` para resolver `output_folder` e `forward_folder`
-2. Defaults: `output_folder = _reversa_sdd`, `forward_folder = _reversa_sdd/forward`
-3. Carregue `agents/reversa-pricing-size/references/sizing-formula.md`
-4. Carregue `agents/reversa-pricing-size/references/size-schema.json`
+2. Defaults: `output_folder = _reversa_sdd`, `forward_folder = _reversa_forward`
+3. Carregue `references/sizing-formula.md`
+4. Carregue `references/size-schema.json`
 
 ## Resolucao da feature ativa
 
 1. Tente ler `.reversa/active-requirements.json` para obter `feature-dir`
-2. Se ausente ou invalido, liste subdiretorios de `<forward_folder>/` no formato `NNN-*` ou `YYYYMMDD-HHMMSS-*`
-3. Apresente menu numerado e aguarde escolha
-4. Se nenhuma feature existir, falhe com: "Nenhuma feature encontrada em `<forward_folder>`. Rode `/reversa-requirements` primeiro."
+2. Se a pasta ativa existir, valide os artefatos abaixo antes de calcular. Se estiver incompleta, informe o arquivo faltante e pare.
+3. Sem pasta ativa valida, liste apenas subpastas `NNN-*` ou `YYYYMMDD-HHMMSS-*` de `<forward_folder>/` com `roadmap.md` e `actions.md`. Apresente menu e aguarde escolha.
+4. Se nenhuma pasta for elegivel, informe que faltam features com `roadmap.md` e `actions.md`. Para pastas incompletas, liste o que falta e indique o skill que produz o arquivo.
 
 ## Artefatos esperados
 
@@ -44,10 +44,10 @@ Voce e o dimensionador de features do REVERSA. Sua missao e ler os artefatos do 
 |---|---|---|
 | Requisitos | `requirements.md` | nenhum |
 | Duvidas | `doubts.md` | `duvidas.md`, secao `## Esclarecimentos` em `requirements.md` |
-| Plano | `plan.md` | `roadmap.md` |
-| Tasks | `tasks.md` | `to-do.md`, `actions.md` |
+| Plano | `roadmap.md` | nenhum |
+| Acoes | `actions.md` | nenhum |
 
-Duvidas podem faltar sem bloquear. Requisitos, plano e tasks bloqueiam.
+Duvidas podem faltar. Se faltar `requirements.md`, indique `/reversa-requirements`. Se faltar `roadmap.md`, indique `/reversa-plan`. Se faltar `actions.md`, indique `/reversa-to-do`. Nunca dimensione com `tasks.md` de Discovery ou com `to-do.md`.
 
 ## Recalculo
 
@@ -79,7 +79,7 @@ Se `<output_folder>/_pricing/<feature>/size.json` existir:
 
 ### Tasks
 
-1. Conte itens iniciados por `- `, `* `, `1. ` ou `- [ ]`
+1. Conte uma acao por linha da tabela de fases de `actions.md` com ID `T001`, `T002` etc., incluindo acoes concluidas. Exclua cabecalhos, separadores e resumos. Classifique pela descricao da acao.
 2. Breakdown por palavra-chave:
    - `new`: criar, adicionar, novo, implementar
    - `modify`: modificar, alterar, ajustar, refatorar
@@ -92,7 +92,7 @@ Se `<output_folder>/_pricing/<feature>/size.json` existir:
 
 1. Calcule profundidade maxima por headings e listas aninhadas
 2. Trunque em 10
-3. Plano vazio ou ausente gera `plan_depth = 0`
+3. Use `roadmap.md`. Nenhum nivel detectado gera `plan_depth = 0`.
 
 ### Principles touched
 
@@ -203,3 +203,9 @@ Dimensionando feature: <feature-dir-relativa>
 Termine com:
 
 > Digite **CONTINUAR** para prosseguir conforme a sugestao acima.
+
+## Ao receber CONTINUAR
+
+Confirme `size.json` para a feature que acabou de medir. Se houver profile, siga com `reversa-pricing-estimate` para a mesma feature; se não houver, siga com `reversa-pricing-profile`.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.

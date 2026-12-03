@@ -103,6 +103,12 @@ Termine sempre com:
 
 > Digite **CONTINUAR** para prosseguir com `/reversa-challenger`, que vai tentar matar cada uma dessas opções antes de você se apegar a alguma.
 
+## Ao receber CONTINUAR
+
+Confirme `options.md` na sessão ativa e siga com `reversa-challenger` para avaliar as opções. Sem o artefato, retome a etapa interrompida.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 Nunca prossiga automaticamente.
 
 ## Regra absoluta

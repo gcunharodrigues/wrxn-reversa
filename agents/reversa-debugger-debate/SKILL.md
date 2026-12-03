@@ -69,6 +69,12 @@ Termine com:
 
 > Digite **CONTINUAR** para voltar ao `/reversa-debugger-fix <ID>` e executar a estratégia recomendada, ou peça outra rodada de debate.
 
+## Ao receber CONTINUAR
+
+Retome `reversa-debugger-fix` com o mesmo ID canônico registrado para o debate. Passe a recomendação como insumo para o plano; não a trate como aprovação para aplicar o diff.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ## Regra absoluta
 
 **Nunca apague, modifique ou sobrescreva arquivos pré-existentes do projeto.**

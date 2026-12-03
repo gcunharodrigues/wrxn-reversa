@@ -38,7 +38,7 @@ artifacts:
     minSchemaVersion: 1
   - path: "gaps.md"
     kind: gaps
-    required: true
+    required: false
     minSchemaVersion: 1
   - path: "questions.md"
     kind: questions

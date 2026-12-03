@@ -138,4 +138,10 @@ Termine sempre com:
 
 > Digite **CONTINUAR** para prosseguir conforme a sugestão acima.
 
+## Ao receber CONTINUAR
+
+Releia a feature ativa e detecte o estágio físico. Siga com `reversa-clarify` para dúvidas, `reversa-plan` para requisitos sem dúvidas, `reversa-to-do` para plano sem ações, ou `reversa-coding` para ações abertas e liberadas. Se a troca de feature ainda não foi escolhida, aguarde.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 NÃO execute o próximo skill automaticamente, deixe a decisão com o usuário.

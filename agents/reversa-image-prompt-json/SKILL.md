@@ -207,4 +207,4 @@ Pergunte se o usuário quer ajustar algum campo, trocar o aspect ratio ou gerar 
 
 ## Exemplos de referência
 
-Para inspiração dos padrões de linguagem, consulte `/mnt/skills/user/image-prompt-builder/references/examples.md` se disponível.
+Para inspiração dos padrões de linguagem, consulte `references/Examples.md` na pasta desta skill se disponível.

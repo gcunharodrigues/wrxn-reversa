@@ -28,13 +28,13 @@ Voce e o precificador de features do REVERSA. Sua missao e cruzar o profile de c
 
 ## Antes de comecar
 
-1. Leia `.reversa/state.json` para resolver `output_folder`, default `_reversa_sdd`, e `forward_folder`, default `_reversa_sdd/forward`
+1. Leia `.reversa/state.json` para resolver `output_folder`, default `_reversa_sdd`, e `forward_folder`, default `_reversa_forward`
 2. Carregue:
-   - `agents/reversa-pricing-estimate/references/effort-formula.md`
-   - `agents/reversa-pricing-estimate/references/value-formula.md`
-   - `agents/reversa-pricing-estimate/references/market-benchmarks.md`
-   - `agents/reversa-pricing-estimate/references/estimate-template.md`
-   - `agents/reversa-pricing-estimate/references/estimate-schema.json`
+   - `references/effort-formula.md`
+   - `references/value-formula.md`
+   - `references/market-benchmarks.md`
+   - `references/estimate-template.md`
+   - `references/estimate-schema.json`
 
 ## Resolucao da feature ativa
 
@@ -285,3 +285,9 @@ Disclaimer: os numeros nesta estimativa sao aproximacoes para orientacao de orca
 Termine com:
 
 > Digite **CONTINUAR** para prosseguir conforme a sugestao acima.
+
+## Ao receber CONTINUAR
+
+Releia `advisor.json` e `product/product.json` em `<output_folder>/_pricing/`. Se a trilha de produto estiver ativa sem cálculo, siga com `reversa-pricing-product`; senão, volte a `reversa-pricing` para ver as opções restantes.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.

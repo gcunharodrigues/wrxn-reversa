@@ -167,6 +167,12 @@ Após gerar **todas** as specs, exiba relatório consolidado:
 >
 > Digite **CONTINUAR** para iniciar `/reversa-forward`, ou pause aqui."
 
+## Ao receber CONTINUAR
+
+Confirme as specs SDD concluídas e os checkpoints de aprovação do modo guiado. Siga com `reversa-forward` apenas após a etapa terminar; se uma spec ainda estiver pendente, retome a tarefa atual de geração.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 Nunca prossiga automaticamente.
 
 ---

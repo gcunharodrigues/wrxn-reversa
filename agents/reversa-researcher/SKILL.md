@@ -129,6 +129,12 @@ Termine com:
 
 > Digite **CONTINUAR** para prosseguir com `/reversa-drafter`, que vai sintetizar ideation + personas em um PRD completo.
 
+## Ao receber CONTINUAR
+
+Confirme `personas.md` em `<output_folder>/` e siga com `reversa-drafter` conforme a sequência guiada. Sem o artefato, retome a pesquisa.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 Nunca prossiga automaticamente.
 
 ## Regra absoluta

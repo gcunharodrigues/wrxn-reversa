@@ -41,6 +41,8 @@ Execute estritamente nesta ordem:
 
 ### Passo 1: Pré-condições
 
+Resolva `output_folder` de `.reversa/state.json` (padrão `_reversa_sdd`). Use a pasta resolvida onde o fluxo e seus agentes mencionarem `_reversa_sdd/`.
+
 1. Verifique que `_reversa_sdd/` existe.
    - Se não: encerre com a mensagem:
      > "Não encontrei `_reversa_sdd/`. Execute `/reversa` primeiro para gerar as specs do sistema legado."
@@ -98,10 +100,10 @@ Ao transicionar para o próximo agente, **reescreva o objeto inteiro**, não atr
 
 ### Passo 5: Executar os 6 agentes em sequência
 
-Para cada agente, faça:
+Para cada agente, use o ID correspondente ao `currentAgent.agent`: `paradigm_advisor` → `reversa-paradigm-advisor`; `curator` → `reversa-curator`; `strategist` → `reversa-strategist`; `designer` → `reversa-designer`; `screen_translator` → `reversa-screen-translator`; `inspector` → `reversa-inspector`.
 
 1. Anuncie ao usuário: `"Iniciando o **<Agente>**, <responsabilidade curta>."`.
-2. Ative a skill do agente (`reversa-paradigm-advisor`, `reversa-curator`, `reversa-strategist`, `reversa-designer`, `reversa-screen-translator`, `reversa-inspector`). Se a engine não suportar ativação direta por nome, instrua a leitura de `.agents/skills/<id>/SKILL.md` no contexto atual.
+2. Para o agente que o checkpoint indica, leia o `SKILL.md` inteiro em sua pasta irmã, no mesmo diretório de skills. Execute no contexto atual, passando `<output_folder>` e o checkpoint. Se faltar, informe o caminho esperado e pare.
 3. Aguarde a conclusão **ou** um checkpoint intra-agente (ver passo 5b). Se for conclusão, valide os artefatos previstos.
 4. Atualize `.state.json`: mover agente de `pendingAgents` → `completedAgents`, atualizar `lastCheckpoint`, registrar artefatos com hash SHA-256.
 5. **Pausa humana** (ver passo 6) antes de prosseguir, conforme tabela abaixo.
@@ -231,7 +233,7 @@ Este agente faz parte do Time de Migração e escreve exclusivamente em `_revers
 
 ## Regras absolutas
 
-- **Não modificar nada fora de `_reversa_sdd/migration/`.**
+- **Este orquestrador escreve em `<output_folder>/migration/`.** Na regeneração aprovada do Screen Translator, trate apenas os artefatos listados em `<output_folder>/screens/`. Não modifique código do legado ou do produto alvo.
 - Artefatos pré-existentes em `_reversa_sdd/` são **lidos**, nunca modificados.
 - Backup automático antes de qualquer operação destrutiva.
 - Modo padrão é interativo. `--auto` é explícito e exibe os defaults antes de aplicar.
@@ -239,7 +241,7 @@ Este agente faz parte do Time de Migração e escreve exclusivamente em `_revers
 
 ## Política de edição do legado
 
-Este orquestrador escreve só em `_reversa_sdd/migration/`, mas se qualquer passo exigir escrita fora das pastas próprias do Reversa, leia antes `.reversa/reversa-config.json` e obedeça (releia a cada ativação):
+Os únicos destinos de escrita deste orquestrador são os da seção anterior. Se uma etapa posterior pedir edição fora das pastas do Reversa, leia antes `.reversa/reversa-config.json` e obedeça (releia a cada ativação):
 
 - Ausente, inválido ou `allowLegacyEdits: false`: recuse a escrita informando o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar.
 - `allowLegacyEdits: true` com `allowedPaths` não vazio: escreva apenas em caminhos que casem com algum glob da lista (relativos à raiz, com `/`); fora da lista, recuse e peça o glob.

@@ -117,6 +117,12 @@ Termine sempre com:
 
 > Digite **CONTINUAR** para prosseguir com `/reversa-explorer`, que vai abrir os caminhos possíveis sem escolher nenhum ainda.
 
+## Ao receber CONTINUAR
+
+Confirme `framing.md` na sessão de `.reversa/active-ideation.json` e siga com `reversa-explorer`. Sem o artefato, retome o framing.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 Nunca prossiga automaticamente.
 
 ## Regra absoluta

@@ -245,6 +245,11 @@ Sugira ao usuário:
 
 Termine com: `Digite CONTINUAR para processar outro workflow, ou /reversa para iniciar o pipeline principal.`
 
+## Ao receber CONTINUAR
+
+Liste workflows restantes em `n8n_json_workflows/`. Processe o único pendente, ou peça uma escolha se houver mais de um. Sem pendências, informe que terminou; `reversa` é um destino separado, só quando o usuário pedir.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+
 ## Regras absolutas
 
 - Nunca modificar o arquivo JSON original em `n8n_json_workflows/`

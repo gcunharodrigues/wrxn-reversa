@@ -270,7 +270,6 @@ Analise o estado do projeto e sugira o próximo passo natural:
 |---|---|
 | Há `_reversa_sdd/` mas sem `_reversa_forward/` | `/reversa-forward` para começar a codificar |
 | Há `_reversa_forward/` ativo | continuar o ciclo forward |
-| Sem `.reversa/chronicle.md` | `/reversa-chronicler` para registrar histórico |
 | Mini-site rodado pela primeira vez | sugerir compartilhar com o time |
 
 ## Backup automático
@@ -312,6 +311,12 @@ Apenas escreve em `_reversa_docs/`. Auto-discovery só **lê** HTMLs em outros d
 > Próximo agente sugerido: [contextual conforme tabela acima]
 >
 > Digite **CONTINUAR** para prosseguir, ou apenas feche para sair."
+
+## Ao receber CONTINUAR
+
+Releia o estado de Docs. Se houver specs e uma indicação única de trabalho Forward, siga com `reversa-forward`; caso contrário, encerre ou aguarde o usuário indicar a próxima ação. Não publique nem compartilhe por conta própria.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
 
 ## Regras absolutas
 

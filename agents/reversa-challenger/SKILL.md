@@ -115,6 +115,12 @@ Termine sempre com:
 
 > Digite **CONTINUAR** para prosseguir com `/reversa-arbiter`, que vai pontuar as opções contra esses riscos e recomendar uma.
 
+## Ao receber CONTINUAR
+
+Confirme `risks.md` na sessão ativa e siga com `reversa-arbiter`. A escolha do Arbiter continua sendo uma decisão separada.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 Nunca prossiga automaticamente.
 
 ## Regra absoluta

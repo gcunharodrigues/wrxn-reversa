@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-convert_soul.py — Converte .reversa/soul.md em soul.json estruturado.
+convert_soul.py — Converte <output_folder>/soul.md em soul.json estruturado.
 
 Esqueleto da Onda 1. Extração rica (entidades, decisões, sinônimos) na TASK-10.
 
 Uso:
-    python convert_soul.py --src .reversa/soul.md \
+    python convert_soul.py --src <output_folder>/soul.md \
                            --out _reversa_docs/assets/data/soul.json
 """
 
@@ -44,7 +44,7 @@ def split_sections(text: str):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--src", required=True, help="Caminho para .reversa/soul.md")
+    parser.add_argument("--src", required=True, help="Caminho para <output_folder>/soul.md")
     parser.add_argument("--out", required=True, help="Caminho de saída do soul.json")
     args = parser.parse_args()
 

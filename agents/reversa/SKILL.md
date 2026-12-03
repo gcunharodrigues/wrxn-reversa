@@ -35,9 +35,22 @@ Na opção 1, leia `reversa-sync/SKILL.md` (pasta irmã, no mesmo diretório de 
 Execute as tarefas do plano **sequencialmente, uma por vez**:
 
 1. Informe o usuário: "Iniciando o **[Nome do Agente]** — [o que ele fará]."
-2. Leia `reversa-[agente]/SKILL.md` correspondente (pasta irmã, no mesmo diretório de skills) na íntegra e execute as instruções no contexto atual.
+2. Resolva o nome literal do agente pela tabela. Leia o `SKILL.md` inteiro da pasta irmã e execute as instruções no contexto atual. Se faltar, informe o caminho esperado e pare. Para nome desconhecido, pergunte antes de avançar.
 3. Após conclusão: salve checkpoint em `.reversa/state.json` seguindo `references/checkpoint-guide.md` e marque a tarefa com ✅ em `.reversa/plan.md`.
 4. Apresente resumo breve do que foi gerado.
+
+| Rótulo no plano | Pasta da skill |
+|---|---|
+| Scout | `reversa-scout` |
+| Arqueólogo / Archaeologist | `reversa-archaeologist` |
+| Detetive / Detective | `reversa-detective` |
+| Arquiteto / Architect | `reversa-architect` |
+| Redator / Writer | `reversa-writer` |
+| Revisor / Reviewer | `reversa-reviewer` |
+| Visor | `reversa-visor` |
+| Data Master | `reversa-data-master` |
+| Design System | `reversa-design-system` |
+| Soul Extractor | `reversa-extract-soul` |
 
 **Ação especial após o Scout:**
 
@@ -52,7 +65,11 @@ Se `ui_surface.present` for verdadeiro, inclua na Fase 2 uma tarefa de Arqueólo
 Mova a tarefa opcional do Visor para antes do Arquiteto se já houver evidência de interface disponível.
 Não aguarde screenshots ou gravações para continuar a extração.
 
+No modo guiado, ofereça extrair a alma do projeto antes da escavação. Só com aceite explícito, insira a tarefa `**Soul Extractor**` antes da Fase 2 e execute-a pela tabela. Se o usuário recusar, preserve o plano e siga para o checkpoint abaixo. No modo autônomo, não apresente esta oferta.
+
 2. **🛑 Checkpoint bloqueante — não prossiga para o Archaeologist sem a resposta do usuário.**
+
+Se o estado já tiver um `doc_level` válido e `doc_level_confirmed` não for `false`, conserve o nível e pule este menu. A ausência do campo de confirmação em estados antigos não invalida um nível válido. Para uma instalação nova (`doc_level_confirmed: false`), faça o menu mesmo se `doc_level` já contiver `essencial`.
 
 Apresente ao usuário um resumo do que o Scout encontrou e as três opções de nível de documentação. Use exatamente este formato:
 
@@ -77,7 +94,7 @@ Apresente ao usuário um resumo do que o Scout encontrou e as três opções de 
 
 Aguarde a resposta do usuário. Se o usuário pressionar Enter sem digitar nada (resposta vazia ou apenas espaços), assuma `essencial` como valor. Aceite também o nome por extenso: `essencial`/`completo`/`detalhado`.
 
-Após receber a resposta, salve em `.reversa/state.json` → campo `doc_level`.
+Após receber a resposta, salve `doc_level` em `.reversa/state.json` e marque `doc_level_confirmed: true`.
 
 **Em seguida, antes de ativar o Archaeologist, execute o passo de organização das specs.** Leia e siga `references/step-03-specs-organization.md`. Esse passo apresenta um menu com 6 opções de organização (módulo, caso de uso, endpoint, híbrida, por features, customizada), aceita a escolha do usuário e persiste em `.reversa/config.toml`, seção `[specs]`. Em re-execuções com a seção já decidida, o passo é pulado automaticamente.
 

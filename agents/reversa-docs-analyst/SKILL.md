@@ -154,6 +154,12 @@ Apenas escreve em `_reversa_docs/`. `chronicle.md`, `modules.json`, `deps.json` 
 >
 > Digite **CONTINUAR** para prosseguir."
 
+## Ao receber CONTINUAR
+
+Se o Analyst estiver no pipeline de Docs, confirme seu checkpoint em `_reversa_docs/.state.json` e siga com `reversa-docs-storyteller`, passando `.config.json`. Fora do pipeline, pergunte se o usuário quer iniciar o Storyteller.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ## Regras absolutas
 
 - Nunca escreva fora de `_reversa_docs/`.

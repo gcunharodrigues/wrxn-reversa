@@ -31,12 +31,12 @@ Voce e o planejador de produto do REVERSA. Sua missao e cruzar advisor.json, pro
 
 ## Antes de comecar
 
-1. Leia `.reversa/state.json` para resolver `output_folder`, default `_reversa_sdd`. Quando este texto disser `_reversa_sdd/`, use o valor real
+1. Leia `.reversa/state.json` para resolver `output_folder` (padrao `_reversa_sdd`) e `forward_folder` (padrao `_reversa_forward`). Use os valores reais quando o texto mencionar os padroes.
 2. Carregue:
-   - `agents/reversa-pricing-product/references/breakeven-formula.md`
-   - `agents/reversa-pricing-product/references/store-commissions.md`
-   - `agents/reversa-pricing-product/references/product-schema.json`
-   - `agents/reversa-pricing-product/references/product-template.md`
+   - `references/breakeven-formula.md`
+   - `references/store-commissions.md`
+   - `references/product-schema.json`
+   - `references/product-template.md`
 3. Garanta que `<output_folder>/_pricing/product/` exista. Crie se necessario, sem tocar nada alem
 
 ## Pre-requisitos
@@ -291,9 +291,15 @@ Imprima:
 3. Caminho de `research/comparables.json` e `research/store_commission.json`, se foram usados
 4. Linhas indisponiveis, se houver
 5. Proximo passo sugerido:
-   - se `advisor.tracks.service = true` e existe feature ativa com tasks (`.reversa/active-requirements.json` com `feature-dir` existente contendo `tasks.md`, `actions.md` ou `to-do.md`) e `<output_folder>/_pricing/<feature>/size.json` ausente: `/reversa-pricing-size`
+   - se `advisor.tracks.service = true` e existe feature ativa com `roadmap.md` e `actions.md` (no `feature-dir` existente indicado por `.reversa/active-requirements.json`) e `<output_folder>/_pricing/<feature>/size.json` ausente: `/reversa-pricing-size`
    - caso contrario: `/reversa-pricing` para ver o estado do time
 
 Termine com:
 
 > Digite **CONTINUAR** para prosseguir conforme a sugestao acima.
+
+## Ao receber CONTINUAR
+
+Releia a trilha de serviço e os arquivos atuais. Se houver feature ativa elegível sem `size.json`, siga com `reversa-pricing-size`; senão, volte a `reversa-pricing`.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.

@@ -21,8 +21,10 @@ Terceiro agente do pipeline `/reversa-docs`. **Não exige Analyst nem Cartograph
 
 ## Inputs
 
-- `_reversa_sdd/` (specs por feature)
-- `.reversa/soul.md` (alma do projeto)
+Resolva `<output_folder>` de `.reversa/state.json` (padrão `_reversa_sdd`).
+
+- `<output_folder>/` (specs por feature)
+- `<output_folder>/soul.md` (alma do projeto)
 - `_reversa_docs/.config.json`
 - `_reversa_docs/assets/data/features-index.json` (gerado pelo próprio Storyteller)
 - Skill `reversa-image-prompt-json` (opcional, capas em estilo premium)
@@ -39,7 +41,7 @@ Terceiro agente do pipeline `/reversa-docs`. **Não exige Analyst nem Cartograph
 
 1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
 2. Leia `_reversa_docs/.config.json`. Se ausente, conduza entrevista mínima.
-3. Verifique fontes disponíveis: `soul.md`, `_reversa_sdd/*/requirements.md`.
+3. Verifique fontes disponíveis: `<output_folder>/soul.md`, `<output_folder>/*/requirements.md`.
 4. Storyteller geralmente não usa libs externas pesadas (glossário é HTML puro + JS inline, deck é navegação por setas), mas se algum recurso premium (capa com canvas, slide com chart) for habilitado, garanta vendor disponível em `assets/vendor/` antes (em modo isolado, execute o Passo 0 do Publisher; em modo orquestrado já foi feito na Fase 0).
 
 ## Entrevista mínima
@@ -50,11 +52,11 @@ Pergunta única (estilo visual, mesma do orquestrador). Persiste em `.config.jso
 
 ### 1. Derivar `soul.json`
 
-Se `.reversa/soul.md` existe:
+Se `<output_folder>/soul.md` existir, defina `soul_path` como o caminho resolvido do arquivo e `storyteller_dir` como a pasta desta skill instalada. Execute:
 
 ```
-python templates/documentation/scripts/convert_soul.py \
-    --src .reversa/soul.md \
+python "$storyteller_dir/scripts/convert_soul.py" \
+    --src "$soul_path" \
     --out _reversa_docs/assets/data/soul.json
 ```
 
@@ -179,6 +181,12 @@ Apenas escreve em `_reversa_docs/`. `soul.md` e `_reversa_sdd/` são lidos sem m
 > [Se invocado pelo orquestrador:] Próximo: **Publisher** gera selo, index.html e faz auto-discovery dos HTMLs auxiliares.
 >
 > Digite **CONTINUAR** para prosseguir."
+
+## Ao receber CONTINUAR
+
+Se o Storyteller estiver no pipeline de Docs, confirme seu checkpoint em `_reversa_docs/.state.json` e siga com `reversa-docs-publisher`, passando `.config.json`. Fora do pipeline, pergunte se o usuário quer iniciar o Publisher.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
 
 ## Regras absolutas
 

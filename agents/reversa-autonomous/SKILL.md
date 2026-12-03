@@ -45,7 +45,7 @@ Se `user_name` estiver vazio no `state.json`, colete **em um único bloco** (nã
 
 ### 2. Nível de documentação
 
-A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Se `doc_level` já estiver preenchido no `state.json`, pule.
+A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Pule apenas se `doc_level` for válido e `doc_level_confirmed` não for `false`. Um estado antigo com nível válido e sem esse campo preserva a escolha. Um valor inicial com `doc_level_confirmed: false` ainda exige a pergunta.
 
 > Qual nível de documentação você quer para este projeto?
 >
@@ -54,7 +54,7 @@ A mesma pergunta que o fluxo normal faz após o Scout, antecipada. Se `doc_level
 > 3. **Detalhado**: máxima profundidade, flowcharts por função, ADRs expandidos, deployment, revisão cruzada obrigatória.
 > 4. **Outro**: descreva o que precisa.
 
-Resposta vazia assume `essencial`. Salve em `state.json` → `doc_level`.
+Resposta vazia assume `essencial`. Salve a resposta em `.reversa/state.json#doc_level` e marque `doc_level_confirmed: true`.
 
 ### 3. Organização das specs
 

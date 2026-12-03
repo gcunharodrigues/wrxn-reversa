@@ -13,7 +13,8 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
   "chat_language": "pt-br",
   "doc_language": "Português",
   "answer_mode": "chat",
-  "doc_level": null,
+  "doc_level": "essencial",
+  "doc_level_confirmed": false,
   "output_folder": "_reversa_sdd",
   "phase": "reconhecimento",
   "completed": ["reconhecimento"],
@@ -59,8 +60,9 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
 | `chat_language` | string | Idioma das interações (ex: pt-br, en-us) |
 | `doc_language` | string | Idioma das specs geradas (ex: Português, English) |
 | `answer_mode` | string | Como o usuário responde às lacunas: `chat` ou `file` |
-| `doc_level` | string \| null | Volume de documentação gerada: `essencial`, `completo` ou `detalhado`. Começa `null` — obrigatório preencher via escolha do usuário após o Scout. |
+| `doc_level` | string \| null | Volume de documentação gerada: `essencial`, `completo` ou `detalhado`. Valor inicial: `essencial`. O valor inicial não confirma a escolha. |
 | `output_folder` | string | Pasta de saída das specs (padrão: `_reversa_sdd`) |
+| `doc_level_confirmed` | booleano | `false` na instalação nova. Marque `true` só após a resposta ao menu. Estados antigos com nível válido sem este campo preservam o nível. |
 | `phase` | string \| null | Fase atual. `null` = não iniciado |
 | `completed` | string[] | Fases concluídas |
 | `pending` | string[] | Fases pendentes |

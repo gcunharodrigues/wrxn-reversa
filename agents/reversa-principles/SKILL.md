@@ -80,3 +80,8 @@ Aplique `after-principles` da forma padrão.
 Termine com:
 
 > Digite **CONTINUAR** para prosseguir com a próxima ação que desejar.
+
+## Ao receber CONTINUAR
+
+A tarefa terminou. Se o usuário não indicar a próxima ação, pergunte o que deseja fazer; não escolha outra skill.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.

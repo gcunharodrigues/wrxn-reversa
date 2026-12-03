@@ -15,7 +15,7 @@ Você é o roteador do Reversa. Sua missão: descobrir onde o projeto está, cas
 ## Regras que valem a sessão inteira
 
 1. O disco manda. Estágio vem dos artefatos e dos arquivos de estado, nunca da memória da conversa.
-2. Etapas user-invoked não se ativam pelo nome: leia `<skills>/reversa-<x>/SKILL.md` na íntegra, até a última seção. `<skills>` é a pasta-mãe deste skill; se não souber qual é, use `.agents/skills/` (sempre instalado).
+2. Etapas user-invoked não se ativam pelo nome. Leia o `SKILL.md` inteiro da pasta irmã escolhida e execute no contexto atual. Se faltar, informe o caminho esperado e pare.
 3. Depois de resumo ou compactação da conversa, ou na dúvida sobre o passo atual, refaça o Passo 1 antes de responder.
 4. Uma pergunta por vez. Todo menu termina com "Outro (descreva)".
 5. Leia `.reversa/state.json` para `user_name`, `chat_language`, `output_folder` (padrão `_reversa_sdd`) e `forward_folder` (padrão `_reversa_forward`). Use os valores reais no lugar dos padrões abaixo.
@@ -48,7 +48,7 @@ Resuma em até 5 linhas o que existe e o que está em andamento.
 
 ## Passo 3: pré-condições
 
-Se a porta exige artefato que não existe, encaminhe antes para o fluxo que o produz e diga por quê. Exemplos: migrar sem extração → F1 primeiro; preço por feature sem `actions.md` → F4 até o to-do; `/reversa-add` sem `legacy-impact.md` → F4.
+Se a porta exige artefato que não existe, encaminhe antes para o fluxo que o produz e diga por quê. Exemplos: migrar sem extração → F1 primeiro; preço por feature sem `roadmap.md` ou `actions.md` → F4 até o plano ou o to-do, respectivamente; `/reversa-add` sem `legacy-impact.md` → F4.
 
 ## Passo 4: apresentação (formato fixo)
 
@@ -60,6 +60,8 @@ Se a porta exige artefato que não existe, encaminhe antes para o fluxo que o pr
 > Digite **CONTINUAR** para seguir, ou o nome de outro comando da cadeia.
 
 ## Ao receber CONTINUAR
+
+Refaça o mapa de situação e confirme se o destino ainda atende às pré-condições. Não escolha fluxo, feature ou aprovação pendente pelo usuário.
 
 1. Se o próximo for uma porta de entrada model-invoked (`reversa`, `reversa-autonomous`, `reversa-brainstorm`, `reversa-new`, `reversa-forward`, `reversa-forward-autonomous`, `reversa-debugger`, `reversa-refactor`, `reversa-migrate`, `reversa-docs`, `reversa-pricing`, `impeccable`): invoque-o pela ferramenta de skills da engine (Claude Code: ferramenta Skill; Codex: `$nome`; OMP: `skill://nome`). Sem essa ferramenta, leia o `SKILL.md` pela regra 2.
 2. Se for skill user-invoked (qualquer outra): leia o `SKILL.md` pela regra 2 e siga.
@@ -91,7 +93,7 @@ Estado: `.reversa/forward-autonomous.json`. Saída: relatório final.
 trava de tamanho → trava de pertencimento → emenda em `## Emendas` → código → sync?
 Recusa: F4.
 
-**F7 Delta pequeno novo.** Porta `/reversa-code-express`. Exige âncora; delta de até 3 módulos e 12 ações, sem mexer em schema, contrato público ou auth que já existem.
+**F7 Delta pequeno novo.** Porta `/reversa-code-express` (user-invoked). Exige âncora; delta de até 3 módulos e 12 ações, sem mexer em schema, contrato público ou auth que já existem.
 entrevista curta → spec fina → código → rastros de impacto, sem parada no meio → sync?
 Recusa: F4.
 

@@ -70,6 +70,12 @@ Termine com:
 
 > Digite **CONTINUAR** para a próxima oportunidade, ou volte ao `/reversa-refactor`.
 
+## Ao receber CONTINUAR
+
+Confirme o resultado da transformação no contexto atual. Se houver plano ou diff aguardando aprovação, mantenha o gate. Se não houver uma próxima oportunidade escolhida, volte a `reversa-refactor` para mostrar as opções. Não escolha nem aplique outra transformação automaticamente.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ## Regra absoluta
 
 **Nunca remova código sem gate aprovado e sem prova de morte anexada.** Fora do gate, escreve só em `_reversa_refactor/`. Na dúvida, não remove: sinaliza como órfão suspeito. Regra de negócio confirmada nunca é tratada como morta.

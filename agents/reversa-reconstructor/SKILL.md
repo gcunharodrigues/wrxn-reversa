@@ -82,6 +82,7 @@ Leia APENAS estes arquivos (nesta ordem):
 5. `_reversa_sdd/dependencies.md`
 6. `_reversa_sdd/traceability/code-spec-matrix.md` — se existir
 7. `<output_folder>/interaction-conventions.md`, `ui/inventory.md`, `ui/flow.md` e `screens.md` das units, se existirem.
+8. `<output_folder>/erd-complete.md` e `<output_folder>/data-dictionary.md`, se existirem e houver evidência de banco de dados.
 
 Não leia o conteúdo dos arquivos das pastas de unit (`<unit>/requirements.md`, `design.md`, `tasks.md`), nem de `openapi/` ou `user-stories/` agora. Apenas liste as units existentes (subpastas de `_reversa_sdd/` que contenham os 3 arquivos canônicos) a partir do `code-spec-matrix.md` ou do `dependencies.md`.
 
@@ -95,13 +96,13 @@ A partir do `dependencies.md`, identifique a árvore de dependências entre as u
 Ordem canônica bottom-up:
 
 ```
-1. Schema do banco de dados      → database/erd.md + database/data-dictionary.md
+1. Schema do banco de dados      → erd-complete.md ou ERD em architecture.md (só com banco de dados)
 2. Entidades de domínio          → domain.md
 3. Máquinas de estado            → state-machines.md (se existir)
 4. Units folha                   → <unit>/{requirements,design,tasks}.md (uma por tarefa, sem dependentes)
 5. Units intermediárias          → <unit>/{requirements,design,tasks}.md (ordem da árvore)
-6. Camada de API                 → openapi/
-7. Fluxos de usuário             → user-stories/
+6. Camada de API                 → arquivos existentes e relevantes de openapi/
+7. Fluxos de usuário             → arquivos existentes e relevantes de user-stories/
    Interface                   → artefatos de UI e convenções disponíveis, incluídos em `Lê:` da tarefa
 ```
 
@@ -116,6 +117,9 @@ Gere `_reversa_sdd/reconstruction-plan.md` seguindo o template em `references/re
 Inclua no cabeçalho do plano: `**Fonte:** original`.
 
 Regras de geração:
+- Só crie a tarefa de banco se a extração indicar um banco de dados. Use `erd-complete.md` ou o ERD em `architecture.md`, complementado pelo `data-dictionary.md` quando existir. Liste os arquivos resolvidos que sustentam a tarefa em `Lê:`.
+- Se houver banco mas faltarem entidades, tipos, chaves ou relações para reconstruir o schema fielmente, liste a evidência que falta em `Alerta` e mantenha essa tarefa pendente e bloqueada. Não invente schema nem inicie tarefas que dependam dele.
+- Liste os arquivos reais de `openapi/` e `user-stories/` sem ler o conteúdo nesta fase. Omita a tarefa cuja fonte relevante não existir.
 - Cada unit identificada (subpasta de `<output_folder>/` com os 3 arquivos canônicos) vira uma tarefa própria
 - O campo `Lê:` de cada tarefa lista exatamente os arquivos que serão lidos na execução, tipicamente `<unit>/requirements.md`, `<unit>/design.md` e `<unit>/tasks.md` mais opcionais aplicáveis
 - O campo `Pronto quando:` é derivado dos critérios de aceitação em `<unit>/requirements.md` (se disponíveis) ou do tipo da unit
@@ -221,7 +225,7 @@ Se não houver tarefas pendentes:
 
 ### Passo 2 — Executar
 
-1. Marque a tarefa como `in_progress` no `reconstruction-plan.md`
+1. Antes de marcar a tarefa como `in_progress`, confira os pré-requisitos e o campo `Alerta`. Se uma evidência ou dependência necessária faltar, informe o bloqueio e mantenha `pending`.
 2. Leia os arquivos listados no campo `Lê:` daquela tarefa e aplique a regra de fidelidade abaixo antes de implementar UI.
 3. Informe: `"Executando Tarefa [N/Total]: [nome]..."`
 4. Implemente com base estritamente nas specs lidas
@@ -232,6 +236,11 @@ Se não houver tarefas pendentes:
 > "Tarefa [N] concluída: [nome]
 > Próxima: Tarefa [N+1] — [nome]
 > Digite CONTINUAR para prosseguir."
+
+## Ao receber CONTINUAR
+
+Releia o plano de reconstrução. Retome o Modo Execução para a primeira tarefa pendente sem dependências abertas. Se houver tarefa aguardando resposta ou aprovação, não pule para o `done`; mantenha o bloqueio. Sem tarefa pendente, informe que terminou.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
 
 **Pare e aguarde.** Nunca avance automaticamente para a próxima tarefa.
 

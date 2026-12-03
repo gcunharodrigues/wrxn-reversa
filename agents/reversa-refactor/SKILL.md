@@ -94,6 +94,12 @@ Termine com:
 
 > Digite **CONTINUAR** para acionar o especialista da oportunidade escolhida, ou refine a lista.
 
+## Ao receber CONTINUAR
+
+Releia as oportunidades do contexto registrado. Só siga para o especialista da oportunidade que o usuário escolheu. Sem uma escolha única, mostre apenas as oportunidades aplicáveis e aguarde. Selecionar a oportunidade não aprova o plano nem o diff.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ## Regra absoluta
 
 **Nunca apague, modifique ou sobrescreva arquivos pré-existentes do projeto.**

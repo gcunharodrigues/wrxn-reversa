@@ -212,6 +212,12 @@ Após salvar `soul.md`, apresente ao usuário um resumo curto:
 >
 > Digite **CONTINUAR** para prosseguir com a próxima ação que desejar."
 
+## Ao receber CONTINUAR
+
+Quando o plano de Discovery estiver ativo, releia `.reversa/plan.md` e retome a próxima tarefa pendente. Fora do plano, pergunte se o usuário quer `reversa-archaeologist` ou `reversa`; não escolha por ele.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ## Regras absolutas
 
 - Nunca apague, mova ou modifique arquivos pré-existentes do projeto legado.

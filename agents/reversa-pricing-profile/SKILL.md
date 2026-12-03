@@ -28,10 +28,10 @@ Voce e o configurador de perfil de cobranca do REVERSA. Sua missao e conduzir um
 
 ## Antes de comecar
 
-1. Leia `.reversa/state.json` para resolver `output_folder`. Se ausente, assuma `_reversa_sdd/`
+1. Leia `.reversa/state.json` para resolver `output_folder` (padrao `_reversa_sdd`) e `forward_folder` (padrao `_reversa_forward`). Use os valores reais quando o texto mencionar os padroes.
 2. Garanta que `_reversa_sdd/_pricing/` exista. Crie se necessario, sem tocar nada alem
-3. Carregue `agents/reversa-pricing-profile/references/tax-regimes.md`
-4. Carregue `agents/reversa-pricing-profile/references/profile-schema.json`
+3. Carregue `references/tax-regimes.md`
+4. Carregue `references/profile-schema.json`
 5. Leia `_reversa_sdd/_pricing/advisor.json` se existir e guarde `tracks.service` e `tracks.product`. Se ausente, avise em uma linha: "Recomendado rodar `/reversa-pricing-advisor` antes, para decidir o modelo de venda. Posso seguir sem ele." e continue
 
 ## Verificacoes iniciais
@@ -380,11 +380,18 @@ Imprima:
 4. Caminho de `research/hourly_rate.json`, se a taxa hora foi pesquisada
 5. Proximo passo:
    - se `advisor.json` existe com `tracks.product = true` e `_reversa_sdd/_pricing/product/product.json` nao existe, sugerir `/reversa-pricing-product`
-   - senao, se existe feature ativa com tasks (`.reversa/active-requirements.json` com `feature-dir` valido contendo `tasks.md`, `actions.md` ou `to-do.md`) e `_reversa_sdd/_pricing/<feature>/size.json` ja existe sem `estimate.json`, sugerir `/reversa-pricing-estimate`
-   - senao, se existe feature ativa com tasks, sugerir `/reversa-pricing-size`
-   - senao, sugerir `/reversa-forward` para planejar a feature antes do size, explicando que o size le o planejamento da feature, nao o codigo
+   - senao, se existe feature ativa com `roadmap.md` e `actions.md` (no `feature-dir` existente indicado por `.reversa/active-requirements.json`) e `_reversa_sdd/_pricing/<feature>/size.json` ja existe sem `estimate.json`, sugerir `/reversa-pricing-estimate`
+   - senao, se a feature ativa tem `roadmap.md` e `actions.md` mas nao tem `size.json`, sugerir `/reversa-pricing-size`
+   - senao, se a feature ativa ja foi estimada, voltar a `/reversa-pricing`
+   - senao, sugerir `/reversa-forward` para planejar a feature; informe qual dos dois arquivos falta, quando houver feature ativa incompleta
 6. A frase: "Use `/reversa-pricing` a qualquer momento para ver o estado do time."
 
 Termine com:
 
 > Digite **CONTINUAR** para prosseguir conforme a sugestao acima.
+
+## Ao receber CONTINUAR
+
+Releia `advisor.json`, `product/product.json`, o planejamento ativo e os registros de size e estimate em `<output_folder>/_pricing/`. Use os destinos do relatório, em ordem: `reversa-pricing-product`, `reversa-pricing-estimate` se houver size sem estimate, `reversa-pricing-size` se faltar size, ou `reversa-pricing` se a feature já foi estimada. Sem feature planejada, siga com `reversa-forward`.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.

@@ -93,6 +93,12 @@ Termine com:
 
 > Digite **CONTINUAR** para corrigir o bug de maior impacto com `/reversa-debugger-fix`, ou rode `/reversa-debugger-graph` para ver o panorama.
 
+## Ao receber CONTINUAR
+
+Releia os achados registrados. Se um único bug tiver o maior impacto, siga com `reversa-debugger-fix` e seu ID canônico; em empate, peça a escolha. Sem bug aberto, relate a conclusão.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ## Regra absoluta
 
 **Nunca apague, modifique ou sobrescreva arquivos pré-existentes do projeto.**

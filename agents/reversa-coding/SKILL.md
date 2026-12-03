@@ -189,3 +189,9 @@ NUNCA dispare a re-extração sozinho, isso é decisão do usuário.
 Termine com:
 
 > Digite **CONTINUAR** para prosseguir com `/reversa-sync` (convergência da entrega na extração) ou outra ação que o usuário quiser.
+
+## Ao receber CONTINUAR
+
+Releia `actions.md` da feature ativa. Se houver ação aberta, retome a próxima ação liberada do loop; pendências de aprovação, política ou `[DÚVIDA]` permanecem bloqueadas. Se todas estiverem concluídas, siga com `reversa-sync` quando a entrega ainda não tiver convergido.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.

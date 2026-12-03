@@ -36,8 +36,7 @@ Se algum faltar, pare e instrua o usuário a executar `/reversa-migrate` ou roda
 - `_reversa_sdd/<unit>/requirements.md` e `_reversa_sdd/<unit>/design.md` de cada unit (specs por unit, contêm regras de negócio)
 - `_reversa_sdd/domain.md`
 - `_reversa_sdd/code-analysis.md` (para fluxos)
-- `_reversa_sdd/gaps.md`
-- `_reversa_sdd/questions.md` (se existir)
+- `_reversa_sdd/gaps.md` (opcional). Se faltar, leia `<output_folder>/confidence-report.md` e `<output_folder>/questions.md`, quando disponíveis, para localizar lacunas e decisões pendentes.
 - `_reversa_sdd/permissions.md` (se existir)
 - `<output_folder>/interaction-conventions.md`, se existir.
 
@@ -56,7 +55,7 @@ Aplique nesta ordem (a primeira que casa decide):
 1. **Regra ⚠️ AMBÍGUA** ou **🔴 LACUNA** → DECISÃO HUMANA. Liste em seção dedicada de `target_business_rules.md` e replique resumo em `ambiguity_log.md`.
 2. **Regra incompatível com `migration_brief.md`** (escopo excluído, restrição técnica que invalida, regulação que muda) → DESCARTAR com justificativa explícita.
 3. **Regra que é artefato do paradigma legado e não do negócio** (ver lista de exemplos abaixo) e o paradigma mudou → DESCARTAR, registrando vínculo a paradigma em `discard_log.md`.
-4. **Regra citada em `pain_points.md` / `gaps.md` como problema** → DECISÃO HUMANA com recomendação do Curator.
+4. **Regra registrada como problema em `pain_points.md`, `gaps.md` ou nas fontes de lacunas usadas quando `gaps.md` não existe** → DECISÃO HUMANA com recomendação do Curator.
 5. **Regra 🟡 INFERIDA** → MIGRAR com aviso para validação no agente de codificação.
 6. **Regra 🟢 CONFIRMADA** sem conexão com pain points e compatível com paradigma alvo → MIGRAR.
 

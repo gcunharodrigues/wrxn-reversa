@@ -33,10 +33,10 @@ O advisor decide qual trilha vale (uma ou as duas) e o profile registra como o u
 
 1. Leia `.reversa/state.json`
    1.1. `output_folder`: pasta da extracao reversa (padrao `_reversa_sdd`)
-   1.2. `forward_folder`: pasta das features forward (padrao `_reversa_sdd/forward`)
+   1.2. `forward_folder`: pasta das features forward (padrao `_reversa_forward`)
    1.3. `user_name`: nome para personalizar a saudacao (se ausente, omita o nome na saudacao)
-2. Quando o texto deste skill mencionar `_reversa_sdd/` ou `_reversa_sdd/forward/`, use os valores reais resolvidos do state.json
-3. Se `state.json` nao existir, trate `_reversa_sdd` e `_reversa_sdd/forward` como literais e siga adiante
+2. Quando o texto deste skill mencionar `_reversa_sdd/` ou `_reversa_forward/`, use os valores reais resolvidos do state.json
+3. Se `state.json` nao existir, trate `_reversa_sdd` e `_reversa_forward` como literais e siga adiante
 4. Defina o caminho base `P = <output_folder>/_pricing`
 5. NAO bloqueie se `P` nao existir: isso significa estagio `sem_advisor`. Nao crie a pasta, quem cria e o advisor
 
@@ -46,11 +46,11 @@ Mesma convencao do `reversa-pricing-size`:
 
 1. Tente ler `.reversa/active-requirements.json` para obter `feature-dir`
 2. `<feature>` e o ultimo segmento do caminho em `feature-dir` (nome da pasta, por exemplo `003-login-social`)
-3. Considere que **ha feature ativa com tasks** somente quando todas as condicoes valem:
+3. Considere que **ha feature ativa planejada** somente quando todas as condicoes valem:
    3.1. `active-requirements.json` existe e e JSON valido com `feature-dir` preenchido
    3.2. a pasta `feature-dir` existe em disco
-   3.3. dentro dela existe pelo menos um destes arquivos: `tasks.md`, `actions.md` ou `to-do.md`
-4. Qualquer condicao falhando classifica como **sem feature ativa**. Nesse caso, liste as subpastas de `<forward_folder>/` no formato `NNN-*` ou `YYYYMMDD-HHMMSS-*` que contenham `tasks.md`, `actions.md` ou `to-do.md`:
+   3.3. a pasta contem `roadmap.md` e `actions.md`
+4. Se a pasta ativa existir mas estiver incompleta, indique o arquivo ausente: `roadmap.md` vem de `/reversa-plan`, `actions.md` de `/reversa-to-do`. Nao conte `tasks.md` nem `to-do.md`. Sem feature ativa elegivel, liste as subpastas `NNN-*` ou `YYYYMMDD-HHMMSS-*` de `<forward_folder>/` que contenham ambos os arquivos:
    4.1. se houver pelo menos uma, classifique como **feature disponivel sem ativa** (o size apresenta o menu de features quando for a vez dele; nao apresente menu aqui)
    4.2. se nao houver nenhuma, classifique como **sem feature planejada**
 
@@ -68,9 +68,9 @@ A deteccao e por **artefatos fisicos**, nunca por campos auto-declarados. Um JSO
 | `P/advisor.json` ausente ou invalido | `sem_advisor` |
 | advisor ok, `P/profile.json` ausente ou invalido | `sem_profile` |
 | advisor e profile ok, `advisor.tracks.product = true`, `P/product/product.json` ausente | `sem_product` |
-| `advisor.tracks.service = true`, sem feature planejada (nenhuma pasta em `<forward_folder>/` com `tasks.md`/`actions.md`/`to-do.md`) | `sem_feature` |
-| `advisor.tracks.service = true`, feature disponivel sem ativa (ha pastas com tasks em `<forward_folder>/`, mas `.reversa/active-requirements.json` ausente ou invalido) | `sem_size` |
-| feature ativa com tasks, `P/<feature>/size.json` ausente ou invalido (campo minimo: `complexity_class`) | `sem_size` |
+| `advisor.tracks.service = true`, sem feature planejada (nenhuma pasta em `<forward_folder>/` com `roadmap.md` e `actions.md`) | `sem_feature` |
+| `advisor.tracks.service = true`, feature disponivel sem ativa (ha pastas com planejamento em `<forward_folder>/`, mas nenhuma pasta ativa elegivel) | `sem_size` |
+| feature ativa com planejamento, `P/<feature>/size.json` ausente ou invalido (campo minimo: `complexity_class`) | `sem_size` |
 | size ok, `P/<feature>/estimate.json` ausente ou invalido | `sem_estimate` |
 | nada pendente | `concluido` |
 
@@ -140,7 +140,7 @@ Uma frase por linha, alem das linhas de frescor quando aplicaveis:
   Depois acrescente: "Se voce nunca precificou software, siga a ordem sugerida; o advisor explica as opcoes de venda antes de qualquer numero."
 - **`sem_profile`:** diga "`advisor.json` gravado com os modelos `<selected_models>`; falta o perfil de cobranca (taxa hora, markup e regime), que size, estimate e product usam."
 - **`sem_product`:** diga "O advisor marcou a trilha de produto (`<modelos escolhidos sem servico_sob_medida>`); falta calcular quantos pagantes cada preco da escada exige."
-- **`sem_feature`:** diga "A trilha de servico precifica uma feature por vez e o size le o planejamento dela (requirements, plan e tasks em `<forward_folder>/`), nao o codigo. Nao ha feature ativa com tasks: rode `/reversa-forward` ate o to-do e volte aqui."
+- **`sem_feature`:** diga "A trilha de servico precifica uma feature por vez e o size le o planejamento dela (`requirements.md`, `roadmap.md` e `actions.md` em `<forward_folder>/`), nao o codigo. Nao ha feature ativa com planejamento: rode `/reversa-forward` ate o to-do e volte aqui."
 - **`sem_size`:** diga "Feature ativa `<feature>` tem tasks; falta medir o tamanho em `_reversa_sdd/_pricing/<feature>/size.json`."
 - **`sem_estimate`:** diga "`size.json` de `<feature>` pronto (classe `<complexity_class>`); faltam os tres cenarios de preco."
 - **`concluido`:** liste os caminhos absolutos dos artefatos existentes (advisor, profile, product se houver, size e estimate da feature ativa se houver) e as opcoes numeradas:
@@ -153,13 +153,12 @@ Se o usuario chegou com uma pergunta em linguagem natural (por exemplo, "quanto 
 
 ## Ao receber CONTINUAR
 
-1. Leia `reversa-pricing-<proximo>/SKILL.md` (pasta irma, no mesmo diretorio de skills) na integra e execute as instrucoes no contexto atual
-2. No estagio `sem_feature`, leia `reversa-forward/SKILL.md` (pasta irma, no mesmo diretorio de skills) e execute as instrucoes no contexto atual. As regras de nao escrita abaixo valem para este skill, nao para o forward executado a pedido do usuario: o forward grava em `.reversa/` e em `<forward_folder>/` conforme o proprio SKILL.md dele
-3. No estagio `concluido`, leia o `SKILL.md` do skill correspondente ao numero escolhido pelo usuario, pela mesma regra
-4. Se o usuario digitou o nome de outro skill do time (por exemplo, `/reversa-pricing-research`), leia o `SKILL.md` desse skill (pasta irma) e execute no contexto atual
-5. Quando o skill executado inline terminar com o proprio "Digite **CONTINUAR**" e o usuario responder CONTINUAR de novo, NAO re-execute o skill anterior: refaca a deteccao de estagio do zero (os artefatos mudaram) e roteie pelo novo resultado, apresentando de novo o formato fixo. Repita ate o estagio `concluido`
-6. Nunca execute automaticamente sem o CONTINUAR ou sem o nome do skill digitado pelo usuario
-7. Nunca invoque outro agente pelo nome como ferramenta: o alcance e sempre ler o `SKILL.md` da pasta irma e seguir as instrucoes
+1. Releia os artefatos e aplique a tabela de estagio. `CONTINUAR` nao substitui escolha, aprovacao, `[DÚVIDA]` ou permissao.
+2. Leia o `SKILL.md` inteiro da etapa escolhida, na pasta irma da skill ativa. Execute no contexto atual. Se faltar, informe o caminho esperado e pare.
+3. No estagio `sem_feature`, encaminhe a `reversa-forward` pela mesma regra.
+4. No estagio `concluido`, aguarde a escolha do usuario antes de encaminhar.
+5. Se o usuario pediu um skill do time pelo nome, encaminhe ao destino pedido pela mesma regra.
+6. Se o skill encaminhado pedir outro `CONTINUAR`, siga a secao dele, sem reexecutar a etapa concluida.
 
 ## Regra de nao escrita
 

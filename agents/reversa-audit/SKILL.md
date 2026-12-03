@@ -98,3 +98,9 @@ Aplique `after-audit` da forma padrão.
 Termine com:
 
 > Digite **CONTINUAR** para prosseguir conforme a sugestão acima.
+
+## Ao receber CONTINUAR
+
+Releia `audit/cross-check.md` da feature ativa. Com CRITICAL ou HIGH, mantenha a revisão manual; caso contrário, siga com `reversa-coding` se houver ações abertas.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.

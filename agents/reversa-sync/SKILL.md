@@ -94,6 +94,12 @@ Termine com:
 
 > Digite **CONTINUAR** para prosseguir com `/reversa-forward` (nova feature) ou digite `/reversa` quando quiser a re-extração completa.
 
+## Ao receber CONTINUAR
+
+Confirme o adendo vigente da feature sincronizada. Se o usuário não descreveu uma nova feature ou selecionou uma pausada, siga com `reversa-forward` para mostrar as opções sem escolher por ele. Re-extração exige pedido separado.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ## Regra absoluta
 
 **Nunca apague, modifique ou sobrescreva arquivos pré-existentes do projeto.**

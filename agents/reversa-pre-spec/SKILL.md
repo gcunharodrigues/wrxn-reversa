@@ -126,6 +126,12 @@ Termine sempre com:
 
 > Digite **CONTINUAR** para prosseguir com `<comando de destino>`.
 
+## Ao receber CONTINUAR
+
+Confirme `pre-spec.md` na sessão ativa. Siga com `reversa-requirements` para legado, `reversa-new` para greenfield ou `reversa-migrate` só se o usuário declarou migração. Passe o contexto do handoff. Sem destino único, pergunte.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 Nunca prossiga automaticamente.
 
 ## Regra absoluta

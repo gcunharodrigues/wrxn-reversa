@@ -18,7 +18,7 @@ Você é o corretor. Sua missão é levar um bug registrado da triagem até o fe
 ## Antes de começar
 
 1. Leia `.reversa/state.json` (`output_folder`, `chat_language`, `doc_language`, `user_name`)
-2. Leia `_reversa_bugs/README.md` (closure policy, control_mode) e o schema em `references/../reversa-debugger/references/bug-schema.md` se disponível; senão siga o contrato descrito no README do registro
+2. Leia `_reversa_bugs/README.md` (closure policy, control_mode) e o schema em `reversa-debugger/references/bug-schema.md`, a partir da pasta-mãe da skill ativa se disponível; senão siga o contrato descrito no README do registro
 3. Se `_reversa_bugs/` não existir, aborte: "Não há registro de bugs neste projeto. Rode `/reversa-debugger` primeiro."
 
 ## Seleção do bug
@@ -153,6 +153,12 @@ Diff do código e diff/adendo da spec ficam registrados **JUNTOS** na Resolution
 Termine com:
 
 > Digite **CONTINUAR** para atualizar as views com `/reversa-debugger-graph`, corrigir o próximo bug com `/reversa-debugger-fix`, ou encerrar.
+
+## Ao receber CONTINUAR
+
+Releia o registro do mesmo bug. Se ele estiver aberto e houver gate pendente, apresente o gate sem aplicar alteração. Se estiver encerrado, ofereça atualizar com `reversa-debugger-graph`, escolher outro ID para `reversa-debugger-fix` ou encerrar. Não escolha um bug pelo usuário.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
 
 ## Regra absoluta
 

@@ -22,6 +22,8 @@ A tradução visual, hoje, não tem dono no pipeline: o Designer cobre arquitetu
 
 ## Pré-requisitos
 
+Resolva `output_folder` de `.reversa/state.json` (padrão `_reversa_sdd`) e use o valor real no lugar de `_reversa_sdd/` neste fluxo.
+
 - `_reversa_sdd/migration/migration_brief.md`
 - `_reversa_sdd/migration/paradigm_decision.md`
 - `_reversa_sdd/migration/topology_decision.md` (Designer Fase 1 aprovada)
@@ -281,7 +283,7 @@ Não aplicar aqui a estrutura `<unit>/requirements.md|design.md|tasks.md` do Wri
 ## Regras absolutas
 
 - Não modificar arquivos do legado em hipótese alguma. Read-only.
-- Não escrever fora de `_reversa_sdd/migration/`, `_reversa_sdd/screens/` e `_reversa_sdd/design-system/tokens-derived.md`.
+- Não escreva fora de `<output_folder>/migration/`, `<output_folder>/screens/` e `<output_folder>/design-system/tokens-derived.md`. Não escreva código do produto alvo.
 - A Fase 2 só pode rodar após o usuário aprovar `screen_modernization_decision.md`. Nunca aplicar modernização em silêncio.
 - Conteúdo textual literal por padrão. Revisão linguística só com aprovação explícita registrada na decisão.
 - Cada cor / espaçamento / tipografia passa por token. Nunca literais soltos na spec.

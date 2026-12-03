@@ -256,4 +256,10 @@ Termine com:
 
 > Digite **CONTINUAR** para prosseguir com `/reversa-sync` (convergência da entrega na extração) ou outra ação que você quiser.
 
+## Ao receber CONTINUAR
+
+Releia `actions.md` da feature ativa. Com ações abertas, indique `reversa-coding` e mantenha os bloqueios de interação; sem ações abertas e sem convergência, siga com `reversa-sync`. Se a entrega já convergiu, encerre.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 NUNCA dispare a re-extração `/reversa` sozinho, isso é decisão do usuário.

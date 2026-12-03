@@ -22,11 +22,13 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 
 ## Tarefas
 
+<!-- Só inclua a tarefa de schema quando a extração indicar um banco de dados. -->
 ### Tarefa 01 — Schema do Banco de Dados
 **Status:** pending
-**Lê:** `_reversa_sdd/erd-complete.md`, `_reversa_sdd/data-dictionary.md`
+**Lê:** [ERD em `<output_folder>/erd-complete.md` ou `<output_folder>/architecture.md`; liste `<output_folder>/data-dictionary.md` se existir]
 **Constrói:** migrations, schema, modelos ORM (conforme stack detectada)
 **Pronto quando:** Todas as tabelas do ERD existem com tipos, constraints e foreign keys corretos
+**Alerta:** [se faltar evidência para o schema, indique a lacuna bloqueante; mantenha `pending`]
 
 ---
 
@@ -62,6 +64,7 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 
 ---
 
+<!-- Só inclua a tarefa de API se houver arquivos OpenAPI relevantes. -->
 ### Tarefa {{API_N}} — Camada de API
 **Status:** pending
 **Lê:** `_reversa_sdd/openapi/[lista de arquivos]`
@@ -70,6 +73,7 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 
 ---
 
+<!-- Só inclua a tarefa de fluxos se houver user stories relevantes. -->
 ### Tarefa {{STORIES_N}} — Fluxos de Usuário
 **Status:** pending
 **Lê:** `_reversa_sdd/user-stories/[lista de arquivos]`

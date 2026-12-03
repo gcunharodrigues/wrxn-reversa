@@ -132,6 +132,12 @@ Termine sempre com:
 
 > Digite **CONTINUAR** para prosseguir com `/reversa-researcher`, que vai aprofundar o público-alvo em personas e jornadas.
 
+## Ao receber CONTINUAR
+
+Confirme `ideation.md` em `<output_folder>/` e siga com `reversa-researcher` conforme a sequência guiada. Sem o artefato, retome a ideação.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 Nunca prossiga automaticamente. O usuário decide.
 
 ## Regra absoluta

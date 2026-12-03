@@ -192,12 +192,12 @@ Estágios possíveis de `stage`: `ideator`, `researcher`, `drafter`, `spec-sdd` 
 Para cada agente do pipeline:
 
 1. Diga ao usuário: "Iniciando o **<nome do agente>**, ele vai <o que faz>."
-2. Ative o skill correspondente. Se a engine não suportar ativação direta por nome, leia o `SKILL.md` do agente e execute no contexto atual.
+2. Leia o `SKILL.md` inteiro da pasta irmã do agente e siga as instruções no contexto atual. Se faltar, informe o caminho esperado e pare. No modo guiado, este orquestrador recebe o `CONTINUAR` da etapa concluída e persiste o checkpoint antes de encaminhar.
 3. Após o agente concluir e o usuário ter respondido CONTINUAR, atualize `state.json#newproject_progress`:
    - `stage` para o nome do próximo agente
    - Adicione o agente recém-concluído a `completed_stages`
    - Atualize `last_checkpoint_at`
-4. Confirme próximo passo com o usuário antes de seguir.
+4. Use o mesmo `CONTINUAR` para iniciar o próximo estágio. Não peça outra confirmação de handoff. Mantenha as decisões próprias da próxima etapa.
 
 A sequência é fixa:
 
@@ -224,7 +224,12 @@ Quando o `reversa-spec-sdd` concluir, atualize `stage` para `done` e exiba o rel
 >
 > Digite **CONTINUAR** para iniciar `/reversa-forward`, ou pause aqui.
 
-Se a engine permitir, ative `/reversa-forward` quando o usuário responder CONTINUAR. Senão, apenas oriente.
+## Ao receber CONTINUAR
+
+No modo guiado, releia `.reversa/state.json#newproject_progress` e confronte o checkpoint com o artefato da etapa atual. Se a etapa estiver concluída, avance uma vez na sequência guiada; se estiver pendente, retome a etapa em vez de pulá-la. Com todas as specs prontas, siga com `reversa-forward`. Não use `CONTINUAR` para preencher decisão pendente de um agente.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 
 ## Modo expresso
 

@@ -24,11 +24,11 @@ Esse skill é o ponto de entrada do Time Reversa Docs. Não substitui nem altera
 
 1. Leia `.reversa/state.json`, especialmente: `user_name`, `chat_language`, `output_folder` (padrão `_reversa_sdd`).
 2. Leia `_reversa_docs/.config.json` se existir.
-3. Detecte fontes disponíveis lendo `references/expected_sources.yaml` e verificando a presença de cada uma. Popule mentalmente o objeto `knowledgeSources`.
+3. Resolva `<output_folder>` nos caminhos de `references/expected_sources.yaml` com o valor real do estado ou `_reversa_sdd`. Verifique cada fonte e preencha `knowledgeSources`.
 
 ## Diretiva non-destructive
 
-Nada fora de `_reversa_docs/` é modificado. Os artefatos do core (`_reversa_sdd/`, `.reversa/soul.md`, `.reversa/chronicle.md`, código fonte do projeto legado) são apenas lidos.
+Nada fora de `_reversa_docs/` é modificado. Os artefatos do core (`<output_folder>/`, `<output_folder>/soul.md`, `.reversa/chronicle.md`, código fonte do projeto legado) são apenas lidos.
 
 Se `_reversa_docs/` já existir com conteúdo, leia `.state.json` e ofereça ao usuário as opções de regeneração antes de sobrescrever (ver seção "Regeneração").
 
@@ -50,7 +50,7 @@ Para cada item de `references/expected_sources.yaml`, verifique se o caminho exi
 
 Se nenhuma fonte estiver disponível, pergunte ao usuário:
 
-> "[Nome], não encontrei `_reversa_sdd/`, `.reversa/soul.md` nem `.reversa/chronicle.md` no projeto. O mini-site vai ficar bem mínimo (apenas index com selo). Você quer:
+> "[Nome], não encontrei `<output_folder>/`, `<output_folder>/soul.md` nem `.reversa/chronicle.md` no projeto. O mini-site vai ficar bem mínimo (apenas index com selo). Você quer:
 >
 > 1. Rodar `/reversa` primeiro para extrair conhecimento (recomendado)
 > 2. Continuar mesmo assim, gerando só o index minimal
@@ -99,7 +99,7 @@ Persista as respostas em `_reversa_docs/.config.json` seguindo o schema definido
 
 ### 3. Seed determinístico
 
-Calcule sha256 de `.reversa/soul.md` se existir, senão do nome do projeto. Registre em `.config.json` no campo `seed.hash`. Esse seed é usado pelos agentes para reprodutibilidade visual (selo, força do D3, distribuição do Code City).
+Calcule sha256 de `<output_folder>/soul.md` se existir, senão do nome do projeto. Registre em `.config.json` no campo `seed.hash`. Esse seed é usado pelos agentes para reprodutibilidade visual (selo, força do D3, distribuição do Code City).
 
 Override aceito via flag `--seed=<valor>` no comando.
 
@@ -120,9 +120,15 @@ Antes de invocar os agentes, apresente ao usuário o plano:
 >
 > Digite **CONTINUAR** para iniciar o Mapper, ou **cancelar** para abortar."
 
+## Ao receber CONTINUAR
+
+Releia `_reversa_docs/.state.json` e o plano apresentado. Se o resumo inicial aguarda o `CONTINUAR` previsto, inicie a sequência pelo `reversa-docs-mapper`. Após um checkpoint, retome o primeiro agente ainda pendente conforme a sequência. Com o mini-site pronto, siga com `reversa-forward` apenas se houver esse destino no relatório e houver specs; caso contrário, encerre.
+`CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
+Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
+
 ### 5. Execução sequencial dos 4 agentes
 
-**Fase 0 (vendor bundle), antes do Mapper**: garanta que `assets/vendor/` está populado executando o procedimento de bundle vendor descrito no Passo 0 do Publisher (`agents/reversa-docs-publisher/SKILL.md`). Isso baixa Three.js, OrbitControls, D3, Highcharts e módulos via `agents/reversa-docs-publisher/references/vendor-pins.yaml` com retry de CDN. As páginas que o Mapper, Analyst e Storyteller geram referenciam essas libs locais via `<script src="assets/vendor/...">`; se as libs não estiverem no disco quando o usuário abrir, as páginas quebram.
+**Fase 0 (vendor bundle), antes do Mapper**: garanta que `assets/vendor/` está populado executando o procedimento de bundle vendor descrito no Passo 0 de `reversa-docs-publisher/SKILL.md` na pasta irmã. Isso baixa Three.js, OrbitControls, D3, Highcharts e módulos via `references/vendor-pins.yaml` nessa mesma pasta com retry de CDN. As páginas que o Mapper, Analyst e Storyteller geram referenciam essas libs locais via `<script src="assets/vendor/...">`; se as libs não estiverem no disco quando o usuário abrir, as páginas quebram.
 
 Em modo isolado (usuário chamou `/reversa-docs-mapper` sem orquestrador), o agente isolado deve executar o mesmo Passo 0 do Publisher como preâmbulo do próprio processo, se `assets/vendor/` estiver vazio.
 
@@ -164,7 +170,7 @@ Se o usuário digitar `cancelar`, salve o estado atual em `.state.json` (com `pe
 >   - Linux: `xdg-open _reversa_docs/index.html`
 > - **Para hot-reload durante edição**: `python -m http.server 8080` na pasta `_reversa_docs/` e acesse `http://localhost:8080/`.
 >
-> Próximo agente sugerido: [contextual: `/reversa-forward` se há specs, `/reversa-chronicler` se não há crônica recente, etc.]
+> Próximo agente sugerido: [`/reversa-forward` se houver specs, ou nenhum se o fluxo terminou]
 >
 > Digite **CONTINUAR** para prosseguir, ou apenas feche para sair."
 
@@ -212,7 +218,7 @@ Se o contexto estiver se esgotando entre agentes:
 ## Regras absolutas
 
 - Nunca escreva fora de `_reversa_docs/`.
-- Nunca modifique artefatos do core (`_reversa_sdd/`, `.reversa/soul.md`, `.reversa/chronicle.md`).
+- Nunca modifique artefatos do core (`<output_folder>/`, `<output_folder>/soul.md`, `.reversa/chronicle.md`).
 - Nunca apague ou sobrescreva sem backup automático em `.backup-<timestamp>/`.
 - Nunca rode varredura de credenciais no código do projeto. Se identificar pista de credencial, ignore e não cite.
 - Nunca avance entre agentes sem `CONTINUAR` do usuário (exceto em `--auto`).
