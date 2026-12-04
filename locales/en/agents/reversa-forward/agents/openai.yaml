@@ -1,0 +1,3 @@
+interface:
+  display_name: "Reversa Forward"
+  short_description: "Reversa forward cycle orchestrator: detects the stage…"

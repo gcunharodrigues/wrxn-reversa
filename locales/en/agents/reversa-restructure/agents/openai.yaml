@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Restructure"
+  short_description: "Refactoring of internal structure (method/class) via the Fowler catalog…"
+policy:
+  allow_implicit_invocation: false

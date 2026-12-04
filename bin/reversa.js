@@ -28,7 +28,9 @@ if (!command || command === '--help' || command === '-h') {
 
   Comandos:
     install            Instala o Reversa no projeto atual (todos os agentes)
+                       Opções: --lang=pt|en  idioma das skills e das regras (padrão: pt)
     update             Atualiza as skills usando este pacote, sem sobrescrever edições
+                       Opções: --lang=pt|en  converte a instalação para outro idioma
     status             Mostra o estado atual da análise
     uninstall          Remove o Reversa do projeto
     add-engine         Adiciona suporte a uma engine

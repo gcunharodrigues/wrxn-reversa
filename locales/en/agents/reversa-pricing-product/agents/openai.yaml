@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Pricing Product"
+  short_description: "Break-even calculator for selling the software as a product…"
+policy:
+  allow_implicit_invocation: false

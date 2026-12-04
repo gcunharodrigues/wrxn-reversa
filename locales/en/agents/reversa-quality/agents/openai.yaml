@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Quality"
+  short_description: "Audit of the textual clarity of the requirements"
+policy:
+  allow_implicit_invocation: false

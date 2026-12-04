@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Sync"
+  short_description: "Post-coding convergence for Reversa: distills the feature…"
+policy:
+  allow_implicit_invocation: false

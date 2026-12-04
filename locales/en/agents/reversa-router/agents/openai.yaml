@@ -1,0 +1,3 @@
+interface:
+  display_name: "Reversa Router"
+  short_description: "Tells where the project is and which Reversa skill comes next"

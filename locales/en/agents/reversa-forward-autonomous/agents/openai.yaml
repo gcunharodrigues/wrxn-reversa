@@ -1,0 +1,3 @@
+interface:
+  display_name: "Reversa Forward Autonomous"
+  short_description: "Autonomous mode of the forward cycle: implements a queue of features…"

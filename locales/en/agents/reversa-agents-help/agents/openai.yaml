@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Agents Help"
+  short_description: "Explains with analogies what each Reversa agent does and…"
+policy:
+  allow_implicit_invocation: false

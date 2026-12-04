@@ -7,6 +7,8 @@
 - Run `npm ci` to install dependencies.
 - Use `bin/reversa.js` for the CLI entry point and `lib/` for CLI and installer code.
 - Use `agents/` for bundled skills and `templates/` for installed templates.
+- Portuguese is the source language of both trees; `locales/<lang>/` holds translation overlays.
+- When you change a Portuguese source file, update its overlay in the same change and follow `locales/README.md`.
 - Use `scripts/` for verifiers and `docs/` for public documentation.
 - Treat `docs/relatorios/` as local reports, not release content.
 

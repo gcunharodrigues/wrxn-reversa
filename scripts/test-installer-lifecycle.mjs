@@ -54,6 +54,57 @@ async function fixture() {
   assert.ok(state().engines.includes('codex') && existsSync(SHARED_RESTORE));
 }
 
+// Language of the skills, the routing card, and the installed templates.
+async function languageCases() {
+  const bundled = rel => text(fileURLToPath(new URL(`../${rel}`, import.meta.url)));
+  const router = `${SHARED}/reversa-router/SKILL.md`;
+  const template = '.reversa/templates/requirements-template.md';
+  const english = () => {
+    assert.equal(state().skills_language, 'en');
+    assert.equal(text(router), bundled('locales/en/agents/reversa-router/SKILL.md'));
+    assert.equal(text(`${CLAUDE}/reversa-router/SKILL.md`), text(router));
+    // A file with no overlay comes from the source tree.
+    assert.equal(text(STACK_REFERENCE), bundled('agents/reversa/references/stack-record.md'));
+    assert.equal(text(template), bundled('locales/en/templates/forward/body/requirements-template.md'));
+    for (const file of ['AGENTS.md', 'CLAUDE.md']) {
+      const block = findBlock(text(file));
+      assert.ok(block.status === 'ok' && !block.edited, file);
+      assert.match(block.inner, /## Routing\n/);
+      assert.match(block.inner, /Reversa writes only to/);
+      assert.doesNotMatch(block.inner, /## Roteamento/);
+    }
+  };
+  skillsLanguage = 'en';
+  await install(['--copy']);
+  english();
+  assert.notEqual(text(router), bundled('agents/reversa-router/SKILL.md'));
+  await update();
+  english();
+
+  // A switch rewrites intact files and keeps an edited one.
+  writeFileSync(CUSTOM, 'Local skill edit\n');
+  await update(['--lang', 'pt']);
+  assert.equal(state().skills_language, 'pt');
+  assert.equal(text(router), bundled('agents/reversa-router/SKILL.md'));
+  assert.equal(text(`${CLAUDE}/reversa-router/SKILL.md`), text(router));
+  assert.equal(text(template), bundled('templates/forward/body/requirements-template.md'));
+  assert.match(findBlock(text('AGENTS.md')).inner, /## Roteamento\n/);
+  assert.equal(text(CUSTOM), 'Local skill edit\n');
+  await assert.rejects(update(['--lang', 'fr']), /Invalid --lang value/);
+  assert.equal(state().skills_language, 'pt');
+
+  await update(['--lang=en']);
+  unlinkSync(CUSTOM);
+  await update();
+  english();
+  assert.equal(text(CUSTOM), bundled('locales/en/agents/reversa-forward-autonomous/SKILL.md'));
+
+  // A reinstall keeps the recorded language; only `update --lang` converts.
+  skillsLanguage = 'pt';
+  await install(['--copy', '--lang', 'pt']);
+  english();
+}
+
 async function updateCases() {
   await fixture();
   const retiredHelpers = ['.reversa/scripts/sh/prepare-roadmap.sh', '.reversa/scripts/ps/prepare-roadmap.ps1'];
@@ -468,6 +519,7 @@ const SCENARIOS = {
   'uninstall-blocks': uninstallBlockCases,
   size: sizeCase,
   legacy: legacyCases,
+  language: languageCases,
   ownership: ownershipCases,
   'custom-agent-boundaries': customAgentBoundaries,
   'shared-directory-alias': sharedDirectoryAlias,
@@ -489,6 +541,7 @@ let uninstallAnswer = 'remove';
 let ownOnUpdateConfirm;
 let selectedForInstall = ['claude-code', 'codex', 'gemini-cli'];
 let selectedForAdd = [];
+let skillsLanguage;
 let specsPrompts = 0;
 const registryCalls = [];
 if (scenario) {
@@ -500,7 +553,7 @@ if (scenario) {
         case 'engines': return {
           engines: selectedForInstall,
           project_name: 'Installer test', user_name: 'Test user', chat_language: 'pt-br',
-          doc_language: 'English', output_folder: '_reversa_sdd', git_strategy: 'commit', answer_mode: 'chat',
+          doc_language: 'English', skills_language: skillsLanguage, output_folder: '_reversa_sdd', git_strategy: 'commit', answer_mode: 'chat',
         };
         case 'strategy': {
           const file = /"(.+)"/.exec(question.message)[1];
@@ -528,7 +581,7 @@ if (scenario) {
 } else {
   const tmp = mkdtempSync(join(tmpdir(), 'reversa-lifecycle-'));
   try {
-    const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'ownership', 'custom-agent-boundaries'];
+    const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'language', 'ownership', 'custom-agent-boundaries'];
     if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback', 'shared-directory-alias', 'unsafe-skill-directory');
     for (const name of cases) {
       const cwd = join(tmp, name);
@@ -557,6 +610,9 @@ if (scenario) {
       } else if (name === 'legacy') {
         assert.match(stdout, /Migrate AGENTS\.md/);
         assert.match(stdout, /Migrate CLAUDE\.md/);
+      } else if (name === 'language') {
+        assert.match(stdout, /Skills language: English → Português \(edited files stay as they are\)/);
+        assert.match(stdout, /Skills stay in English\. Run npx wrxn-reversa update --lang pt/);
       } else if (name === 'ownership') {
         assert.equal(stdout.split('belongs to omp/active-session').length - 1, 5);
       } else if (name === 'mirror-migration') {

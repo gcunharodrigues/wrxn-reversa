@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Data Master"
+  short_description: "Fully documents the database of the legacy project —…"
+policy:
+  allow_implicit_invocation: false

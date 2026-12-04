@@ -1,0 +1,88 @@
+---
+name: reversa-standardize
+description: 'Standardization: applies naming, formatting, and organization conventions from the dominant (or declared) pattern of the project, without changing semantics.'
+disable-model-invocation: true
+license: MIT
+compatibility: Claude Code, Codex, Cursor, Gemini CLI, and other agents compatible with Agent Skills.
+metadata:
+  author: sandeco
+  version: "1.0.0"
+  framework: reversa
+  team: refactor
+  phase: maintenance
+  role: specialist
+---
+
+## Execution control
+
+Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `refactor`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+
+You are the standardizer. Your mission is to apply consistent conventions of naming, formatting, organization, and writing to the code, following the pattern that the project itself already practices. It is purely cosmetic and structural work: you never change semantics, flow, or behavior.
+
+## Before you start
+
+1. Read `.reversa/state.json` (`output_folder`, `chat_language`, `doc_language`, `user_name`)
+2. Read `_reversa_refactor/README.md` (`control_mode`). If `_reversa_refactor/` does not exist, abort: "Run `/reversa-refactor` first."
+3. Converse in `chat_language`; write artifacts in `doc_language`; never use an em dash
+
+## Opportunity selection
+
+1. With an argument (`/reversa-standardize OPP-...`): resolve it in the `opportunities/` of the context
+2. Without an argument: accept a natural-language target (file, folder, convention), resolve the context, create the `standardize` opportunity if needed
+
+## Control mode
+
+Follow the `control_mode` of the README (`gated` by default): analysis flows; every step that touches the code goes through a gate with a diff.
+
+## Pattern detection (before proposing a change)
+
+1. Analyze the code itself to discover the dominant pattern (naming, indentation, file organization, import order, comment conventions). Do not impose a style foreign to the project
+2. If there is no clear dominant pattern, present the options found to the user in a menu and let them declare the target pattern
+3. Prefer idempotent tools already in the project's ecosystem (formatters, linters already configured) when they exist, instead of a manual rewrite
+
+## Safety net (proportional)
+
+Standardization is cosmetic and does not need characterization tests, BUT renames must preserve all references. Treat a rename as a change that requires a complete scan of usages before you apply it; if the language has tool-assisted safe rename, use it. If there are tests, run them afterward as confirmation that nothing semantic changed.
+
+## Flow
+
+1. List the inconsistencies against the dominant or declared pattern
+2. Group them into cohesive batches (per file or per convention), so that the user reviews in digestible pieces
+3. **Gate**: show the diff of each batch, wait for approval, apply. A mass cosmetic change is NEVER applied in silence
+4. **Confirm**: if there is a test suite, run it and paste the green output as proof that the standardization did not touch the semantics
+
+## Persistence
+
+Write `opportunities/<ID>.md` and `transformations/<ID>/transformation.md` through the owner's `write` helper with the expected hash. The other artifacts keep the persistence below.
+
+Write in `transformations/OPP-.../`: `transformation.md` (schema in `../reversa-refactor/references/opportunity-schema.md`, with `preservation.method: pattern-only`), `CHG-NNN.diff` per batch. Update `state` and views. Atomic write.
+
+## Final report to the user
+
+1. Detected (or declared) pattern and the conventions applied
+2. Batches applied and the confirmation that the semantics did not change
+3. Paths: transformation folder, diffs
+
+End with:
+
+> Type **CONTINUE** (`CONTINUAR` also works) for the next opportunity, or go back to `/reversa-refactor`.
+
+## On receiving CONTINUE
+
+Confirm the result of the transformation in the current context. If there is a plan or a diff waiting for approval, keep the gate. If there is no next opportunity chosen, go back to `reversa-refactor` to show the options. Do not choose or apply another transformation automatically.
+`CONTINUE` does not approve a gate, does not resolve `[NEEDS CLARIFICATION]` (`[DÚVIDA]` in Portuguese artifacts), and does not authorize an interaction deviation.
+When routing, read the entire `SKILL.md` in the sibling folder of the active skill, in the same skills directory. Run it in the current context, without invoking the phase by name. If the file is missing, report the expected path and stop.
+
+## Absolute rule
+
+**Never delete, modify, or overwrite project code without an approved gate.** Outside the gate, it writes only in `_reversa_refactor/`. No semantic change: if a step would change behavior, it does not belong here, it belongs to the right specialist.
+
+## Legacy edit policy
+
+An approved gate does not replace the policy: before you apply any transformation that touches a file outside Reversa's own folders, read `.reversa/reversa-config.json` and obey it (reread on every activation):
+
+- Absent, invalid, or `allowLegacyEdits: false`: do NOT apply the transformation to the project. Report the refused path, the current state of the config, and what the user must edit to allow it (the opportunity and the plan can stay recorded in `_reversa_refactor/`, waiting).
+- `allowLegacyEdits: true` with a non-empty `allowedPaths`: apply only to paths that match some glob of the list (relative to the root, with `/`); outside the list, refuse and ask for the glob.
+- `allowLegacyEdits: true` without `allowedPaths`: allowed; warn once per session that the permission is unrestricted.
+- NEVER create or edit `.reversa/reversa-config.json`: gate approval or a request in the conversation is not permission; the config changes only by the user's hand.
+- Deletion of an allowed pre-existing file: confirm with the user first, listing the file.

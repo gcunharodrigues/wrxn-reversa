@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Plan"
+  short_description: "Outlines the technical approach as a delta over the legacy, generating…"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Audit"
+  short_description: "Strictly read-only audit"
+policy:
+  allow_implicit_invocation: false

@@ -52,7 +52,7 @@ PATTERNS = (
     ("output", "writer", "requirements.md", rf"{SEGMENT}(?:/{SEGMENT})?/requirements\.md"),
     ("output", "writer", "design.md", rf"{SEGMENT}(?:/{SEGMENT})?/design\.md"),
     ("output", "writer", "tasks.md", rf"{SEGMENT}(?:/{SEGMENT})?/tasks\.md"),
-    ("output", "writer", "user-stories/", rf"user-stories/(?:{SEGMENT}\.md|\[lista de arquivos\])"),
+    ("output", "writer", "user-stories/", rf"user-stories/(?:{SEGMENT}\.md|\[lista de arquivos\]|\[list of files\])"),
     ("output", "design-system", "tokens.md", r"design-system/\*\.md"),
     ("output", "archaeologist", "legacy-mapping.md", rf"{SEGMENT}/legacy-mapping\.md"),
     ("output", "visor", "screens.md", rf"{SEGMENT}/screens\.md"),
@@ -64,7 +64,7 @@ PATTERNS = (
     ("output", "sync", "addenda/", rf"addenda/{SEGMENT}\.md"),
     ("output", "debugger-fix", "addenda/", rf"addenda/bug-{SEGMENT}\.md"),
     ("output", "extract-soul", "soul.", rf"soul\.{SEGMENT}\.md"),
-    ("output", "inspector", "parity_tests/", rf"migration/parity_tests/(?:{SEGMENT}\.feature|\[lista de arquivos .feature\])"),
+    ("output", "inspector", "parity_tests/", rf"migration/parity_tests/(?:{SEGMENT}\.feature|\[lista de arquivos .feature\]|\[list of .feature files\])"),
     ("output", "migrate", ".logs/", rf"migration/\.logs/{SEGMENT}-migrate\.log"),
     ("output", "screen-translator", "golden/", rf"screens/golden/{SEGMENT}"),
     ("output", "pricing-estimate", "estimate.", rf"_pricing/{SEGMENT}/estimate\.(?:md|json|\{{md,json\}})"),
@@ -119,7 +119,7 @@ def check(root: Path) -> list[str]:
             return False
         if not name or name.endswith("/") or (kind == "forward" and "/" not in name and not name.endswith(".md")):
             return True  # Artifact directory, not a file.
-        if kind == "output" and name in {"<arquivo>", "<unit>/{requirements,design}.md", "<unit>/{requirements|design|tasks}.md"}:
+        if kind == "output" and name in {"<arquivo>", "<file>", "<unit>/{requirements,design}.md", "<unit>/{requirements|design|tasks}.md"}:
             return all(declares("writer", f"{stem}.md") for stem in ("requirements", "design", "tasks"))
         if kind == "forward" and name.endswith("actions.md") and re.fullmatch(rf"{SEGMENT}/actions\.md", name):
             return declares("to-do", "actions.md")
@@ -200,7 +200,7 @@ def check(root: Path) -> list[str]:
             if role in ORCHESTRATORS:
                 for rule, present in (("an execution heading", EXECUTION.search(body)),
                                       ("a sibling SKILL.md handoff", SIBLING.search(body) and "SKILL.md" in body),
-                                      ("a CONTINUAR section", role not in GUIDED or re.search(r"^## .*\bCONTINUAR\b", body, re.M))):
+                                      ("a CONTINUAR section", role not in GUIDED or re.search(r"^## .*\b(?:CONTINUAR|CONTINUE)\b", body, re.M))):
                     if not present:
                         errors.append(f"{path}:1: {role}: expected {rule}")
             for line_no, line in enumerate(body.splitlines(), 1):

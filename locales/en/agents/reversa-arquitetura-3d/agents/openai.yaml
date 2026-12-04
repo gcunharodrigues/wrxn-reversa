@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa 3D Architecture"
+  short_description: "Creates interactive 3D visualizations of software architecture…"
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Pricing Advisor"
+  short_description: "Runs a six-question interview about the software and the…"
+policy:
+  allow_implicit_invocation: false

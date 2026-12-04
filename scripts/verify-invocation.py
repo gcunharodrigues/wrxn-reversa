@@ -20,7 +20,8 @@ import re, sys, pathlib
 
 # Assinaturas de gatilho de MODELO — proibidas na description de user-invoked.
 # São enumerações de comandos/frases digitadas, não dicas de uso em prosa.
-TRIGGER_SIGS = ('digitar "', 'Use com "', 'Ative com ', 'pedir "')
+TRIGGER_SIGS = ('digitar "', 'Use com "', 'Ative com ', 'pedir "',
+                'Use with "', 'Activate with ', 'Trigger with "')
 
 
 def frontmatter(p):

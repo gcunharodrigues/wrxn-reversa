@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Extract Soul"
+  short_description: "Extracts the soul of the legacy project into a single synthesis Spec…"
+policy:
+  allow_implicit_invocation: false

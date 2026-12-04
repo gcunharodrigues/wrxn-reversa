@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Depth Inspection"
+  short_description: "Deep sweep of the Bug Agents team: maps spec→code→tests→data of…"
+policy:
+  allow_implicit_invocation: false

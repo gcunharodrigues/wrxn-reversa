@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Design System"
+  short_description: "Extracts and documents the design system of the legacy project —…"
+policy:
+  allow_implicit_invocation: false

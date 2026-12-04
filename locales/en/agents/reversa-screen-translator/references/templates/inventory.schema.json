@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://reversa.dev/schemas/screens/inventory.json",
+  "title": "Screen Translator Internal Inventory",
+  "description": "Internal inventory of the Screen Translator. Lists each visual unit detected in the legacy system, with a stable identity and traceability to the source code. Saved in _reversa_sdd/screens/inventory.json. Overwritten on each run.",
+  "type": "object",
+  "required": ["schemaVersion", "generatedAt", "sourcePlatform", "screens"],
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "producedBy": {
+      "type": "string",
+      "const": "screen-translator"
+    },
+    "sourcePlatform": {
+      "type": "string",
+      "description": "Slug of the detected source platform (e.g., cobol-ansi-tui, delphi-vcl, asp-classic, android-xml, ios-xib)."
+    },
+    "detectionConfidence": {
+      "type": "string",
+      "enum": ["confirmed", "inferred", "gap", "ambiguous"]
+    },
+    "screens": {
+      "type": "array",
+      "description": "List of screens detected in the legacy system.",
+      "items": {
+        "type": "object",
+        "required": ["id", "canonicalName", "legacyOrigin"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique and stable identifier within this inventory (e.g., SCR-0001)."
+          },
+          "canonicalName": {
+            "type": "string",
+            "description": "Canonical name of the screen used in target_screens.md."
+          },
+          "legacyOrigin": {
+            "type": "object",
+            "required": ["file"],
+            "properties": {
+              "file": { "type": "string", "description": "Relative path of the legacy file." },
+              "line": { "type": ["integer", "null"], "description": "Line of the file, when applicable." },
+              "paragraph": { "type": ["string", "null"], "description": "Name of the COBOL paragraph, the Delphi/VB6 form, the Android Activity, etc." }
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tui-screen",
+              "form",
+              "page",
+              "activity",
+              "fragment",
+              "view-controller",
+              "modal",
+              "dialog",
+              "wizard-step",
+              "menu",
+              "list",
+              "detail",
+              "report",
+              "raw"
+            ],
+            "description": "Structural type of the screen. Use 'raw' when the adapter does not cover the type."
+          },
+          "isCritical": {
+            "type": "boolean",
+            "description": "Marks critical vs auxiliary screens (fed by reversa-detective when available). In hybrid mode, critical screens tend to go literal."
+          },
+          "matchesUiInventory": {
+            "type": "boolean",
+            "description": "true if the screen appears in _reversa_sdd/ui/inventory.md."
+          },
+          "uiInventoryRef": {
+            "type": ["string", "null"],
+            "description": "Matching line or anchor in _reversa_sdd/ui/inventory.md."
+          },
+          "interpolations": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Dynamic variables detected (e.g., '{{titular}}', '{{saldo}}')."
+          },
+          "transitions": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Next screens or events triggered from this one."
+          },
+          "interaction": {
+            "type": "object",
+            "required": ["save_model", "save_scope", "validation_timing", "evidence"],
+            "properties": {
+              "save_model": { "type": "string" },
+              "save_scope": { "type": "string" },
+              "validation_timing": { "type": "string" },
+              "evidence": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "tokens": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Design-system tokens referenced (e.g., 'color.cyan', 'typography.h1')."
+          },
+          "i18n": {
+            "type": "object",
+            "description": "When the screen has an external string catalog.",
+            "properties": {
+              "catalog": { "type": "string", "description": "Path of the catalog (e.g., 'res/values/strings.xml', 'locale/pt_BR.po')." },
+              "keysReferenced": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "skipped": {
+      "type": "object",
+      "description": "When the legacy system has no UI, this field is filled in and screens[] stays empty.",
+      "properties": {
+        "reason": { "type": "string" },
+        "emittedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "divergenceFromUiInventory": {
+      "type": "object",
+      "description": "Comparison against _reversa_sdd/ui/inventory.md. If divergencePercent > 10, the agent stops and asks for a review (RF-05).",
+      "properties": {
+        "totalInUiInventory": { "type": "integer" },
+        "totalInThisInventory": { "type": "integer" },
+        "matched": { "type": "integer" },
+        "missingInUiInventory": { "type": "array", "items": { "type": "string" } },
+        "extraInUiInventory": { "type": "array", "items": { "type": "string" } },
+        "divergencePercent": { "type": "number" }
+      }
+    }
+  }
+}

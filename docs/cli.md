@@ -55,6 +55,13 @@ Windows defaults to independent compatibility copies, and the installer uses a c
 Use `install --copy` or `install --symlink` to select the requested mode.
 Do not pass both flags.
 
+The installer asks for the language of the installed skills and agent rules: Português (default) or English.
+The choice covers the skills, the Reversa block in `AGENTS.md` and `CLAUDE.md`, and the templates in `.reversa/`.
+It is independent of the chat language and of the language of generated documents.
+Use `install --lang=en` or `install --lang=pt` to answer that question on the command line.
+English skills ask for `CONTINUE` and `START` and also accept `CONTINUAR` and `INICIAR`.
+State values, file names, and identifiers are the same in both languages.
+
 ---
 
 ### `status`
@@ -85,6 +92,9 @@ Use `update --copy` to turn managed links into physical copies before downgradin
 This is useful for Git checkouts on Windows that materialize links as text files.
 Verify engine discovery in a fresh session after switching modes.
 Use `update --symlink` to switch back when the copies have no local changes.
+The update keeps the skills language recorded at install time.
+Use `update --lang=en` or `update --lang=pt` to convert an installation to the other language.
+The conversion rewrites only files that match the installed bundle; edited files stay in place and appear as `Keep` in the preview.
 
 ---
 

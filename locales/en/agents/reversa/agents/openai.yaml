@@ -1,0 +1,3 @@
+interface:
+  display_name: "Reversa"
+  short_description: "Legacy extraction into executable specs"
