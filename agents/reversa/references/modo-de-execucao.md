@@ -73,6 +73,17 @@ For a foreign owner, display its identity, current step, and last heartbeat. Tre
 
 An in-flight delegate blocks release and transfer. If dispatch ended without a valid return, verify cancellation or termination. The current owner can use `delegate-finish` with `stopped:true,result:null`. For an authorized transfer after confirmed termination, include `stoppedDelegationId` for the exact in-flight attempt. Do not retry an uncertain dispatch before reconciling it.
 
+## Coordinate workers by hand
+
+The helper delegates one phase to one checkout of the same project.
+When the work needs a worker in another repository, or several workers at once, the owner session may keep the step and brief the workers itself.
+This needs the same explicit authorization as a delegation.
+Give each worker the engineering defaults, the decisions that apply, the files to read, a write scope, and the acceptance criteria.
+Ask each worker for a commit and the list of files it wrote, with hashes.
+Before you accept a result, compare the worker's checkout with its state before dispatch, and reject any change outside the write scope.
+Apply the legacy edit policy of the repository where each file lives.
+Only the owner session updates the flow state, and only after that check.
+
 ## Delegate a phase only on request
 
 1. Confirm the exact target, requested capability, phase, authorized inputs, and write scope. Do not dispatch to a different harness by default. Use the strongest isolation the harness offers (read-only mode, sandbox, or separate checkout) and tell the user which one applies. When none exists, delegation is still allowed: the brief limits the write scope, and `delegate-finish` verifies it afterward. Never delegate a destructive action or a change to a pre-existing file without the owner's approval.

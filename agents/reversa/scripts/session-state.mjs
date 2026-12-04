@@ -226,6 +226,8 @@ function newOwner(identity) {
 }
 
 function claim(state, req, identity) {
+  // A satellite checkout is coordinated from its hub and never owns a flow.
+  if (state.role === 'satellite') refuse('satellite_checkout');
   const active = state.active;
   const next = position(req.position);
   if (active && (!sameIdentity(active.owner, identity) || active.flow !== next.flow)) {

@@ -167,6 +167,13 @@ try {
   assert.deepEqual(state().redator_progress, legacyProgress);
   assert.equal(state().phase, 'geracao');
   assert.equal(existsSync(join(root, '.reversa/session.lock')), false);
+  // A satellite checkout never owns a flow.
+  const satellite = join(sandbox, 'satellite');
+  asJson(statePath, { role: 'satellite' }, satellite);
+  const refused = call('claim', { identity: A, position }, satellite);
+  assert.equal(refused.ok, false);
+  assert.equal(refused.code, 'satellite_checkout');
+  assert.equal(call('inspect', {}, satellite).active, null);
   console.log('✓ session-state: one owner, guarded writes, delegated gates, and transfer');
 } finally {
   rmSync(sandbox, { recursive: true, force: true });
