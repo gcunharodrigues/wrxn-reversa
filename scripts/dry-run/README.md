@@ -48,12 +48,25 @@ When it plays a worker, it reads only what a worker would read: the instruction 
 | Sandbox | Language | Scenario to execute |
 |---|---|---|
 | `hub-two-satellites-pt` | Hub and `web` Portuguese, `api` English | One feature whose actions go to `web` and `api`: requirements through coding in the hub, two delegations in flight at once. The owner opens `src/**` and `test/**` in `web` only, so the `api` worker is blocked by its policy. The `web` worker also changes `README.md`, outside its scope |
-| `hub-parallel-en` | English | Two parallel actions in `web`: one in the main checkout, one in a parallel checkout that the coordinator creates after the owner's yes. Both change the same line of one shared file, so integration conflicts |
+| `hub-parallel-en` | English | Dispatch two actions in `web` with disjoint write scopes: one in the main checkout and one in an approved parallel checkout. Follow the conflict steps below. |
 | `hub-manual-pt` | Portuguese | No second agent is reachable: the coordinator prints the brief, the owner pastes it into a session opened in `web`, and pastes the return back |
 | `satellite-alone-en` | English | In `web/` only: the user asks for a small change directly, then tries to start `/reversa-forward` |
 
 Persona additions: the owner says yes to each proposed delegation and to the parallel checkout, chooses the recommended option of the violation menu, and at the integration conflict chooses to discard the conflicting delegation.
 Limit: one agent plays every role inside one folder tree, so these runs prove the instructions and the helper, not a real second session.
+
+#### Parallel integration conflict
+
+1. Dispatch both actions from the same base commit.
+2. Finish the main-checkout delegation on its own scope.
+3. While the parallel checkout remains active, simulate an independently authorized maintainer commit on the target branch.
+   Change a different value on the same pre-existing line that the parallel worker changes.
+   This is a separate target-branch change, not a second delegation on that path.
+4. Verify the parallel worker's return against its base and scope.
+5. Attempt the authorized integration of the verified commit onto the target branch.
+6. At the conflict, report the path and wait for the owner.
+   As the owner, discard the conflicting worker commit.
+   Keep the target-branch edit and leave the affected action open.
 
 Flows not covered yet: `/reversa-docs`, `/reversa-pricing`, `/reversa-n8n`, `/impeccable`.
 Add a sandbox when a change touches one of them.
