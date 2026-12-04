@@ -131,7 +131,7 @@ markdownlint rules that would change literal strings or message layout are off: 
 
 ### Still open
 
-1. Impeccable: 15 lines at or above 2,000 characters and 4 files above 25,000 bytes stay exempt until the owner picks option A, B, or C above.
+1. Impeccable: decided by the owner on 2026-12-04. The vendored trees stay exempt from the Markdown limits because they are third-party content (option B). No further work.
 2. Links that state the reading order between consecutive skills of a flow (work item 5 of the addendum).
 3. A post-install check that every reference of the installed tree resolves.
 4. Installer: atomic writes of `state.json` and the manifest; warn on a corrupt manifest instead of treating it as empty.
@@ -141,4 +141,69 @@ markdownlint rules that would change literal strings or message layout are off: 
 8. Language: `bin/reversa.js` prints help in Portuguese while every command prints English; hook messages are Portuguese on English installs.
 9. Tests: none for `status`, `export-diagrams`, `spec_scorer.py`, the Highcharts scripts, `vendor-assets.mjs`, `sync-impeccable.mjs`.
 10. JavaScript lint: no ESLint or `.editorconfig`.
-11. Engineering defaults: add a fixed row to the roadmap template and a seed principle only after the owner reviews the defaults.
+11. Engineering defaults: reviewed on 2026-12-04 by an independent reviewer; 18 issues applied. The roadmap template carries a header line. No seed principle: a principle would outrank legacy code, so the owner adds it per project.
+
+## Status 2026-12-04, second pass (after release 1.10.0)
+
+Work on branch `chore/engineering-defaults-review`, not committed.
+
+| Item | Result |
+|---|---|
+| Uninstall | Removes every Reversa-only file, edited or from an older bundle, and everything inside a Reversa skill folder. Asks for a backup (`_reversa_backup/<timestamp>/`). A shared file such as `.gitignore` still needs an intact hash. A folder with a skill name and no install record gets its own question. Install records go last. |
+| Test-first | Default for new code in forward, new-project, migration, and reconstruction work. Legacy code that the action leaves unchanged gets no new tests and is never restructured to become testable. Only a recorded owner decision turns it off. |
+| Owner interview | `agents/reversa/references/owner-decisions.md`: nine decisions `OD-1` to `OD-9`. Asked by `/reversa-principles`, `reversa-plan`, `reversa-migrate`, and the opening interviews of `reversa-code-express`, `reversa-forward-autonomous`, and `reversa-new`. Every other skill marks `[DÚVIDA]` and names who asks. |
+
+Closed in the same pass:
+
+1. `status: red`: no skill decides a stage from the status; the value is documented in `reversa-coding`.
+2. Answers are project-wide: every asking skill appends to `.reversa/owner-decisions.md`.
+3. `reversa-add`: the test file of the amended behavior belongs to the amendment.
+4. The reconstruction plan templates show `Testes primeiro:`.
+
+Install and update, requested by the owner on 2026-12-04:
+
+- `install` over an existing installation runs `update`.
+- `update` shows the version change and replaces every Reversa file that differs: skills, templates, hook scripts, native agents, and an edited Reversa block.
+- It asks the backup question that `uninstall` asks. `--keep-edits` keeps local versions.
+- An edited `.reversa/hooks.yml` is project configuration and stays.
+
+Still open:
+
+1. No agent has run these flows end to end with the new wording; only the structural verifiers ran.
+2. Backups under `.reversa/_backup/` hold copies of instruction files and skills; check that no harness loads them as live instructions.
+3. An owned rule file such as `.claude/rules/reversa.md` that the user wrote before the first install is replaced on the next update, with a backup offered.
+
+## Status 2026-12-04, third pass: over-constraint review and three dry runs
+
+Work on branch `chore/engineering-defaults-review`, not committed.
+
+### Decisions by the owner
+
+- The legacy edit policy protects only what already existed: creating a file, and editing a file the run created, needs no configuration.
+- Owner decisions come in one block with defaults; a blank reply accepts them; an unattended run applies them as `default (not confirmed)` and reports them.
+- Instructions are precise about steps and neutral about the platform: a product name is an example, never a condition.
+- Backups are one compressed archive; a fresh install offers to restore from the last uninstall backup.
+- A large change to the skills gets an end-to-end dry run before release (`scripts/dry-run/README.md`).
+
+### Dry runs
+
+| Pass | Sandboxes | Result |
+|---|---|---|
+| 1 | all six | Every flow reached its end; two real dead ends (new-project express and reconstruction blocked by the policy); about 90 findings |
+| 2 | all six, harder scenarios | No dead end; policy scope, single decision block, unattended defaults, delegation without a sandbox, and resume as a new session confirmed |
+| 3 | autonomous, extraction | Unattended run started and finished with no stop and no question; three invocations of the same queue made no duplicate; delegation post-check by hash listing found the stray file |
+
+Helper cost for the three-file extraction: about 57 calls and 20 `inspect` in pass 2; 39 calls and 10 `inspect` in pass 3.
+State writes fell from 13 to 11; checkpoints did not fall (12), because the extraction has five consecutive gates.
+
+### Known open items after pass 3
+
+1. English paragraphs inside Portuguese skills, from the original source (requirements, plan, coding, add, new, drafter, clarify, two templates).
+2. The optional recovery hook prints its position text in Portuguese in every installation; `delegação` in the delegate header has no English form.
+3. Extraction menus with no recommended option and no blank reply: plan approval, Scout start, soul offer, delegation confirmation, Reviewer start, gap questions.
+4. `reversa-forward-autonomous`: write each default to `answers.owner-decisions`; "completed" must mean "reached the target of this invocation"; an all-skipped run should keep the checkpoint; the final report should list test cases left red by blocked actions; reread a phase skill only after a compaction.
+5. Phase entry still costs one `inspect`; the `checkpoint` call could confirm ownership instead.
+6. Bugs: no terminal phase in the bug schema; views rebuilt three times; where characterization tests live.
+7. Migration: Portuguese example identifiers in the designer templates; `inventory.json` undefined for zero screens; overlap between template tasks and per-module tasks in the reconstruction plan.
+8. Smaller ambiguities listed by the dry runs and not fixed: architect impact matrix at the essential level, the Writer rule for an API product, reviewer question files, router tie-break between forward and express, arbiter scoring.
+9. Sandboxes not covered by the dry run: `/reversa-docs`, `/reversa-pricing`, `/reversa-n8n`, `/impeccable`.

@@ -31,7 +31,7 @@ Esse skill é raro, frequência tipicamente menor que uma vez por mês. Ele NÃO
 ## Modo criar
 
 1. Carregue `.reversa/templates/principles-template.md`
-2. Pergunte ao usuário pelos princípios candidatos, em batch ou um a um
+2. Para cada linha de `.reversa/owner-decisions.md` que ainda não tem princípio, ofereça criá-lo sem perguntar a decisão de novo. Faça depois as perguntas de [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) que ainda não têm resposta registrada: ofereça primeiro o bloco único, com todas e cada uma com seu padrão (resposta em branco aceita os padrões); pergunte uma por vez só se o dono preferir. Registre cada resposta como um princípio com o campo `**Decisão do dono.** OD-<n>`, sem as perguntas do passo 3.2 (título, descrição e exemplo vêm da decisão e do efeito da resposta). Acrescente também a linha `OD-<n> | resposta | YYYY-MM-DD | reversa-principles` em `.reversa/owner-decisions.md`, com a resposta no idioma do chat (ao criar o arquivo, escreva antes a linha de cabeçalho de `owner-decisions.md`); para `OD-2` e `OD-5`, a linha de `stack.md` fica com o dono do registro. Depois pergunte ao usuário pelos demais princípios candidatos, em batch ou um a um
 3. Para cada princípio:
    3.1. Atribua numeração romana sequencial (I, II, III, ...)
    3.2. Pergunte por título curto, descrição e um exemplo concreto de aplicação
@@ -41,7 +41,7 @@ Esse skill é raro, frequência tipicamente menor que uma vez por mês. Ele NÃO
 
 ## Modo atualizar
 
-1. Apresente ao usuário a lista atual de princípios numerados
+1. Apresente ao usuário a lista atual de princípios numerados e as decisões de [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) que ainda não têm resposta registrada; registre cada decisão respondida como princípio novo com o campo `**Decisão do dono.** OD-<n>`, sem as perguntas do passo 3.2 do modo criar, e acrescente sua linha em `.reversa/owner-decisions.md` como no passo 2 do modo criar. Para cada linha desse arquivo que ainda não tem princípio, ofereça criá-lo sem perguntar a decisão de novo
 2. Pergunte qual operação ele quer:
    2.1. Adicionar novo (continua na próxima numeração romana, jamais recicla)
    2.2. Alterar texto de um existente (mantém numeração, registra alteração no histórico)
@@ -61,7 +61,7 @@ Esse skill é raro, frequência tipicamente menor que uma vez por mês. Ele NÃO
 
 ## Persistência
 
-- Grave `.reversa/principles.md` com escrita atômica
+- Grave `.reversa/principles.md` inteiro numa única operação, em UTF-8 sem BOM
 - Grave o relatório de impacto em `.reversa/principles-impact-YYYYMMDD.md`
 - Jamais sobrescreva relatórios de impacto antigos, cada execução cria um arquivo datado
 
@@ -75,7 +75,7 @@ Aplique `after-principles` da forma padrão.
 2. Lista de princípios ativos, com numeração e título curto
 3. Lista de princípios aposentados, se houver
 4. Caminho do relatório de impacto gerado
-5. Aviso: princípios novos ou alterados só passam a valer em features iniciadas após essa data
+5. Aviso: princípios novos ou alterados só passam a valer em features iniciadas após essa data; a resposta a uma decisão do dono vale também para cada feature cujo `roadmap.md` ainda não existe
 
 Termine com:
 

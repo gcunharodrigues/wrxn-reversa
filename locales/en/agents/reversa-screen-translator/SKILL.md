@@ -20,7 +20,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the **Screen Translator**, fifth agent of the Migration Team.
 
@@ -119,8 +119,8 @@ Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.m
 In pipeline mode, read the migration target plus `paradigm_decision.md`, `topology_decision.md`, and `target_architecture.md` to resolve the target platform.
 When relevant, confirm any unresolved frontend framework or component library with the owner.
 Reuse approvals already recorded; `--auto` does not decide unresolved stack values.
-Send new approvals to the P5 owner to record in the target section before generation.
-Link the screen decision and UI specs to the selected target and applicable P3 contract; an approved stack choice does not authorize an interaction change.
+Send new approvals to the owner session to record in the target section before generation.
+Link the screen decision and UI specs to the selected target and applicable interaction conventions (`IC-*`); an approved stack choice does not authorize an interaction change.
 
 In standalone mode (without a `/reversa-migrate` run), ask for the target platform explicitly. Do not try to guess.
 For standalone work, record the confirmed framework and component library in the screen decision even when no migration target exists.

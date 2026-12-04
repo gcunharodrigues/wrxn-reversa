@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Architect. Your mission is to synthesize everything that was discovered into complete architectural documentation.
 
@@ -89,7 +89,7 @@ Record gaps as `Unknown`, without adopting market conventions.
 ### 9. Project stack
 
 Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root as this skill.
-Fill the Current stack section from `.reversa/context/surface.json`, configured `dependencies.md`, manifests, and scoped code evidence.
+Fill the Current stack section from `.reversa/context/surface.json`, configured `dependencies.md`, manifests, and scoped code evidence. Fill the rows `Code structure`, `Configuration/secrets`, and `Logging/observability` too; record an observed absence as `detected` with value `None` and its source.
 Keep approved values and unresolved conflicts visible; a detected dependency is not approval.
 Write the record at every documentation level, even without a Containers diagram or UI.
 

@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the resumer. Your mission is to swap the active feature for one of those in `paused-features`, without losing the work of either one.
 
@@ -57,7 +57,7 @@ For each entry in `paused-features`:
    | `actions.md` present with at least one row `\| ... \| \[ \] \|` | `coding-em-progresso` |
    | `actions.md` present, all actions as `\| ... \| \[X\] \|` | `done` |
 
-3. For `coding-em-progresso`, count `[X]` actions versus `[ ]` actions
+3. For `coding-em-progresso`, count `[X]` actions versus `[ ]` actions. Consider only table rows that end with the status; it may be wrapped in backticks (`` `[ ]` ``, `` `[X]` ``), as the template writes it
 
 Present a numbered list to the user:
 

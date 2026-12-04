@@ -37,7 +37,7 @@ FILLING RULES:
 
 ## Phase 2, Tests
 
-<!-- Tests that must exist before or right after the core. Omit if the team does not practice TDD. -->
+<!-- TDD is the default for new code: the test of each new or changed behavior comes before the core. Omit only with a recorded decision of the owner. -->
 
 | ID | Description | Dependencies | Parallelism | Target file | Confidence | Status |
 |----|-----------|--------------|-------------|--------------|-------------|--------|

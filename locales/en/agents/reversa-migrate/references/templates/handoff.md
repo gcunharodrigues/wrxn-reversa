@@ -70,6 +70,13 @@ hash: "sha256:<hash of the body below the front matter>"
 - <AMB-XXX: short description + where to decide>
 - <or: no blockers, proceed>
 
+## DEFERRED TO CODING items
+>
+> Items of `ambiguity_log.md` with status `DEFERRED TO CODING`. The coding agent decides each one in the task of the affected module.
+
+- <AMB-XXX: short description + affected module or context>
+- <or: no item deferred to coding>
+
 ## Next steps for the coding agent
 
 1. **Read `paradigm_decision.md` and internalize it**: the target paradigm is <from paradigm_decision>. Every code choice must honor this paradigm.

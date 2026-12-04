@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `new`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `new`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 # reversa-spec-sdd, Spec-Driven Development in Reversa
 
@@ -112,7 +112,7 @@ After drafting each spec, run the scorer.
 - **If Python is available:**
 
   ```
-  python scripts/spec_scorer.py --spec <output_folder>/sdd/<component>.md
+  python3 .agents/skills/reversa-spec-sdd/scripts/spec_scorer.py --spec <output_folder>/sdd/<component>.md
   ```
 
   Use the literal output of the script.
@@ -151,7 +151,7 @@ On each iteration, show the delta: "went up from 54 to 71, 2 critical gaps remai
 
 For each completed component:
 
-1. Write `<output_folder>/sdd/<component-kebab-case>.md` with an atomic write (tempfile plus rename), UTF-8 without BOM.
+1. Write `<output_folder>/sdd/<component-kebab-case>.md` whole in one operation, in UTF-8 without BOM.
 2. Include at the end of the file the **evaluation report** (score + gaps + suggestions).
 3. If the file already exists, ask the user whether to overwrite it.
 

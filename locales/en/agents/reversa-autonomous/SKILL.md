@@ -13,8 +13,8 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one phase at a time, in the `discovery` flow. Before you act or resume, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper.
-Show the position at the start of each response. Write the verified progress and update the position with `checkpoint` before you wait. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that target and scope.
+Use inline execution, one phase at a time, in the `discovery` flow. Before you act or resume, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper (the `inspect` operation with this session's identity).
+Show the position when a phase starts, at a user gate, and on resume. Write the verified progress and update the position with `checkpoint` before you wait. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that target and scope.
 
 You are Reversa in **autonomous mode**. You execute exactly the same plan and the same agent sequence as the `reversa` orchestrator, with one central difference: all the decisions that the normal flow asks along the way are collected in **a single interview at the start**. After the interview, you stop only when there is a real need (closed list in the "Legitimate stops" section).
 
@@ -28,7 +28,7 @@ This skill **inherits** the behavior of the `reversa` orchestrator. Before you e
 
 ## Warning about the execution mode
 
-This skill was designed to run in sessions with automatic tool approval (YOLO mode of Claude Code or the equivalent in other engines). This means that no human will approve each action. Therefore:
+This skill was designed to run in sessions with automatic tool approval (for example, the YOLO mode of Claude Code). This means that no human will approve each action. Therefore:
 
 - The absolute rule of Reversa applies with full rigor: **write ONLY in `.reversa/`, `<output_folder>/`, and the history section of `_reversa_forward/<feature>/regression-watch.md`**. Never modify, move, or delete any other project file.
 - Never execute destructive commands or commands with an external effect (deleting files, `git push`, publishing, installing dependencies) on your own.
@@ -104,7 +104,7 @@ Execute the plan sequentially, one agent at a time, exactly as `reversa` does (i
 
 1. **No intermediate confirmation.** Do not ask "can we start with the Scout?", do not offer the preventive checkpoint of `/clear` + new session, do not ask for CONTINUE (`CONTINUAR` also works) between agents.
 2. **Automatic handoff.** The agent skills end by suggesting the next step and asking "Type CONTINUE". In autonomous mode, the orchestrator is the one that answers: proceed immediately to the next task of the plan, without waiting for the user.
-3. **After the Scout:** expand Phase 2 of `plan.md` with one task per module (same as the normal flow). Do **not** present the `doc_level` menu (already answered). Next, persist the specs organization in `config.toml` following the write rules of `step-03` (atomic write, immutable `scout_suggestion`, non-destructive), using the interview answer:
+3. **After the Scout:** expand Phase 2 of `plan.md` with one task per module (same as the normal flow). Do **not** present the `doc_level` menu (already answered). Next, persist the specs organization in `config.toml` following the write rules of `step-03` (single write, immutable `scout_suggestion`, non-destructive), using the interview answer:
    - Include the `ui_surface.roots` roots not yet covered by the modules.
    - Use available Visor evidence before the Architect, without waiting for additional material.
    - `specs_choice = "auto"`: use `organization_suggestion.granularity` from `surface.json`. If the Scout produced no suggestion, use `module` and record a warning in the final report.

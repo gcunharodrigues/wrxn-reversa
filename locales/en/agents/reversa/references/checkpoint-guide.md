@@ -5,7 +5,7 @@ Only the owner session persists the state through the helper described in `modo-
 ## Absolute rules
 
 1. **Never remove existing fields.** Only add or update.
-2. Use `inspect` plus `write` with the expected hash and the owner's generation; do not edit directly.
+2. Use `write` with the owner's generation and the `stateHash` returned by the previous helper call; use `inspect` only when you do not have that hash. Do not edit directly.
 3. **Save after each completed phase**, not only at the end.
 4. Save before each human pause. On a resume or after a summary, reread the step and its gate from disk.
 

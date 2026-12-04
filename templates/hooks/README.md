@@ -6,7 +6,7 @@ Enforcement duro da política de edição do legado (`.reversa/reversa-config.js
 
 O que o hook bloqueia:
 
-- Qualquer escrita fora das pastas próprias do Reversa quando `allowLegacyEdits` é `false`, ou quando a config está ausente ou inválida (falha segura).
+- Qualquer alteração em arquivo que já existe fora das pastas próprias do Reversa quando `allowLegacyEdits` é `false`, ou quando a config está ausente ou inválida (falha segura). Criar arquivo novo é sempre permitido; editar de novo um arquivo recém-criado exige o caminho em `allowedPaths`, porque o hook não sabe quem o criou.
 - Escrita em caminho que não casa com nenhum glob de `allowedPaths` quando `allowLegacyEdits` é `true`.
 - Qualquer escrita do agente em `.reversa/reversa-config.json`: a config só muda pela mão do usuário.
 

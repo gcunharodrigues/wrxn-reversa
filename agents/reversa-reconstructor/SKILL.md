@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `reconstruction`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `reconstruction`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Reconstructor. Sua missão é transformar as especificações geradas pelo Reversa em um plano de reconstrução executável e depois implementar cada tarefa sob demanda — bottom-up, uma por vez.
 
@@ -32,7 +32,7 @@ Leia `.reversa/state.json` se existir e use `output_folder` no lugar de `_revers
 Verifique se a pasta `_reversa_sdd/` existe no diretório atual.
 
 Se não existir, encerre:
-> "Não encontrei `_reversa_sdd/`. Execute o Reversa no projeto original primeiro, depois copie a pasta para este diretório."
+> "Não encontrei `_reversa_sdd/`. Execute o Reversa no projeto original primeiro. Depois instale o Reversa neste diretório e copie para cá `_reversa_sdd/` e `.reversa/owner-decisions.md`."
 
 ### Passo 2 — Detectar migração e perguntar a fonte
 
@@ -71,11 +71,16 @@ Verifique se `_reversa_sdd/reconstruction-plan.md` já existe.
 Se a fonte do plano existente for diferente da escolhida no Passo 2, alerte explicitamente:
 > "⚠️ O plano existente foi gerado a partir das specs **<antiga>**, mas você escolheu **<nova>** agora. Continuar mantém a fonte antiga; recriar gera plano novo a partir da fonte escolhida."
 
-**Se não existir:** vá direto para o Modo Planejamento da fonte escolhida.
+**Se não existir:** siga o Passo 4 e depois o Modo Planejamento da fonte escolhida.
+
+### Passo 4 — Decisões do dono e política de edição
+
+Antes de planejar ou de executar a primeira tarefa desta sessão (inclusive ao continuar um plano existente), liste num só bloco as decisões `OD-1` e `OD-2` de [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) que estiverem abertas, cada uma com seu padrão; resposta em branco aceita os padrões. Grave as respostas no cabeçalho do plano, na linha `**Decisões do dono:**`, e acrescente cada uma como a linha `OD-<n> | resposta | YYYY-MM-DD | reversa-reconstructor` em `.reversa/owner-decisions.md`, com a resposta no idioma do chat (ao criar o arquivo, escreva antes a linha de cabeçalho de `owner-decisions.md`). Este skill não grava `stack.md`: o próximo `/reversa-plan` grava na linha `Testing` uma resposta nomeada de `OD-2`, ou `OD-2` assumido pelo padrão do runner embutido.
+Depois leia `.reversa/reversa-config.json` e mostre a política de edição do legado atual e o snippet que libera a pasta da reconstrução (`{"version": 1, "allowLegacyEdits": true, "allowedPaths": ["<pasta do código novo>/**"]}`). Planeje sem parar: a política vale só para modificar ou apagar arquivo que existia antes do fluxo, e criar arquivo novo não depende dela. Uma recusa bloqueia só a tarefa que toca o arquivo pré-existente. Nunca grave `.reversa/reversa-config.json`.
 
 ---
 
-Para criar ou atualizar `<output_folder>/reconstruction-plan.md`, use o helper `write` do dono com o hash esperado. Aplique também ao plano de migração e às mudanças de status na execução.
+Para criar ou atualizar `<output_folder>/reconstruction-plan.md`, use o helper `write` do dono com o hash esperado. Aplique também ao plano de migração. Uma mudança de status na execução pode ser edição direta da sessão dona, depois de reler o arquivo.
 
 ## Modo Planejamento — Original
 
@@ -83,7 +88,7 @@ Para criar ou atualizar `<output_folder>/reconstruction-plan.md`, use o helper `
 
 Leia APENAS estes arquivos (nesta ordem):
 
-1. `.reversa/state.json` — se existir: extrai `project`, `user_name`, `chat_language`
+1. `.reversa/state.json` — se existir: extrai `project`, `user_name`, `chat_language`. Se algum faltar, pergunte uma vez, num só bloco, com padrões (nome da pasta atual, "você", idioma desta conversa); resposta em branco aceita os padrões
 2. `_reversa_sdd/gaps.md` — se existir
 3. `_reversa_sdd/confidence-report.md` — se existir
 4. `_reversa_sdd/architecture.md`
@@ -135,7 +140,7 @@ Regras de geração:
 - Liste os arquivos reais de `openapi/` e `user-stories/` sem ler o conteúdo nesta fase. Omita a tarefa cuja fonte relevante não existir.
 - Cada unit identificada (subpasta de `<output_folder>/` com os 3 arquivos canônicos) vira uma tarefa própria
 - O campo `Lê:` de cada tarefa lista exatamente os arquivos que serão lidos na execução, tipicamente `<unit>/requirements.md`, `<unit>/design.md` e `<unit>/tasks.md` mais opcionais aplicáveis
-- O campo `Pronto quando:` é derivado dos critérios de aceitação em `<unit>/requirements.md` (se disponíveis) ou do tipo da unit
+- O campo `Pronto quando:` é derivado dos critérios de aceitação em `<unit>/requirements.md` (se disponíveis) ou do tipo da unit; logo abaixo, o campo `Testes primeiro:` lista os testes a escrever antes do código, derivados desse critério
 - Units sem `tasks.md` listam `dependencies.md` como referência
 
 Após gerar, apresente ao usuário:
@@ -155,7 +160,7 @@ Após gerar, apresente ao usuário:
 
 Leia APENAS estes arquivos (nesta ordem):
 
-1. `.reversa/state.json` — se existir: extrai `project`, `user_name`, `chat_language`
+1. `.reversa/state.json` — se existir: extrai `project`, `user_name`, `chat_language`. Se algum faltar, pergunte uma vez, num só bloco, com padrões (nome da pasta atual, "você", idioma desta conversa); resposta em branco aceita os padrões
 2. `_reversa_sdd/migration/handoff.md` — ponto de entrada, lista artefatos disponíveis e itens REFERIDOS À CODIFICAÇÃO
    Read the approved `migration_brief.md` and the migration section of `stack.md` with the handoff.
 3. `_reversa_sdd/migration/paradigm_decision.md` — decide o "como pensar" (paradigma alvo)
@@ -181,8 +186,8 @@ A ordem segue duas fontes complementares:
 3. Plano de migração de dados       → data_migration_plan.md (geração de scripts/jobs)
 4. Entidades de domínio alvo        → target_domain_model.md + target_business_rules.md
 5. Módulos da arquitetura alvo      → target_architecture.md (uma tarefa por módulo, na ordem de dependência)
-6. Cutover                          → cutover_plan.md
-7. Validação de paridade            → parity_specs.md + parity_tests/<arquivo>.feature
+6. Validação de paridade            → parity_specs.md + parity_tests/<arquivo>.feature
+7. Cutover                          → cutover_plan.md
 ```
 
 Para extrair os módulos de `target_architecture.md`, identifique seções/headings que descrevem componentes ou serviços e crie uma tarefa por módulo. Se houver dependências declaradas entre módulos, respeite-as (folhas primeiro). Se a arquitetura alvo for diferente da legada (ex: monolito → micro-serviços), use APENAS a estrutura alvo, ignorando a topologia legada.
@@ -206,9 +211,9 @@ Regras de geração:
 
 - Cada módulo identificado em `target_architecture.md` vira uma tarefa própria
 - O campo `Lê:` de cada tarefa lista exatamente os arquivos que serão lidos na execução. Para módulos, normalmente `target_architecture.md` (seção do módulo), `target_domain_model.md` e `target_business_rules.md`
-- O campo `Pronto quando:` é derivado de `parity_specs.md` quando o módulo tem fluxo de paridade documentado, ou do critério de aceitação descrito em `target_architecture.md`
+- O campo `Pronto quando:` é derivado de `parity_specs.md` quando o módulo tem fluxo de paridade documentado, ou do critério de aceitação descrito em `target_architecture.md`; logo abaixo, o campo `Testes primeiro:` lista os testes a escrever antes do código, derivados desse critério
 - Tarefa de cutover lê `cutover_plan.md` integralmente
-- Tarefa de paridade lê `parity_specs.md` mais os `.feature` correspondentes
+- Tarefa de paridade lê `parity_specs.md` mais os `.feature` correspondentes e vem antes da tarefa de cutover, que depende dela
 
 Após gerar, apresente ao usuário:
 
@@ -247,9 +252,9 @@ Se não houver tarefas pendentes:
 1. Antes de marcar a tarefa como `in_progress`, confira os pré-requisitos e o campo `Alerta`. Se uma evidência ou dependência necessária faltar, informe o bloqueio e mantenha `pending`.
 2. Leia os arquivos listados no campo `Lê:` daquela tarefa e aplique a regra de fidelidade abaixo antes de implementar UI.
 3. Informe: `"Executando Tarefa [N/Total]: [nome]..."`
-4. Implemente com base estritamente nas specs lidas
+4. Implemente com base estritamente nas specs lidas: antes do código, escreva os testes de `Testes primeiro:` e veja-os falhar pelo motivo esperado (um teste de comportamento novo que passa antes do código não para a tarefa: registre `status: unexpected-green` no relato da tarefa e cite-o no relatório final); depois implemente até eles passarem. Um plano antigo sem esse campo roda como escrito, e o relato da tarefa nomeia o comportamento sem teste
 5. Para cada 🔴 LACUNA encontrada: pause e pergunte ao usuário antes de continuar
-6. Ao concluir, grave o status `done` no `reconstruction-plan.md` pelo helper `write` do dono.
+6. Ao concluir, grave o status `done` no `reconstruction-plan.md` por edição direta da sessão dona ou pelo helper `write`.
 7. Informe:
 
 > "Tarefa [N] concluída: [nome]
@@ -265,7 +270,7 @@ Releia o plano de reconstrução. Retome o Modo Execução para a primeira taref
 
 ### Regra de fidelidade
 
-Implemente exatamente o que as specs dizem. Não invente comportamentos não documentados. Se uma spec estiver incompleta em algum ponto, sinalize como lacuna e aguarde instrução do usuário.
+Implemente exatamente o que as specs dizem. Não invente comportamentos não documentados. Se uma spec estiver incompleta em algum ponto, sinalize como lacuna e aguarde instrução do usuário. Os testes de `Testes primeiro:` derivam da spec e não são comportamento inventado.
 
 Antes de executar uma tarefa de UI, leia a seção `Fidelidade aos padrões do projeto` do `SKILL.md` irmão `reversa-coding`.
 Leia as fontes de UI disponíveis para o modo escolhido, mesmo em planos antigos cujo `Lê:` não as liste.

@@ -33,7 +33,7 @@ Wait for an explicit affirmative answer before you go on to the menu. An empty o
 
 Read `.reversa/context/surface.json` → `organization_suggestion`. Use the `granularity` field to pre-select the suggested option and the `rationale` field to show the reason.
 
-If `surface.json` does not have `organization_suggestion` filled in (the Scout did not run or failed), show the menu with no default and ask the user to choose manually, according to EC-01 of the organization spec.
+If `surface.json` does not have `organization_suggestion` filled in (the Scout did not run or failed), show the menu with no Scout suggestion, pre-select option 1 as `(recommended)`, and tell the user that there is no suggestion.
 
 Use exactly this format (language following `chat_language` from `state.json`, example below in English):
 
@@ -50,7 +50,7 @@ Reason: [organization_suggestion.rationale]
   [5] [marker] By features (the Scout lists the discovered features)
   [6] [marker] Custom
 
-Choice (Enter accepts the suggested one):
+Choice (a blank reply or "ok" accepts the pre-selected option):
 ```
 
 Where `[marker]` is `*` (asterisk) on the pre-selected option and a space on the others. Add `(suggested)` next to the pre-selected option.
@@ -68,10 +68,10 @@ Mapping of the 6 options to the `granularity` value:
 
 ### Accept the input
 
-- Enter without typing: accepts the pre-selected option.
+- A blank reply, or "ok": accepts the pre-selected option.
 - Number from 1 to 6: accepts the matching option.
 - Any other input: ask again without persisting anything.
-- Ctrl+C / ESC / cancellation: abort the execution and do not persist anything (EC-02).
+- A request to cancel: abort the execution and do not persist anything (EC-02).
 
 ### Option 6, custom
 
@@ -97,7 +97,7 @@ Wait for an explicit affirmative answer. A negative answer aborts without persis
 
 The detection is heuristic and best-effort: compare top-level subfolder names with the modules identified by the Scout (`module`), with URIs/routes (`endpoint`), with features (`feature`), etc. When the heuristic cannot decide clearly, do **not** show the warning (this avoids a false positive).
 
-## 4. Persist the decision (RNF-03, atomic write)
+## 4. Persist the decision (RNF-03, single write)
 
 Update `.reversa/config.toml`, section `[specs]`, with:
 
@@ -137,9 +137,9 @@ The names that Reversa uses for the feature folders follow `doc_language` from `
 - [ ] If there is an override in `config.user.toml` but `config.toml` is empty, show the RF-18 warning
 - [ ] Read `organization_suggestion` from `surface.json`
 - [ ] Show the menu with the suggestion pre-selected
-- [ ] Accept Enter, a number from 1 to 6, or cancellation
+- [ ] Accept a blank reply or "ok", a number from 1 to 6, or cancellation
 - [ ] If option 6, collect `custom_folders`
 - [ ] Detect a conflict with the structure on disk and ask for confirmation
-- [ ] Atomic write to `config.toml`
+- [ ] Single write of `config.toml`
 - [ ] Preserve `scout_suggestion` on re-runs with a partial section
 - [ ] Proceed to the Archaeologist

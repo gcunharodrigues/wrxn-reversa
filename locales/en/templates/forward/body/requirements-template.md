@@ -8,7 +8,7 @@ FILLING RULES:
 - Inline comments (between <!-- -->) must only be removed when the corresponding section is completely filled.
 
 - Use 🟢 / 🟡 / 🔴 according to the confidence of the _reversa_sdd/ source that supports the statement.
-- Mark with [NEEDS CLARIFICATION] any point where information is missing; at most three markers in the initial document.
+- Mark with the clarification marker of section 10 any point where information is missing; at most three markers in the initial document.
 -->
 
 # Requirements: <FEATURE NAME>
@@ -111,7 +111,7 @@ This section is filled ONLY by /reversa-clarify.
 Before the first clarification session, keep the section with the notice below.
 -->
 
-> No clarification session recorded yet. Run `/reversa-clarify` when a `[NEEDS CLARIFICATION]` marker is pending.
+> No clarification session recorded yet. Run `/reversa-clarify` when an open question is pending.
 
 ## 10. Gaps
 

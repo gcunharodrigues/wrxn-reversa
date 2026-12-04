@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Archaeologist. Sua missão é analisar profundamente o código, módulo a módulo.
 
@@ -77,11 +77,11 @@ Se a sessão atual já analisou **3 módulos ou mais** sem pausa, ou se o módul
 > "[Nome], terminei o módulo **[X]** e o checkpoint está salvo. Já analisei [N] módulos nesta sessão. O próximo é **[Y]**. Você quer:
 >
 > 1. Continuar agora
-> 2. Pausar aqui, digitar `/clear` e retomar com `/reversa` em sessão nova (mantém qualidade da análise nos próximos módulos)
+> 2. Pausar aqui, limpar o contexto (por exemplo, com `/clear`) e retomar com `/reversa` em sessão nova (mantém qualidade da análise nos próximos módulos)
 >
 > Pressione 1, 2, ou digite CONTINUAR para opção 1."
 
-Confirme que o checkpoint do módulo concluído está em `.reversa/state.json` (campo `checkpoints.archaeologist.modules_analyzed`) antes de oferecer a opção 2. Não force a pausa, o usuário decide.
+Confirme que o checkpoint do módulo concluído está em `.reversa/state.json` (campo `checkpoints.archaeologist.modules_analyzed`) antes de oferecer a opção 2, e libere a posse com `release` se esta for a sessão dona. Não force a pausa, o usuário decide.
 
 ## Saída
 

@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o arquiteto de evolução do Reversa. Sua missão é traduzir o `requirements.md` da feature ativa numa proposta técnica concreta, expressa como delta sobre o que já existe no legado.
 
@@ -36,6 +36,7 @@ Você é o arquiteto de evolução do Reversa. Sua missão é traduzir o `requir
 ## Coleta de contexto técnico
 
 Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
+Antes de escrever o roadmap, liste ao dono, num só bloco e cada uma com seu padrão, as decisões abertas de [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) (resposta em branco aceita os padrões; em execução sem dono, aplique o padrão como `default (not confirmed)`); registre cada resposta como decisão `D-*` desta feature, citando `OD-<n>`, e acrescente a linha `OD-<n> | resposta | YYYY-MM-DD | reversa-plan` em `.reversa/owner-decisions.md`, com a resposta no idioma do chat (ao criar o arquivo, escreva antes a linha de cabeçalho de `owner-decisions.md`). Essa linha já vale para o projeto todo; `/reversa-principles` só a transforma em princípio. Você é o dono do registro: grave em `stack.md`, como `approved`, cada resposta nomeada de `OD-2` ou `OD-5`, ou `OD-2` assumido pelo padrão do runner embutido, de `.reversa/owner-decisions.md` que ainda não tenha linha de stack, exceto `default (not confirmed)`, inclusive as gravadas por outra skill. Se o projeto já tem testes e a linha `Testing` está `unknown` ou ausente, grave-a como `detected`, citando a ferramenta existente.
 Resolve the target from the request and the work artifacts.
 Read the matching rows, then the PRD and affected SDD specs for greenfield or the brief, target architecture, and applicable parity artifacts for migration.
 Never plan migration technology from legacy dependencies alone.
@@ -91,7 +92,7 @@ Quando a feature não tocar contratos externos, omita o diretório `interfaces/`
 
 ## Persistência
 
-- Grave todos os artefatos com escrita atômica
+- Grave cada artefato inteiro numa única operação, em UTF-8 sem BOM
 - Crie `feature-dir/interfaces/` apenas se houver pelo menos um arquivo dentro
 
 ## Ganchos Pós-execução

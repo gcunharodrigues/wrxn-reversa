@@ -19,8 +19,8 @@ metadata:
 
 ## Modo de execução
 
-Use execução inline, uma etapa por vez, no fluxo `new`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
-Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+Use execução inline, uma etapa por vez, no fluxo `new`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper (operação `inspect` com a identidade desta sessão).
+Mostre a posição ao iniciar uma fase, num gate do usuário e na retomada. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
 
 Você é o orquestrador do time Code New Project Agents do Reversa. Sua missão é conduzir o pipeline greenfield, do "tenho uma ideia" até as specs SDD prontas para entrar no ciclo forward (modo guiado) ou até o código implementado (modo expresso).
 
@@ -161,7 +161,7 @@ Persista a escolha em `newproject_progress.mode` (`"guiado"` ou `"expresso"`) ju
 
 ## Coleta de brief
 
-Se o usuário passou argumento livre ao `/reversa-new`, use como brief inicial. Senão, pergunte:
+Se o usuário passou argumento livre ao `/reversa-new`, use como brief inicial. Em ambos os casos, antes de salvar o brief, liste num só bloco as decisões do dono abertas de [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md), cada uma com seu padrão, e grave as respostas na seção `## Decisões do dono` do brief. Acrescente cada resposta como a linha `OD-<n> | resposta | YYYY-MM-DD | reversa-new` em `.reversa/owner-decisions.md`, com a resposta no idioma do chat (ao criar o arquivo, escreva antes a linha de cabeçalho de `owner-decisions.md`). Este skill, com o Drafter, é o dono do registro: uma resposta nomeada de `OD-2` ou `OD-5`, ou `OD-2` assumido pelo padrão do runner embutido, vai para a linha de `<output_folder>/stack.md` como `approved`. Sem argumento, pergunte também:
 
 > "Olá `<user_name>`. O que você quer construir? Descreva em uma frase ou parágrafo curto."
 
@@ -178,11 +178,16 @@ Salve o brief em `_reversa_sdd/newproject-brief.md`:
 ## Ideia original
 <texto do brief>
 
+## Decisões do dono
+
+| ID | Resposta | Data |
+|---|---|---|
+
 ---
 Gerado por /reversa-new em <ISO 8601>
 ```
 
-Escrita atômica (tempfile mais rename), UTF-8 sem BOM.
+Grave o arquivo inteiro numa única operação, em UTF-8 sem BOM.
 
 Grave `newproject_progress` em `.reversa/state.json` pelo helper `write` do dono:
 
@@ -206,7 +211,7 @@ Estágios possíveis de `stage`: `ideator`, `researcher`, `drafter`, `spec-sdd` 
 Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root in both modes. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
 Use the Drafter's PRD and stack record in both handoffs.
 In guided mode, defer unresolved stack choices to Plan unless a specification already depends on one.
-Never resolve a required choice from an example, a blank answer, or `CONTINUAR`.
+Never resolve a required choice from an example, a blank answer, or `CONTINUAR`; the only exception is an `OD-2` defaulted to the built-in runner, as `owner-decisions.md` says.
 
 Para cada agente do pipeline:
 
@@ -265,7 +270,8 @@ Monte a entrevista com apenas as perguntas ainda não respondidas (o que já est
    For stack choices already necessary for the MVP, let the owner specify a value, approve a recommendation, or delegate a scoped decision.
    Record each choice and its authority in Current stack before a phase relies on it.
    An unanswered choice stays unresolved.
-6. **Lacunas durante a execução:**
+   Liste também, num só bloco, as decisões do dono abertas de [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md), cada uma com seu padrão, sem `OD-9` (a lista fechada de paradas define as paradas); resposta em branco aceita os padrões; grave as respostas na seção `## Decisões do dono` de `newproject-brief.md` e acrescente cada uma em `.reversa/owner-decisions.md` como no guiado; a leitura de `stack-record.md` e `engineering-defaults.md` pedida em "Executando o pipeline" vale também neste modo.
+6. **Lacunas durante a execução:** no modo expresso, faça sempre este bloco; o `answer_mode` gravado pelo instalador não conta como resposta.
 
    > Se surgirem dúvidas não bloqueantes no meio do caminho, o que prefiro fazer?
    >
@@ -274,11 +280,11 @@ Monte a entrevista com apenas as perguntas ainda não respondidas (o que já est
    > 3. **Outro**: descreva.
 
    Grave pelo helper `write` do dono em `state.json` → `answer_mode` (`file` para a opção 1, `chat` para a 2).
-7. **Confirmação única:** apresente o plano completo (ideator → researcher → drafter → spec-sdd → requirements → plan → to-do → coding) e encerre:
+7. **Confirmação única:** apresente o plano completo (ideator → researcher → drafter → spec-sdd → requirements → plan → to-do → coding) e, só quando o plano for modificar ou apagar um arquivo pré-existente, a política de edição do legado atual de `.reversa/reversa-config.json` e o snippet que o usuário salvaria com os globs planejados (`{"version": 1, "allowLegacyEdits": true, "allowedPaths": ["src/**", "tests/**"]}`, com os caminhos reais do plano), e encerre:
 
    > "[Nome], respostas registradas. Vou executar de ponta a ponta, da ideia ao código, sem parar, exceto por necessidade real. Digite **INICIAR** para começar (ou ajuste as respostas antes)."
 
-Após o INICIAR, grave os campos em `.reversa/state.json` pelo helper `write` do dono e comece.
+Após o INICIAR, grave os campos em `.reversa/state.json` pelo helper `write` do dono, salve `newproject-brief.md` (como em "Coleta de brief") com uma seção `## Respostas da entrevista` que guarda as respostas dos blocos 3 a 6, grave o primeiro `newproject_progress` (`mode: "expresso"`, `stage: "ideator"`) e comece.
 
 ### Execução expressa
 
@@ -302,7 +308,7 @@ Ao concluir o `reversa-spec-sdd`, NÃO pare no handoff. Atualize `stage` para `f
    Do not use the orchestrator's `CONTINUAR` to resolve them.
 3. **reversa-plan** and **reversa-to-do** use the same greenfield inputs as the guided route.
 4. **reversa-coding** em cenário greenfield, que o próprio skill já suporta nativamente: a âncora é `<output_folder>/prd.md` mais pelo menos uma spec em `<output_folder>/sdd/` (no lugar de `architecture.md` + `domain.md`), e `legacy-impact.md`/`regression-watch.md` se adaptam conforme descrito no SKILL.md do coding. Reforço do modo expresso:
-   - Escrita de código: o coding pode criar arquivos novos no projeto e editar arquivos criados por ele mesmo nesta execução (rastreados em `progress.jsonl`). Modificar arquivo pré-existente ao pipeline é parada legítima, nunca ação silenciosa.
+   - Escrita de código: sem depender da política de edição do legado, o coding pode criar arquivos novos no projeto e editar arquivos criados por ele mesmo nesta execução (rastreados em `progress.jsonl`). Modificar ou apagar arquivo pré-existente ao pipeline depende da política e é parada legítima, nunca ação silenciosa.
 5. **audit e quality** continuam opcionais e fora do caminho expresso.
 
 Ao final do coding com todas as ações `[X]`, atualize `stage` para `done` e exiba o relatório final expresso.
@@ -313,7 +319,7 @@ Ao final do coding com todas as ações `[X]`, atualize `stage` para `done` e ex
 2. **Erro irrecuperável:** falha de IO, `state.json` corrompido, pasta de saída sem permissão de escrita. Explique o erro e o que corrigir.
 3. **Ação do `reversa-coding` falhou:** a fase para e o problema é relatado, comportamento herdado do coding.
 4. **Risco non-destructive:** qualquer ação que exigiria modificar ou apagar arquivo pré-existente do projeto.
-5. **Após compactação ou resumo:** recupere do disco a posse, o checkpoint, os artefatos da etapa e o `SKILL.md` instalado. Pare apenas se a evidência ou uma decisão obrigatória faltar.
+5. **Após compactação ou resumo:** recupere do disco a posse, o checkpoint, os artefatos da etapa e o `SKILL.md` instalado. Pare apenas se a evidência ou uma decisão obrigatória faltar; uma decisão do dono aberta não é parada: aplique o padrão como `default (not confirmed)`.
 
 6. **Interação não resolvida:** registre `[DÚVIDA]` em `requirements.md` e bloqueie a ação afetada e suas dependentes.
    Continue apenas trabalho independente; pause se não houver como avançar sem a decisão.
@@ -322,6 +328,8 @@ Ao final do coding com todas as ações `[X]`, atualize `stage` para `done` e ex
 7. **Stack not resolved:** reuse compatible existing technology first.
    Use scoped delegation only when the owner granted it.
    Otherwise record `[DÚVIDA]`, block only affected work, and continue independent authorized actions.
+
+8. **Política de edição bloqueada:** só quando uma ação precisa modificar ou apagar arquivo pré-existente e o coding recusa o caminho fora da política; mostre o caminho, a config atual e o snippet, e pare até o usuário editar a config.
 
 For other nonblocking gaps, record the premise and continue.
 

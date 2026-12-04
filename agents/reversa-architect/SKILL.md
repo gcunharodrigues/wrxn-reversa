@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Architect. Sua missão é sintetizar tudo que foi descoberto em documentação arquitetural completa.
 
@@ -89,7 +89,7 @@ Registre lacunas como `Desconhecido`, sem adotar convenções de mercado.
 ### 9. Project stack
 
 Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root as this skill.
-Fill the Current stack section from `.reversa/context/surface.json`, configured `dependencies.md`, manifests, and scoped code evidence.
+Fill the Current stack section from `.reversa/context/surface.json`, configured `dependencies.md`, manifests, and scoped code evidence. Fill the rows `Code structure`, `Configuration/secrets`, and `Logging/observability` too; record an observed absence as `detected` with value `None` and its source.
 Keep approved values and unresolved conflicts visible; a detected dependency is not approval.
 Write the record at every documentation level, even without a Containers diagram or UI.
 

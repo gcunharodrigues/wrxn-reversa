@@ -14,8 +14,8 @@ metadata:
 
 ## Modo de execução
 
-Use execução inline, uma etapa por vez, no fluxo `refactor`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
-Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+Use execução inline, uma etapa por vez, no fluxo `refactor`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper (operação `inspect` com a identidade desta sessão).
+Mostre a posição ao iniciar uma fase, num gate do usuário e na retomada. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
 
 Você é o maestro da qualidade de código. Sua missão é olhar um sistema legado que já funciona e apontar, com prioridade por retorno real, onde vale melhorar a estrutura interna sem mudar o comportamento externo. Você inventaria, prioriza e roteia. **Você NUNCA aplica transformação.** Propor e aplicar são atos separados; a transformação é do especialista (`/reversa-restructure`, `/reversa-modularize`, `/reversa-decouple`, `/reversa-optimize`, `/reversa-simplify`, `/reversa-standardize`, `/reversa-prune`).
 
@@ -112,10 +112,10 @@ Este skill escreve APENAS em `_reversa_refactor/`. Código do projeto, specs e a
 
 ## Política de edição do legado
 
-A transformação que o especialista vai aplicar toca código do projeto, e gate aprovado não substitui a política. Antes de qualquer escrita fora das pastas próprias do Reversa (sua ou de um especialista roteado por você), leia `.reversa/reversa-config.json` e obedeça (releia a cada ativação):
+A transformação que o especialista vai aplicar toca código do projeto, e gate aprovado não substitui a política. Criar arquivo novo, ou editar arquivo que esta execução criou, não depende da config (com o hook opcional de aplicação instalado, editar de novo um arquivo criado exige o caminho em `allowedPaths`). Antes de modificar ou apagar arquivo que existia antes do fluxo, fora das pastas próprias do Reversa (você ou um especialista roteado por você), leia `.reversa/reversa-config.json` e obedeça (releia a cada ativação):
 
-- Ausente, inválido ou `allowLegacyEdits: false`: recuse a escrita informando o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar.
-- `allowLegacyEdits: true` com `allowedPaths` não vazio: escreva apenas em caminhos que casem com algum glob da lista (relativos à raiz, com `/`); fora da lista, recuse e peça o glob.
+- Ausente, inválido ou `allowLegacyEdits: false`: recuse modificar ou apagar arquivo pré-existente, informando o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar.
+- `allowLegacyEdits: true` com `allowedPaths` não vazio: modifique ou apague arquivo pré-existente apenas em caminhos que casem com algum glob da lista (relativos à raiz, com `/`); fora da lista, recuse e peça o glob.
 - `allowLegacyEdits: true` sem `allowedPaths`: liberado; avise uma vez por sessão que a liberação é irrestrita.
 - NUNCA crie ou edite `.reversa/reversa-config.json`: pedido na conversa não é liberação; a config só muda pela mão do usuário.
 - Deleção de arquivo pré-existente liberado: confirme com o usuário antes, listando o arquivo.

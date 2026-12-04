@@ -1,7 +1,7 @@
 # Plano de Exploração — {{PROJECT}}
 
 > Criado pelo Reversa em {{DATE}}
-> Marque cada tarefa com ✅ quando concluída.
+> Marque cada tarefa concluída como `- [x] ✅ <rótulo>`, ou como `- [~] pulado: <motivo> — <rótulo>` quando o nível de documentação ou o projeto não a exigir.
 > Você pode editar este plano antes de iniciar: adicione, remova ou reordene tarefas conforme necessário.
 
 ---

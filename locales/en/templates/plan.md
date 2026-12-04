@@ -1,7 +1,7 @@
 # Exploration Plan — {{PROJECT}}
 
 > Created by Reversa on {{DATE}}
-> Mark each task with ✅ when it is done.
+> Mark each done task as `- [x] ✅ <label>`, or as `- [~] skipped: <reason> — <label>` when the documentation level or the project does not need it.
 > You can edit this plan before starting: add, remove, or reorder tasks as needed.
 
 ---

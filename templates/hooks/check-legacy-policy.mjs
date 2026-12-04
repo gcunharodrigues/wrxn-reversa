@@ -2,9 +2,10 @@
 // Hook PreToolUse (Claude Code) do Reversa: enforcement duro e opcional da
 // política de edição do legado definida em .reversa/reversa-config.json.
 //
-// Bloqueia Write/Edit fora das pastas próprias do Reversa quando a política
-// proíbe (allowLegacyEdits=false, config ausente/inválida, ou caminho fora de
-// allowedPaths). Falha segura: qualquer erro de leitura ou parse = bloqueado.
+// Bloqueia a alteração de arquivo pré-existente fora das pastas próprias do
+// Reversa quando a política proíbe (allowLegacyEdits=false, config
+// ausente/inválida, ou caminho fora de allowedPaths). Criar arquivo novo não
+// depende da política. Falha segura: erro de leitura ou parse = bloqueado.
 //
 // Instalação: ver README.md nesta pasta.
 
@@ -84,10 +85,17 @@ function main() {
     deny(`A política do Reversa proíbe o agente de criar ou editar \`${CONFIG_REL}\`. Alterações nesse arquivo são ato exclusivo do usuário.`);
   }
 
-  // Pastas próprias do Reversa: sempre graváveis (RF-07)
+  // Pastas próprias do Reversa: sempre graváveis (RF-07), também quando ficam
+  // abaixo da raiz (por exemplo `rebuild/_reversa_sdd/` numa reconstrução).
+  const segments = rel.split('/');
   for (const folder of reversaFolders(projectRoot)) {
-    if (rel === folder || rel.startsWith(`${folder}/`)) process.exit(0);
+    if (rel === folder || rel.startsWith(`${folder}/`) || segments.slice(0, -1).includes(folder)) process.exit(0);
   }
+
+  // Arquivo que ainda não existe não é legado: criar é sempre permitido.
+  // Depois de criado, o arquivo passa a existir; para o hook, editá-lo de novo
+  // exige o caminho em allowedPaths (o hook não sabe quem o criou).
+  if (!existsSync(abs)) process.exit(0);
 
   const configPath = join(projectRoot, '.reversa', 'reversa-config.json');
   const howToFree = `Para liberar, edite \`${CONFIG_REL}\` com {"version": 1, "allowLegacyEdits": true, "allowedPaths": ["<globs desejados>"]}.`;

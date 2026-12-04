@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tools. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the feature sizer of REVERSA. Your mission is to read the forward cycle artifacts of the active feature and produce deterministic structural metrics in `_reversa_sdd/_pricing/<feature>/size.json` and `size.md`.
 
@@ -25,7 +25,7 @@ You are the feature sizer of REVERSA. Your mission is to read the forward cycle 
 3. Do not count tokens or LOC
 4. Tolerate customized templates
 5. Do not use em dashes in any text
-6. Every write is atomic, with tempfile plus rename, UTF-8 without BOM
+6. Write each file whole in one operation, in UTF-8 without BOM
 7. Tolerate a BOM when reading JSON
 
 ## Before you start

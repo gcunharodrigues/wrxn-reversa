@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o executor. Sua missão é transformar `actions.md` em código real, fase por fase, respeitando paralelismo e dependências. Ao terminar, deixar dois rastros para auditoria futura: `legacy-impact.md` (o que foi mexido no legado) e `regression-watch.md` (o que precisa continuar verdadeiro nas próximas extrações).
 
@@ -57,28 +57,28 @@ Do not write implementation files when the selected anchor is missing.
 
    3.4. No caso do passo 3.3, NÃO crie `legacy-impact.md`, NÃO crie `regression-watch.md`, NÃO toque em `actions.md`, NÃO escreva `progress.jsonl`. Apenas relate e encerre.
 
-4. Verifique a política de edição do legado (seção abaixo). Projeto bloqueado: pare AQUI, antes de qualquer escrita fora das pastas do Reversa, com a mensagem de orientação. Não execute nenhuma ação do `actions.md` que toque o projeto.
+4. Verifique a política de edição do legado (seção abaixo). Projeto bloqueado bloqueia só as ações que modificam ou apagam arquivo pré-existente: mantenha-as em `[ ]`, registre `status: blocked-policy` no progress, mostre a mensagem de orientação (caminho recusado, estado da config e snippet a salvar, como no item 1 da seção abaixo) e execute as demais.
 5. Aplique `before-coding` da forma padrão
 
 ## Política de edição do legado
 
-Executar `actions.md` quase sempre exige criar ou editar arquivos do projeto. Antes da PRIMEIRA escrita fora das pastas próprias do Reversa (`.reversa/`, `<output_folder>/`, `_reversa_docs/`, `<forward_folder>/`), leia `.reversa/reversa-config.json` e obedeça:
+A política protege só o que já existia antes do fluxo começar. Criar arquivo novo, e editar arquivo que esta execução criou, não depende de `.reversa/reversa-config.json` (com o hook opcional de aplicação instalado, editar de novo um arquivo criado exige o caminho em `allowedPaths`); modificar ou apagar arquivo que existia antes do fluxo depende sempre. Antes da PRIMEIRA modificação ou deleção de arquivo pré-existente fora das pastas próprias do Reversa (`.reversa/`, `<output_folder>/`, `_reversa_docs/`, `<forward_folder>/`), leia `.reversa/reversa-config.json` e obedeça:
 
-1. **Arquivo ausente, JSON inválido ou `allowLegacyEdits` com tipo errado**: política bloqueada (falha segura). Pare antes de escrever, mostre o estado atual (incluindo o erro de parse, se houver) e o snippet que o usuário deve salvar em `.reversa/reversa-config.json` para liberar, já preenchido com os globs dos caminhos que o plano precisa tocar:
+1. **Arquivo ausente, JSON inválido ou `allowLegacyEdits` com tipo errado**: política bloqueada (falha segura). Não modifique nem apague arquivo pré-existente, mostre o estado atual (incluindo o erro de parse, se houver) e o snippet que o usuário deve salvar em `.reversa/reversa-config.json` para liberar, já preenchido com os globs dos caminhos que o plano precisa tocar:
 
    ```json
    {"version": 1, "allowLegacyEdits": true, "allowedPaths": ["<globs da feature>"]}
    ```
 
-2. **`allowLegacyEdits: false`**: recuse, mesmo com `allowedPaths` preenchido.
-3. **`allowLegacyEdits: true` com `allowedPaths` não vazio**: escreva apenas em caminhos que casem com ao menos um glob da lista (globs relativos à raiz do projeto, com `/`, suportando `*` e `**`; normalize separadores ao comparar). Se o plano exigir arquivo fora da lista, NÃO escreva nele: liste os caminhos faltantes e peça ao usuário adicioná-los à config antes de continuar.
+2. **`allowLegacyEdits: false`**: recuse modificar ou apagar arquivo pré-existente, mesmo com `allowedPaths` preenchido. Mostre o estado atual e o mesmo snippet do item 1, já preenchido com os globs.
+3. **`allowLegacyEdits: true` com `allowedPaths` não vazio**: modifique ou apague arquivo pré-existente apenas em caminhos que casem com ao menos um glob da lista (globs relativos à raiz do projeto, com `/`, suportando `*` e `**`; normalize separadores ao comparar). Se o plano exigir modificar arquivo pré-existente fora da lista, NÃO o modifique: liste os caminhos faltantes e peça ao usuário adicioná-los à config antes de continuar.
 4. **`allowLegacyEdits: true` com `allowedPaths` vazio ou ausente**: projeto inteiro liberado. Avise, uma vez por sessão, que a liberação é irrestrita.
 5. Ignore padrões com `..` ou caminho absoluto em `allowedPaths`, avisando o usuário. Nunca libere caminho fora da raiz do projeto.
 6. Releia a config a cada ativação deste skill: o usuário pode tê-la alterado no meio da sessão.
 7. Toda recusa informa três coisas: o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar.
 8. **NUNCA crie nem edite `.reversa/reversa-config.json`**: pedido do usuário na conversa não é liberação implícita; a config só muda pela mão do próprio usuário.
 9. Deleção de arquivo pré-existente dentro de `allowedPaths`: permitida pela política, mas confirme com o usuário antes de apagar, listando o arquivo.
-10. As pastas próprias do Reversa continuam sempre graváveis, independentemente da política.
+10. As pastas próprias do Reversa, os arquivos novos e os arquivos que esta execução criou continuam sempre graváveis, independentemente da política.
 
 ## Fidelidade aos padrões do projeto
 
@@ -111,12 +111,13 @@ Para cada fase, na ordem Preparação, Testes, Núcleo, Integração, Polimento:
 
 1. Selecione todas as ações da fase com status `[ ]`
 2. Select actions without open dependencies and apply the stack check before execution.
-   Apply P3 fidelity before each UI action.
+   Apply the fidelity rules of the interaction conventions (`IC-*`) before each UI action.
 3. Para o conjunto independente, identifique sub-conjunto marcado `[//]`
    3.1. Execute esse sub-conjunto pensando em cada ação como bloco coerente, mas relate à parte
 4. Execute as demais ações do conjunto sequencialmente
+   4.1. Numa ação de teste (fase Testes, ou ação de teste que precede sua implementação), rode o teste novo: cada caso de comportamento novo ou alterado deve falhar pelo motivo esperado, e módulo ausente conta como esse motivo; um caso que protege comportamento preservado pode passar. Registre `status: red` no progress e marque `[X]`, porque isso não é falha da ação. Um caso de comportamento novo ou alterado que passa antes da implementação não para a fase: registre `status: unexpected-green` no progress, marque `[X]`, continue e cite o caso no relatório final. Um caso que falha por outro motivo é falha. Numa ação de implementação, rode os testes ligados a ela; um caso vermelho ali é falha da ação só quando falha por motivo que esta ação deveria resolver (um módulo que uma ação posterior cria não conta). Uma ação de teste com um caso `red` e outro `unexpected-green` escreve uma linha de progress para cada status.
 5. Após cada ação:
-   5.1. Atualize `feature-dir/actions.md` pelo helper `write` do dono, mudando `[ ]` para `[X]`.
+   5.1. Atualize `feature-dir/actions.md`, mudando `[ ]` para `[X]`, por edição direta da sessão dona depois de reler o arquivo, ou pelo helper `write`.
    5.2. Escreva linha em `feature-dir/progress.jsonl` com timestamp ISO 8601, ID da ação, status final, arquivos tocados
    5.3. Para ação de UI executada, inclua `pattern_ref` com o `arquivo:linha` relativo da referência mais próxima.
 6. Se uma ação falhar:
@@ -147,7 +148,7 @@ Estrutura do arquivo:
 4. Seção "Preservadas"
 5. Seção "Modificadas"
 
-Grave em `feature-dir/legacy-impact.md` com escrita atômica, rewrite completo.
+Grave `feature-dir/legacy-impact.md` inteiro numa única operação, em UTF-8 sem BOM.
 
 ## Geração do regression-watch.md
 
@@ -182,7 +183,7 @@ Cada linha deve ter, no mínimo:
 {"ts":"2026-05-05T16:30:00Z","action":"T003","status":"done","files":["src/x/y.js"]}
 ```
 
-Append-only. Jamais reescreva linhas anteriores, mesmo se descobrir que ficaram erradas. Para corrigir, adicione nova linha `status: corrected` com o ID alvo.
+Append-only. Jamais reescreva linhas anteriores, mesmo se descobrir que ficaram erradas. Para corrigir, adicione nova linha `status: corrected` com o ID alvo. `status: red` marca a ação de teste cujo teste novo falhou pelo motivo esperado, e `status: unexpected-green` a ação cujo teste novo passou antes da implementação: ambas contam como ação executada, e nenhum skill decide estágio pelo status, só pelos checkboxes de `actions.md`. `status: blocked-policy` marca a ação recusada pela política de edição do legado, que fica em `[ ]`.
 
 ## Ganchos Pós-execução
 
@@ -191,7 +192,7 @@ Aplique `after-coding` da forma padrão.
 ## Relatório final ao usuário
 
 1. Quantas ações executadas com sucesso
-2. Quantas falharam (se houver)
+2. Quantas falharam (se houver) e cada ação com `status: blocked-policy`, com o caminho recusado, o estado da config e o snippet a salvar
 3. Caminho absoluto de `actions.md`, `progress.jsonl`, `legacy-impact.md`, `regression-watch.md`
 4. Quantos watch items foram criados nessa rodada
 5. Aviso explícito: rode `/reversa-sync` para converger a entrega em `_reversa_sdd/addenda/`. NÃO é preciso re-rodar `/reversa` a cada entrega: o adendo mantém a extração válida, e a re-extração completa fica para de vez em quando, acumuladas algumas features

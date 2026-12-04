@@ -3,15 +3,19 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HOOK = fileURLToPath(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url));
 const root = mkdtempSync(join(tmpdir(), 'reversa-policy-'));
 
 // Returns true when the hook lets the write through.
-function allowed(file, config) {
+// The target is created first unless `fresh` is set: the policy protects files that already exist.
+function allowed(file, config, { fresh = false } = {}) {
   mkdirSync(join(root, '.reversa'), { recursive: true });
+  const target = join(root, file);
+  if (fresh) rmSync(target, { force: true });
+  else if (!file.startsWith('.reversa/')) { mkdirSync(dirname(target), { recursive: true }); writeFileSync(target, 'existing\n'); }
   const path = join(root, '.reversa', 'reversa-config.json');
   if (config === undefined) rmSync(path, { force: true });
   else writeFileSync(path, typeof config === 'string' ? config : JSON.stringify(config));
@@ -30,6 +34,15 @@ try {
   assert.ok(!allowed('src/a.js', { version: 1, allowLegacyEdits: false }));
   assert.ok(!allowed('.reversa/reversa-config.json', open([])));
   assert.ok(allowed('src/a.js', open([])));
+
+  // A file that does not exist yet is not legacy: creating it is always allowed.
+  assert.ok(allowed('src/new-file.js', undefined, { fresh: true }));
+  assert.ok(allowed('src/new-file.js', { version: 1, allowLegacyEdits: false }, { fresh: true }));
+  assert.ok(!allowed('src/new-file.js', { version: 1, allowLegacyEdits: false }));
+
+  // A Reversa folder below the root (a reconstruction folder) is writable too.
+  assert.ok(allowed('rebuild/_reversa_sdd/reconstruction-plan.md'));
+  assert.ok(!allowed('rebuild/src/config.js'));
 
   // `**/` matches zero or more folders, `*` stays inside one folder.
   assert.ok(allowed('src/a.js', open(['src/**/*.js'])));

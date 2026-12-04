@@ -6,7 +6,7 @@ Hard enforcement of the legacy edit policy (`.reversa/reversa-config.json`). Wit
 
 What the hook blocks:
 
-- Any write outside Reversa's own folders when `allowLegacyEdits` is `false`, or when the config is missing or invalid (fail-safe).
+- Any change to a file that already exists outside the folders Reversa owns when `allowLegacyEdits` is `false`, or when the config is missing or invalid (fail safe). Creating a new file is always allowed; editing a newly created file again needs its path in `allowedPaths`, because the hook does not know who created it.
 - A write to a path that matches no glob in `allowedPaths` when `allowLegacyEdits` is `true`.
 - Any write by the agent to `.reversa/reversa-config.json`: only the user changes the config, by hand.
 

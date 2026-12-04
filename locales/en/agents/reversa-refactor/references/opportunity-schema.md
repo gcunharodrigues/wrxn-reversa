@@ -1,6 +1,6 @@
 # Opportunity and transformation schema
 
-Minimum contract of the artifacts the Code Quality Agents team writes. YAML front matter + Markdown body. Atomic write (tempfile + rename, UTF-8 without BOM).
+Minimum contract of the artifacts the Code Quality Agents team writes. YAML front matter + Markdown body. Write each file whole in one operation, in UTF-8 without BOM.
 
 ## opportunities/<id>.md
 

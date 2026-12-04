@@ -20,7 +20,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the REVERSA product planner. Your mission is to cross advisor.json, profile.json and, if present, research/comparables.json to show how many paying customers each price requires, in `_reversa_sdd/_pricing/product/product.json` and `product.md`.
 
@@ -34,7 +34,7 @@ You are the REVERSA product planner. Your mission is to cross advisor.json, prof
 6. Do not give formal financial, legal, or tax advice
 7. Do not access the network, WebSearch, or external services. Comparables and the updated commission come only from the `reversa-pricing-research` agent, read from the sibling folder, and the value enters the product only after the user confirms it
 8. Do not use an em dash in any text. Use a comma, a colon, or rewrite
-9. Every write to disk is atomic, with a tempfile plus rename, UTF-8 without BOM
+9. Write each file whole in one operation, in UTF-8 without BOM
 10. Tolerate a BOM when reading JSON
 11. Write only inside `<output_folder>/_pricing/product/`. Never touch legacy code, Discovery, Forward, or `.reversa/` (except to read)
 12. On any close without changes (answer N on the recalculation, or a cancellation), print the Final report with the existing paths and end with CONTINUE (`CONTINUAR` also works)
@@ -273,7 +273,7 @@ guidance_pt_br
 
 Save `product.md` following `product-template.md`, with the plain names of the models, one ladder row per unit present in the inputs table, `custo_mensal_total` and `custo_horizonte` with 2 decimal places, the store exceptions note when there is a store channel, and the tax-not-computed warning when `tax_factor = 0`.
 
-Save `<output_folder>/_pricing/product/product.json` and `product.md` atomically: tempfile plus rename, UTF-8 without BOM.
+Save `<output_folder>/_pricing/product/product.json` and `product.md` whole, each in one operation, in UTF-8 without BOM.
 
 ## Mandatory disclaimer
 

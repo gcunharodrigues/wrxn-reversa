@@ -46,7 +46,7 @@ Check whether `.reversa/plan.md` already exists:
 
 **If the file does not exist** (manual installation):
 
-1. Quickly analyze the root folder structure (exclude: `node_modules`, `.git`, `.reversa`, `_reversa_sdd`, `dist`, `build`, `coverage`, `__pycache__`)
+1. Quickly analyze the root folder structure (exclude: `node_modules`, `.git`, `.reversa`, `_reversa_sdd`, `dist`, `build`, `coverage`, `__pycache__`, `.agents`, `.claude`, `.codex`, `.kiro`, `.omp`, every `_reversa_*` folder, and every path listed in `state.json#created_files`)
 2. Identify the main modules and components
 3. Create `.reversa/plan.md` through the `write` helper with the tasks structured by phase (use the default plan template, adapting phase 2 with the real modules identified)
 4. Present the plan and ask: "Is the plan approved, or do you want to adjust something?"

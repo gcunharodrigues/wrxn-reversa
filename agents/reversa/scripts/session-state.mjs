@@ -265,12 +265,16 @@ function writeControl(root, state, req) {
     if (before) parseObject(before, 'invalid_state', req.path);
     if (req.path === STATE) {
       if (Object.hasOwn(after, 'active')) refuse('invalid_request', { path: STATE });
-      after = { ...state, ...after };
+      // `checkpoints` merges key by key, so one agent's entry does not need the others resent.
+      const checkpoints = object(state.checkpoints) && object(after.checkpoints)
+        ? { checkpoints: { ...state.checkpoints, ...after.checkpoints } } : {};
+      after = { ...state, ...after, ...checkpoints };
     }
     after = json(after);
   } else if (typeof after !== 'string') refuse('invalid_request', { path: req.path });
   replace(safePath(root, req.path, { createParents: true }), after);
-  return { path: req.path, sha256: digest(after) };
+  // stateHash lets the caller chain the next state write without an `inspect`.
+  return { path: req.path, sha256: digest(after), stateHash: req.path === STATE ? digest(after) : hash(bytes(safePath(root, STATE))) };
 }
 
 function snapshotEntries(root, target, state, entries, output, seen) {
@@ -427,8 +431,9 @@ function mutate(root, req) {
       }
     }
     if (active) active.owner.heartbeat_at = iso();
-    replace(safePath(root, STATE), json(state));
-    return result(active, identity, fields);
+    const saved = json(state);
+    replace(safePath(root, STATE), saved);
+    return result(active, identity, { ...fields, stateHash: digest(saved) });
   } finally { unlock(); }
 }
 

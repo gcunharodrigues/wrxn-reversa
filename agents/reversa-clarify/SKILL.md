@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o esclarecedor. Sua missão é descobrir o que falta saber antes do plano e devolver as respostas ao `requirements.md` da feature ativa.
 
@@ -54,7 +54,7 @@ Você é o esclarecedor. Sua missão é descobrir o que falta saber antes do pla
 9. Internacionalização e localização
 10. Falhas e recuperação
 11. Compatibilidade com o legado mapeado em `_reversa_sdd/`
-12. Required stack decisions: use the stack reference from the same installed skills root; ask only about unresolved choices in the selected scope.
+12. Required stack decisions: use the stack reference from the same installed skills root; ask only about unresolved choices in the selected scope. Never ask the owner decisions of `owner-decisions.md`: leave `OD-2` (test tool) and `OD-5` (settings and secrets) to the record owner, `/reversa-plan`, and say so in the final report.
 
 ## Apresentação ao usuário
 
@@ -88,7 +88,7 @@ Aguarde o usuário responder. Se ele responder apenas algumas, prossiga apenas c
 
 ## Persistência
 
-- Grave o `requirements.md` modificado de forma atômica
+- Grave o `requirements.md` modificado inteiro numa única operação, em UTF-8 sem BOM
 - A seção `## Esclarecimentos` deve ficar logo antes de `## Lacunas`
 
 ## Ganchos Pós-execução

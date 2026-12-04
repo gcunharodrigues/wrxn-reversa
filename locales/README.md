@@ -50,7 +50,8 @@ Example: `Type **CONTINUE** (\`CONTINUAR\` also works) to proceed.`
 - JSON, YAML, and TOML keys, and the values stored in state files (`"phase": "reconhecimento"`, `"doc_level": "essencial"`, `"status": "bloqueado"`).
 - Identifier formats and prefixes (`RF-XX`, `RNF-`, `BR-MIGRAR-XXX`, `BR-DESCARTAR-XXX`, `BR-HUMANA-XXX`, `E001`, `Q-NNN`, `CHG-NNN`, `AMB-XXX`).
 - Migration classification values tied to those identifiers: `MIGRAR`, `DESCARTAR`, `DECISÃO HUMANA`.
-- Protocol headers and helper strings: `REVERSA-DELEGAÇÃO v1`, `REVERSA-RETORNO v1`, `· aguardando sua resposta`.
+- Protocol headers: `REVERSA-DELEGAÇÃO v1`, `REVERSA-RETORNO v1`.
+- The position header has a display form per language (`· waiting for your reply`, `· aguardando sua resposta`); the optional recovery hook always prints the Portuguese form.
 - Emoji markers (`🟢`, `🟡`, `🔴`, `⚠️`, `🛑`, `✅`, `🧭`).
 
 ### C. Markers and headings written into project artifacts: write English, read both
@@ -132,6 +133,12 @@ Every overlay must use exactly these forms.
 | stage values `vazio`, `coding-em-progresso`, `sequencial` | unchanged | B |
 | `EXECUTAR: <comando>` | `EXECUTE: <command>` | C |
 | `**Resposta:**`, `## Pergunta N`, `✅ Respondida` | `**Answer:**`, `## Question N`, `✅ Answered` | C |
+| `[Revisão cruzada]` (old form `[Revisão Codex]` still read) | `[Cross-review]` (old form `[Codex Review]` still read) | C |
+| `default (not confirmed)` in `.reversa/owner-decisions.md` | unchanged | B |
+| `status: red`, `status: unexpected-green`, `status: blocked-policy` in `progress.jsonl` | unchanged | B |
+| plan mark `- [~] pulado: <motivo> — <rótulo>` | `- [~] skipped: <reason> — <label>` | C |
+| `## Respostas da entrevista` | `## Interview answers` | C |
+| `**Decisão do dono.** OD-<n>` | `**Owner decision.** OD-<n>` | C |
 | `Restrição técnica declarada` | `Declared technical constraint` | C |
 | interaction status `preservado`, `desvio aprovado` | `preserved`, `approved deviation` | C |
 | verdicts `Aprovado`, `Aprovado com ressalvas`, `Reprovado` | `Approved`, `Approved with reservations`, `Rejected` | C |

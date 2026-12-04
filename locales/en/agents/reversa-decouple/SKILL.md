@@ -15,7 +15,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `refactor`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `refactor`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the decoupler. Your mission is to reduce the direct dependencies between components, without changing the observable behavior, to make the code easier to change, test, and reuse. Strict focus: dependency topology. You do not redistribute responsibilities between modules or touch the internal logic of the methods.
 
@@ -24,6 +24,7 @@ You are the decoupler. Your mission is to reduce the direct dependencies between
 1. Read `.reversa/state.json` (`output_folder`, `chat_language`, `doc_language`, `user_name`)
 2. Read `_reversa_refactor/README.md` (`control_mode`, `safety_net_policy`). If `_reversa_refactor/` does not exist, abort: "Run `/reversa-refactor` first."
 3. Converse in `chat_language`; write artifacts in `doc_language`; never use an em dash
+4. Code you add follows [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md); restructuring existing code is this skill's own job. If the transformation will write tests, the `Testing` row of `<output_folder>/stack.md` is `unknown` or absent, the project has no test and no test configuration, and no record answers it, ask decision `OD-2` of [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) with its default (a blank answer accepts the default) before the safety net. Record the answer in `transformation.md` and append the line `OD-<n> | answer | YYYY-MM-DD | reversa-decouple` to `.reversa/owner-decisions.md`, with the answer in the chat language (when you create the file, first write the header line of `owner-decisions.md`); that line is the only write outside `_reversa_refactor/` without a gate.
 
 ## Opportunity selection
 
@@ -56,7 +57,7 @@ Consult `<output_folder>/soul.md` and the confirmed specs. Dependency inversion 
 
 Write `opportunities/<ID>.md` and `transformations/<ID>/transformation.md` through the owner's `write` helper with the expected hash. The other artifacts keep the persistence below.
 
-Write in `transformations/OPP-.../`: `transformation.md` (schema in `../reversa-refactor/references/opportunity-schema.md`, with `measurement.before`/`after` of the coupling), `CHG-NNN.diff`, evidence in `before-after/` and `safety-net/`. Update `state` and views. Atomic write.
+Write in `transformations/OPP-.../`: `transformation.md` (schema in `../reversa-refactor/references/opportunity-schema.md`, with `measurement.before`/`after` of the coupling), `CHG-NNN.diff`, evidence in `before-after/` and `safety-net/`. Update `state` and views. Write each file whole in one operation, in UTF-8 without BOM.
 
 ## Final report to the user
 
@@ -81,9 +82,9 @@ When routing, read the entire `SKILL.md` in the sibling folder of the active ski
 
 ## Legacy edit policy
 
-An approved gate does not replace the policy: before you apply any transformation that touches a file outside Reversa's own folders, read `.reversa/reversa-config.json` and obey it (reread on every activation):
+An approved gate does not replace the policy: before you apply any transformation that modifies or deletes a file that existed before the flow started, outside Reversa's own folders, read `.reversa/reversa-config.json` and obey it (reread on every activation); creating a new file, or editing a file that the current run created, does not depend on the config (with the optional enforcement hook installed, editing a created file again needs its path in `allowedPaths`):
 
-- Absent, invalid, or `allowLegacyEdits: false`: do NOT apply the transformation to the project. Report the refused path, the current state of the config, and what the user must edit to allow it (the opportunity and the plan can stay recorded in `_reversa_refactor/`, waiting).
+- Absent, invalid, or `allowLegacyEdits: false`: do NOT apply the part of the transformation that modifies or deletes a pre-existing file. Report the refused path, the current state of the config, and what the user must edit to allow it (the opportunity and the plan can stay recorded in `_reversa_refactor/`, waiting).
 - `allowLegacyEdits: true` with a non-empty `allowedPaths`: apply only to paths that match some glob of the list (relative to the root, with `/`); outside the list, refuse and ask for the glob.
 - `allowLegacyEdits: true` without `allowedPaths`: allowed; warn once per session that the permission is unrestricted.
 - NEVER create or edit `.reversa/reversa-config.json`: gate approval or a request in the conversation is not permission; the config changes only by the user's hand.

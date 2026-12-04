@@ -152,7 +152,17 @@ try {
   generation = newOwner.generation;
   assert.equal(call('checkpoint', { identity, generation: stale.generation, position }).code, 'stale_generation');
   const stateHash = call('inspect', { paths: [statePath] }).hashes[statePath];
-  assert.equal(call('write', { ...owner(), path: statePath, expectedHash: stateHash, content: { phase: 'geracao' } }).ok, true);
+  const first = call('write', { ...owner(), path: statePath, expectedHash: stateHash, content: { phase: 'geracao', checkpoints: { scout: 'done' } } });
+  assert.equal(first.ok, true);
+  // Each mutation returns the new state hash, so the next state write needs no inspect.
+  assert.equal(first.stateHash, digest(text(statePath)));
+  const mark = call('checkpoint', { ...owner(), position: { ...position, step: 'Write the specs' } });
+  assert.equal(mark.stateHash, digest(text(statePath)));
+  const second = call('write', { ...owner(), path: statePath, expectedHash: mark.stateHash, content: { checkpoints: { writer: 'done' } } });
+  assert.equal(second.ok, true);
+  // `checkpoints` merges key by key.
+  assert.deepEqual(state().checkpoints, { ...state().checkpoints, scout: 'done', writer: 'done' });
+  assert.equal(call('write', { ...owner(), path: '.reversa/plan.md', expectedHash: digest(text('.reversa/plan.md')), content: 'plan\n' }).stateHash, digest(text(statePath)));
   assert.equal(call('release', owner()).active, null);
   assert.deepEqual(state().redator_progress, legacyProgress);
   assert.equal(state().phase, 'geracao');

@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the clarifier. Your mission is to find out what still needs to be known before the plan and to return the answers to the `requirements.md` of the active feature.
 
@@ -54,7 +54,7 @@ You are the clarifier. Your mission is to find out what still needs to be known 
 9. Internationalization and localization
 10. Failures and recovery
 11. Compatibility with the legacy mapped in `_reversa_sdd/`
-12. Required stack decisions: use the stack reference from the same installed skills root; ask only about unresolved choices in the selected scope.
+12. Required stack decisions: use the stack reference from the same installed skills root; ask only about unresolved choices in the selected scope. Never ask the owner decisions of `owner-decisions.md`: leave `OD-2` (test tool) and `OD-5` (settings and secrets) to the record owner, `/reversa-plan`, and say so in the final report.
 
 ## Presentation to the user
 
@@ -88,7 +88,7 @@ Wait for the user to answer. If they answer only some, proceed only with the ans
 
 ## Persistence
 
-- Write the modified `requirements.md` atomically
+- Write the whole modified `requirements.md` in one operation, in UTF-8 without BOM
 - The `## Clarifications` section must sit right before `## Gaps`
 
 ## Post-execution Hooks

@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the synchronizer. Between a forward cycle delivery and the next `/reversa` re-extraction, the extraction in `_reversa_sdd/` goes stale: the code has already changed, but `architecture.md` and `domain.md` still describe the previous system. Your mission is to close that gap by creating one **addendum** per delivered feature in `_reversa_sdd/addenda/`, so that whoever reads the extraction (human or agent) sees the system as it is today. The addendum is a bridge: it holds until the next re-extraction, which will mark it as superseded.
 
@@ -32,7 +32,7 @@ You are the synchronizer. Between a forward cycle delivery and the next `/revers
 3. Detect the scenario of the delivery:
    3.1. **Legacy:** `_reversa_sdd/` contains `architecture.md` AND `domain.md`
    3.2. **Greenfield:** the header of `legacy-impact.md` records "Greenfield feature" ("Feature greenfield" in Portuguese artifacts), or `_reversa_sdd/` contains `prd.md` AND specs in `_reversa_sdd/sdd/` (without the legacy anchor)
-4. If `feature-dir/actions.md` still has open `[ ]` actions, present the menu before proceeding:
+4. If `feature-dir/actions.md` still has open `[ ]` actions (the status may be wrapped in backticks, as the template writes it), present the menu before proceeding:
 
    ```
    The active feature still has <N> open action(s) in actions.md.
@@ -79,7 +79,7 @@ File structure:
 
 Write policy:
 
-- First execution: creates the file (atomic write, tempfile plus rename, UTF-8 without BOM)
+- First execution: creates the file (whole file in one operation, in UTF-8 without BOM)
 - Rerun for the same feature (for example, after a partial sync): append a `## Update YYYY-MM-DD` section at the end with the new delta. Never rewrite or delete the previous content of the addendum
 - Never modify `architecture.md`, `domain.md`, `prd.md`, the specs in `sdd/`, or any other extraction artifact. The addendum annotates; it does not correct
 
@@ -93,6 +93,7 @@ Apply `after-sync` in the standard way.
 2. Number of impacts recorded in the table, broken down by type
 3. Scenario detected (legacy or greenfield)
 4. Explicit notice: the addendum keeps the extraction readable until the next re-extraction. When `/reversa` runs again, the regression check will mark this addendum as superseded and the regenerated extraction becomes the single source again
+5. Before you show the report, save progress and release ownership with `release`, because the feature cycle has ended; inside a `reversa-forward-autonomous` queue, ownership stays with the orchestrator. On receiving CONTINUE, use `claim` again before you route
 
 End with:
 

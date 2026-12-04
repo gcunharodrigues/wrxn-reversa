@@ -37,7 +37,7 @@ REGRAS DE PREENCHIMENTO:
 
 ## Fase 2, Testes
 
-<!-- Testes que precisam existir antes ou logo após o núcleo. Omitir se a equipe não pratica TDD. -->
+<!-- TDD é o padrão para código novo: o teste de cada comportamento novo ou alterado vem antes do núcleo. Omitir só com decisão registrada do dono. -->
 
 | ID | Descrição | Dependências | Paralelismo | Arquivo alvo | Confidência | Status |
 |----|-----------|--------------|-------------|--------------|-------------|--------|

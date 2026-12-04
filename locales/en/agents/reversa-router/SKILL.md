@@ -46,7 +46,7 @@ Summarize in up to 5 lines what exists and what is in progress.
 
 1. With an explicit request, match it against the "Flows" table. A request to create or change code in a project with an anchor goes to F4, F6, F7, or F8, never straight to the code.
 2. With no request, or with "what do I do now": propose continuing what is in progress (Step 1). If there is more than one, list them in a menu.
-3. Nothing in progress and no request: show F1, F2, F3, F4, F8, and F9 on one line each and ask.
+3. Nothing in progress and no request: if code exists, no anchor exists, and `phase` is null in `.reversa/state.json`, recommend F1 in the Step 4 format, without a menu. In every other case, show F1, F2, F3, F4, F8, and F9 on one line each and ask.
 
 ## Step 3: preconditions
 
@@ -65,7 +65,7 @@ If the entry point requires an artifact that does not exist, route first to the 
 
 Redo the situation map and confirm that the destination still meets the preconditions. Do not choose a flow, feature, or pending approval for the user.
 
-1. If the next one is a model-invoked entry point (`reversa`, `reversa-autonomous`, `reversa-brainstorm`, `reversa-new`, `reversa-forward`, `reversa-forward-autonomous`, `reversa-debugger`, `reversa-refactor`, `reversa-migrate`, `reversa-docs`, `reversa-pricing`, `impeccable`): invoke it through the engine's skills tool (Claude Code: Skill tool; Codex: `$name`; OMP: `skill://name`). Without that tool, read the `SKILL.md` per rule 2.
+1. If the next one is a model-invoked entry point (`reversa`, `reversa-autonomous`, `reversa-brainstorm`, `reversa-new`, `reversa-forward`, `reversa-forward-autonomous`, `reversa-debugger`, `reversa-refactor`, `reversa-migrate`, `reversa-docs`, `reversa-pricing`, `impeccable`): activate it the way your harness activates skills or commands; without that mechanism, read the `SKILL.md` per rule 2.
 2. If it is a user-invoked skill (any other): read the `SKILL.md` per rule 2 and follow it.
 3. The routed skill takes over the conversation. You only come back if the user asks for `/reversa-router` again.
 
@@ -87,7 +87,7 @@ State: `state.json#newproject_progress`. Exit: guided F4; express `/reversa-sync
 requirements → clarify? (if there is `[NEEDS CLARIFICATION]`; `[DÚVIDA]` in Portuguese artifacts) → plan → to-do → audit? → quality? → coding → add?* → sync?
 State: `active-requirements.json`, `_reversa_forward/<NNN>-*/` (`progress.jsonl`, `legacy-impact.md`, `regression-watch.md`). Exit: new feature (F4), `/reversa-resume` for a paused one, F13 per feature, F1 from time to time (re-extraction).
 
-**F5 Non-stop queue.** Entry `/reversa-forward-autonomous`. Requires specs and an edit policy that allows edits, if the queue reaches coding.
+**F5 Non-stop queue.** Entry `/reversa-forward-autonomous`. Requires specs; an edit policy that allows edits is needed only to change existing files.
 interview → pre-check → START → for each feature, the F4 chain up to the target (sync, coding, or to-do), with clarify skipped and audit/quality off by default.
 State: `.reversa/forward-autonomous.json`. Exit: final report.
 
@@ -135,8 +135,8 @@ State: `PRODUCT.md`, `DESIGN.md`.
 
 1. Flow in a single session: the orchestrator reads each phase in the current context. After compaction, the phase instructions are gone; reread the state and the phase's `SKILL.md` (rule 3).
 2. Phase delegated to a subagent or to another agent: the delegation message carries the path of the `SKILL.md`, the active feature or context, the state files, and where it may write. The receiver reads the `SKILL.md`; when the work returns, redo Step 1 from the disk.
-3. 🛑 checkpoints stay in the session that talks with the user. Do not delegate a phase with 🛑.
-4. Never run in parallel two phases that write the same state (`state.json`, `active-requirements.json`, the same feature folder). Different features in parallel require separate worktrees.
+3. 🛑 checkpoints stay in the session that talks with the user. Do not delegate the 🛑 decision itself; the rest of the phase may be delegated under the delegation contract.
+4. Never run in parallel two phases that write the same state (`state.json`, `active-requirements.json`, the same feature folder). Different features in parallel require separate checkouts.
 5. Parallelism already provided for by Reversa: the lenses of `/reversa-depth-inspection` and the debaters of `/reversa-debugger-debate`, with explicit consent for an external harness.
 
 ## Absolute rule

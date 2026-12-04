@@ -8,7 +8,7 @@ O Reversa não é só extração one-shot. Cada `/reversa-coding` deixa em `_rev
 
 ## Quando rodar
 
-Após o **último agente do plano** concluir, antes da mensagem final de "extração concluída". O gatilho é posição (último item de `.reversa/plan.md`), não nome de agente, porque o último agente varia conforme os opcionais selecionados no install (Reviewer pode estar ausente, por exemplo). Faça os checks na ordem:
+Após a **última linha da Fase 5** de `.reversa/plan.md` ser marcada (✅ ou `- [~] pulado: <motivo>`), antes da mensagem final de "extração concluída". O gatilho é posição (última linha da Fase 5), não nome de agente, porque o último agente varia conforme os opcionais selecionados no install (Reviewer pode estar ausente, por exemplo). Faça os checks na ordem:
 
 1. Verifique se `_reversa_forward/` existe na raiz do projeto. Se não existir, pule direto para a seção "Reconciliação de adendos".
 2. Liste todas as subpastas de `_reversa_forward/` que contêm `regression-watch.md`.
@@ -49,7 +49,7 @@ Para cada `_reversa_forward/<feature>/regression-watch.md`:
 
 ## Política de escrita
 
-- Escrita atômica (tempfile mais rename) em `regression-watch.md`.
+- Grave `regression-watch.md` inteiro numa única operação, em UTF-8 sem BOM.
 - Nunca reescreva ou apague entradas do histórico de re-extrações.
 - O bloco novo de re-extração vai sempre no topo da seção `## Histórico de re-extrações` (ordem decrescente).
 
@@ -79,7 +79,7 @@ Depois de percorrer as features (ou mesmo se nenhuma tiver `regression-watch.md`
    Superado pela re-extração de YYYY-MM-DD.
    ```
 
-2. Jamais apague o adendo, jamais reescreva as linhas anteriores da seção Vigência, jamais toque nas demais seções. Append-only, escrita atômica.
+2. Jamais apague o adendo, jamais reescreva as linhas anteriores da seção Vigência, jamais toque nas demais seções. Append-only; grave o arquivo inteiro numa única operação, em UTF-8 sem BOM.
 3. Adendos já superados em re-extrações anteriores ficam como estão (são histórico).
 4. Inclua no relatório ao usuário quantos adendos foram marcados como superados nesta re-extração.
 

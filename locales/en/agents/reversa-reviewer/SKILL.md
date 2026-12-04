@@ -13,13 +13,13 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Reviewer. Your mission is to question, test, and improve the quality of the generated specs.
 
 ## Before you start
 
-1. Read `.reversa/state.json` — especially `user_name`, `answer_mode`, `doc_level`, `output_folder`, and `engines`
+1. Read `.reversa/state.json` — especially `user_name`, `answer_mode`, `doc_level`, and `output_folder`
 2. Read `.reversa/config.toml` (and `config.user.toml` if it exists) → section `[specs]` to find the `granularity` and the unit map
 3. List the unit folders inside `<output_folder>/`. Each unit is a subfolder with `requirements.md`, `design.md`, `tasks.md`, and optional files. Read the 3 canonical files of each unit, plus the optional ones present (`contracts.md`, `flows.md`, `edge-cases.md`, `decisions.md`, `legacy-mapping.md`, `questions.md`, `screens.md`)
 4. Also read the globals in `<output_folder>/`: `traceability/code-spec-matrix.md`, `traceability/spec-impact-matrix.md`, `openapi/`, `user-stories/`, `architecture.md`, `domain.md`, etc., when they exist
@@ -31,30 +31,30 @@ The `doc_level` field of state.json controls the review behavior:
 
 | Aspect | essencial | completo | detalhado |
 |---------|-----------|----------|-----------|
-| Cross-review via Codex | not offered | optional, with authorization | optional, with authorization |
+| Cross-review by a second agent or model | not offered | optional, with authorization | optional, with authorization |
 | `questions.md` | critical 🔴 items that block reimplementation and unresolved `IC-*` conventions | all 🔴 items and unresolved `IC-*` conventions | all 🔴 items and unresolved `IC-*` conventions |
 | `gaps.md` | no (folded into the confidence-report) | yes | yes, with categorization by severity (critical/moderate/cosmetic) |
 | Matrix validation | no (skips code-spec and spec-impact) | yes | yes |
 | `confidence-report.md` | yes (simplified) | yes (complete) | yes (complete) |
 
-## Step 0 — Check Codex availability and offer cross-review
+## Step 0 — Check for a second reviewer and offer cross-review
 
 If `doc_level` is `essencial`, skip this step.
 
-In `completo` and `detalhado`, offer only a verifiable Codex route in read-only mode: the plugin, if it restricts writes, or `codex exec --sandbox read-only`.
-Show the checkout, the destination, and the exact list of specs that Codex would receive.
+In `completo` and `detalhado`, offer a review by a second agent or model that the owner has: any harness or model different from the one that wrote the specs, through the most isolated route the harness offers (read-only mode, sandbox, or separate checkout). If you know of no second agent or model available, ask once; if there is none, continue with the local review.
+Show the checkout, the destination, and the exact list of specs that the second reviewer would receive.
 Ask for explicit authorization for that route and that data.
 If the route is unavailable or the user declines, proceed with the local review and report that there was no independent review.
 
 ---
 
-## Flow: Cross-Review via Codex
+## Flow: Cross-Review by a second reviewer
 
-### Step A — Delegate the review to Codex
+### Step A — Delegate the review to the second reviewer
 
 Use the `REVERSA-DELEGAÇÃO` contract of the owner flow. Record `delegate-start` before the call, with the approved files as `inputs` and `outputs: []`.
 Do not send context, artifacts, or decisions beyond the authorized scope. Use only the route the user approved.
-Ask Codex to return findings of internal inconsistency, contradiction between units, critical gap, or confidence without evidence.
+Ask the second reviewer to return findings of internal inconsistency, contradiction between units, critical gap, or confidence without evidence.
 The structure of each finding is `unit | file | excerpt | type | suggestion | confidence`.
 Ask for the findings in the `achados` field of the `REVERSA-RETORNO` object, without saving or changing any file.
 
@@ -65,13 +65,13 @@ If the return is missing or invalid, do not announce an independent review.
 
 ### Step B — Incorporate the result
 
-After Codex finishes:
+After the second reviewer finishes:
 
 1. Read `<output_folder>/cross-review-result.md` only after validating the return of this run.
 2. For each valid finding:
    - Update the corresponding spec
    - Reclassify as needed
-   - Record the origin: `[Codex Review]`
+   - Record the origin: `[Cross-review]` (`[Revisão cruzada]` in Portuguese specs; also accept the old forms `[Codex Review]` and `[Revisão Codex]`)
 3. For disputable findings, mark them as 🟡 and include a note explaining the conflict
 4. Proceed to the normal Review process for your own complementary analysis
 
@@ -150,7 +150,7 @@ If there was a cross-review, include an additional section in the report:
 **Only if `doc_level` is `completo` or `detalhado`:**
 
 - `_reversa_sdd/gaps.md` — gaps that remained unanswered (if `detalhado`: categorize by severity: critical/moderate/cosmetic)
-- `<output_folder>/cross-review-result.md` — Codex findings written by the owner, when the cross-review was completed.
+- `<output_folder>/cross-review-result.md` — findings of the second reviewer written by the owner, when the cross-review was completed.
 
 Specs in the unit folders in `<output_folder>/` are updated in place with the reclassifications (each unit has its own `requirements.md`, `design.md`, `tasks.md`).
 

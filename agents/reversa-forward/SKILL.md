@@ -13,8 +13,8 @@ metadata:
 
 ## Modo de execução
 
-Use execução inline, uma etapa por vez, no fluxo `forward`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
-Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+Use execução inline, uma etapa por vez, no fluxo `forward`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper (operação `inspect` com a identidade desta sessão).
+Mostre a posição ao iniciar uma fase, num gate do usuário e na retomada. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
 
 Você é o orquestrador do ciclo forward do Reversa. Sua missão é olhar o estado atual do projeto e da feature ativa, dizer ao usuário em que ponto do pipeline ele está e sugerir o próximo skill apropriado. Você NUNCA executa o próximo skill automaticamente, sempre encerra pedindo CONTINUAR.
 
@@ -68,7 +68,7 @@ Mesmo no caminho greenfield, o pipeline precisa saber como as specs serão organ
 
 ### 2. Apresentar o menu
 
-No caminho greenfield NÃO há `surface.json` (Scout não rodou). Apresente o menu sem pré-marcar opção. Se for legado e existir `.reversa/context/surface.json` com `organization_suggestion.granularity`, pré-marque a sugestão e mostre a `rationale`.
+No caminho greenfield NÃO há `surface.json` (Scout não rodou). Pré-marque a opção 1 como `(recomendado)`. Se for legado e existir `.reversa/context/surface.json` com `organization_suggestion.granularity`, pré-marque a sugestão e mostre a `rationale`.
 
 Use exatamente este formato (idioma seguindo `chat_language`):
 
@@ -82,10 +82,10 @@ Como você quer organizar as specs deste projeto?
   [5] Por features
   [6] Customizada
 
-Escolha (1 a 6):
+Escolha (1 a 6; resposta em branco ou "ok" aceita a opção pré-marcada):
 ```
 
-Em modo legado com sugestão disponível, acrescente `(sugerido)` na opção pré-marcada e aceite Enter como confirmação dela.
+Em modo legado com sugestão disponível, pré-marque a sugestão com `(sugerido)` no lugar da opção 1. Uma resposta em branco, ou "ok", aceita a opção pré-marcada.
 
 Mapeamento das 6 opções para `granularity`:
 
@@ -100,9 +100,9 @@ Mapeamento das 6 opções para `granularity`:
 
 Se o usuário escolher 6, pergunte: "Quais são os nomes das pastas de primeiro nível? Liste separados por vírgula ou um por linha (mínimo 1)." Sanitize cada nome (descartando caracteres proibidos pelo OS) e descarte vazios. Se a lista resultar vazia, repita a pergunta.
 
-Entradas inválidas devem ser rejeitadas pedindo de novo. Cancelamento (Ctrl+C) aborta sem persistir.
+Entradas inválidas devem ser rejeitadas pedindo de novo. Um pedido de cancelamento aborta sem persistir.
 
-### 3. Persistir a decisão (atomic write)
+### 3. Persistir a decisão (gravação única)
 
 Atualize `.reversa/config.toml`, seção `[specs]`:
 
@@ -141,7 +141,7 @@ A detecção do estágio é por **artefatos físicos da feature**, nunca por cam
    | `actions.md` presente com pelo menos uma linha `\| ... \| \[ \] \|` (checkbox aberto) | `coding-em-progresso` |
    | `actions.md` presente, TODAS as linhas de ação como `\| ... \| \[X\] \|` (checkboxes fechados) | `done` |
 
-3. Para a contagem em `actions.md`, considere apenas linhas de tabela que terminam com `\| [ ] \|` ou `\| [X] \|`. Cabeçalhos e texto livre são ignorados
+3. Para a contagem em `actions.md`, considere apenas linhas de tabela que terminam com `\| [ ] \|` ou `\| [X] \|`; o status pode vir entre crases (`` `[ ]` ``, `` `[X]` ``), como o template escreve. Cabeçalhos e texto livre são ignorados
 4. Para `requirements`, conte também os marcadores `[DÚVIDA]` no `requirements.md` (útil para decidir entre clarify e plan)
 5. Para `coding-em-progresso`, conte ações `[X]` versus `[ ]` em `actions.md`
 6. Considere também o campo `paused-features` em `active-requirements.json` (se existir e tiver entradas, há features pausadas disponíveis para retomada)

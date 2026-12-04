@@ -5,7 +5,7 @@ Somente a sessão dona persiste o estado pelo helper descrito em `modo-de-execuc
 ## Regras absolutas
 
 1. **Nunca remova campos existentes.** Apenas adicione ou atualize.
-2. Use `inspect` mais `write` com o hash esperado e a geração do dono; não edite diretamente.
+2. Use `write` com a geração do dono e o `stateHash` devolvido pela chamada anterior do helper; só use `inspect` quando não tiver esse hash. Não edite diretamente.
 3. **Salve após cada fase concluída**, não apenas no final.
 4. Salve antes de cada pausa humana. Em retomada ou após resumo, releia do disco a etapa e seu gate.
 

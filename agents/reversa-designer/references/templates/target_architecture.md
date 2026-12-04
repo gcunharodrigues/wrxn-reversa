@@ -66,6 +66,14 @@ flowchart LR
   - <ex: OO com DI → interfaces, container de injeção, bordas claras entre camadas>
   - <ex: funcional → tipos imutáveis, composição, ausência de side effects no domínio>
 
+## Honra à topologia escolhida
+
+> Seção obrigatória. Demonstra que a árvore de pastas e módulos materializa a opção registrada em `topology_decision.md`.
+
+- **Topologia escolhida**: <preservar | modernizar | híbrido, do `topology_decision.md`>
+- **Como a árvore materializa essa opção**: <texto>
+- **Esboço final da árvore**: <árvore de pastas e módulos>
+
 ## Bordas com o legado durante a migração
 
 - <ex: durante o Strangler Fig, a API nova reroteia chamadas do legado X até a fase Y>

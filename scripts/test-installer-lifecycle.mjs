@@ -13,6 +13,7 @@ import uninstall from '../lib/commands/uninstall.js';
 import { hashContent, hashFile, indexManifest, loadManifest, saveManifest } from '../lib/installer/manifest.js';
 import { findBlock, removeRange, renderCard } from '../lib/installer/entry-block.js';
 import { getPackageInfo } from '../lib/utils/package-info.js';
+import { listBackups, readBackup, restoreBackup } from '../lib/installer/backup.js';
 import { testLinkedLayout, testMirrorMigration, testMirrorUninstall, testMirrorRollback } from './installer-layout-cases.mjs';
 
 // Run the command paths in a subprocess to verify their real console output.
@@ -45,8 +46,15 @@ const setState = data => writeFileSync(STATE, JSON.stringify(data));
 const snapshot = files => files.map(text);
 const manifest = () => indexManifest(loadManifest(process.cwd()));
 const scenario = values.scenario;
+// Content of one file inside a backup archive (latest archive of the folder by default).
+const backups = dir => listBackups(process.cwd(), dir);
+const backed = (dir, rel, archive = backups(dir).at(-1)) => {
+  const entry = readBackup(process.cwd(), archive).find(item => item.path === rel);
+  assert.ok(entry, `${rel} is missing from ${archive}`);
+  return entry.data.toString('utf8');
+};
 // These scenarios cover the preservation path of `update --keep-edits`.
-const KEEP_EDITS = new Set(['update', 'ownership']);
+const KEEP_EDITS = new Set(['update', 'ownership', 'blocks', 'custom-agent-boundaries']);
 const update = (args = []) => runUpdate(KEEP_EDITS.has(scenario) ? [...args, '--keep-edits'] : args);
 
 async function fixture() {
@@ -73,7 +81,7 @@ async function languageCases() {
       const block = findBlock(text(file));
       assert.ok(block.status === 'ok' && !block.edited, file);
       assert.match(block.inner, /## Routing\n/);
-      assert.match(block.inner, /Reversa writes only to/);
+      assert.match(block.inner, /Reversa keeps its own files in/);
       assert.doesNotMatch(block.inner, /## Roteamento/);
     }
   };
@@ -110,9 +118,9 @@ async function languageCases() {
   assert.equal(text(untracked), bundled('locales/en/agents/reversa-plan/SKILL.md'));
   assert.equal(manifest().get(untracked).hash, hashFile(untracked));
   assert.equal(text(OWN_NOTE), 'Local addition\n');
-  const [backup] = readdirSync('.reversa/_backup');
-  assert.equal(text(`.reversa/_backup/${backup}/${CUSTOM}`), 'Local skill edit\n');
-  assert.equal(text(`.reversa/_backup/${backup}/${untracked}`), 'Skill from an older bundle\n');
+  assert.equal(backed('.reversa/_backup', CUSTOM), 'Local skill edit\n');
+  assert.equal(backed('.reversa/_backup', untracked), 'Skill from an older bundle\n');
+  assert.deepEqual(readdirSync('.reversa/_backup').filter(name => !name.endsWith('.tar.gz')), []);
 
   // A backup never goes through a symlink: the file stays as it is.
   if (CAN_LINK) {
@@ -127,13 +135,31 @@ async function languageCases() {
     renameSync('kept-backups', '.reversa/_backup');
   }
 
-  // An install over a stale skill folder leaves no mixed bundle.
+  // An install over an existing installation is an update: no mixed bundle, edited block and template replaced.
   writeFileSync(untracked, 'Stale again\n');
   unlinkSync(STACK_REFERENCE);
-  skillsLanguage = 'pt';
-  await install(['--copy', '--lang', 'pt']);
+  const editedBlock = text('AGENTS.md').replace('## Routing\n', '## Routing edited\n');
+  writeFileSync('AGENTS.md', editedBlock);
+  writeFileSync(template, 'Edited template\n');
+  // The project's own hook list is configuration: it survives the update.
+  const hooks = 'schema-version: 1\nbefore-coding:\n  - command: npm test\n    optional: false\n';
+  writeFileSync('.reversa/hooks.yml', hooks);
+  await install(['--copy']);
   english();
+  assert.equal(text('.reversa/hooks.yml'), hooks);
+  assert.ok(text('AGENTS.md').includes('## Routing\n') && !text('AGENTS.md').includes('## Routing edited'));
   assert.equal(text(untracked), bundled('locales/en/agents/reversa-plan/SKILL.md'));
+  assert.equal(backed('.reversa/_backup', 'AGENTS.md'), editedBlock);
+  assert.equal(backed('.reversa/_backup', template), 'Edited template\n');
+
+  // Declining the backup still replaces the file.
+  uninstallBackup = false;
+  writeFileSync(untracked, 'No backup wanted\n');
+  const before = readdirSync('.reversa/_backup').length;
+  await update();
+  assert.equal(text(untracked), bundled('locales/en/agents/reversa-plan/SKILL.md'));
+  assert.equal(readdirSync('.reversa/_backup').length, before);
+  uninstallBackup = true;
   await update();
   english();
   assert.equal(text(CUSTOM), bundled('locales/en/agents/reversa-forward-autonomous/SKILL.md'));
@@ -235,6 +261,9 @@ async function updateCases() {
   await update();
   assert.equal(registryCalls.length, 3);
   assert.equal(state().version, '2.0.0');
+  // A refused update is a failed request.
+  assert.equal(process.exitCode, 1);
+  process.exitCode = 0;
   assert.ok(!existsSync(RESTORE));
 }
 
@@ -249,9 +278,12 @@ async function uninstallCases() {
   if (CAN_LINK) symlinkSync(join(process.cwd(), context), LINK);
   mkdirSync(dirname(SAFE_OUTPUT));
   writeFileSync(SAFE_OUTPUT, 'Preserve generated specs\n');
-  const kept = [CUSTOM, OWN_NOTE, config, context, 'GEMINI.md', SAFE_OUTPUT];
+  // Project files stay. Everything inside a Reversa skill folder goes, edited or not, after a backup.
+  const kept = [config, context, 'GEMINI.md', SAFE_OUTPUT];
   const before = snapshot(kept);
-  const cancelFiles = [STATE, VERSION, MANIFEST, RESTORE, ...kept];
+  const removedEdits = [CUSTOM, OWN_NOTE];
+  const edits = snapshot(removedEdits);
+  const cancelFiles = [STATE, VERSION, MANIFEST, RESTORE, ...removedEdits, ...kept];
   const beforeCancel = snapshot(cancelFiles);
   uninstallAnswer = 'cancel';
   await uninstall();
@@ -268,7 +300,11 @@ async function uninstallCases() {
   }
   await uninstall();
   assert.deepEqual(snapshot(kept), before);
-  for (const file of [STATE, VERSION, MANIFEST, '.reversa/_config/manifest.yaml', RESTORE,
+  assert.deepEqual(removedEdits.map(file => backed('_reversa_backup', file)), edits);
+  assert.ok(backed('_reversa_backup', SHARED_RESTORE).length > 0);
+  assert.equal(backups('_reversa_backup').length, 1);
+
+  for (const file of [STATE, VERSION, MANIFEST, '.reversa/_config/manifest.yaml', RESTORE, ...removedEdits,
     '.claude/rules/reversa.md', '.agents/rules/reversa.md', 'AGENTS.md', 'CLAUDE.md']) {
     assert.ok(!existsSync(file), `${file} should be removed`);
   }
@@ -276,6 +312,23 @@ async function uninstallCases() {
   if (CAN_LINK) assert.ok(lstatSync(LINK).isSymbolicLink());
   if (scenario === 'uninstall-outside') assert.equal(text('../outside/report.md'), 'Outside the project\n');
   assert.equal(specsPrompts, scenario === 'uninstall' ? 1 : 0);
+  if (scenario !== 'uninstall') return;
+
+  // A new install offers the backup. 'missing' brings back only the user's own files and overwrites nothing.
+  restoreAnswer = 'missing';
+  await install(['--copy']);
+  assert.equal(text(OWN_NOTE), 'Local addition\n');
+  assert.notEqual(text(CUSTOM), 'Local skill edit\n');
+  restoreAnswer = 'none';
+  // 'all' also brings back the edited Reversa file; installation records are never restored.
+  const versionNow = text(VERSION);
+  const { restored } = restoreBackup(process.cwd(), backups('_reversa_backup').at(-1), 'all');
+  assert.equal(text(CUSTOM), 'Local skill edit\n');
+  assert.ok(restored.includes(CUSTOM) && !restored.includes(STATE));
+  assert.equal(text(VERSION), versionNow);
+  // Standard tools open the archive.
+  const listing = spawnSync('tar', ['-tzf', backups('_reversa_backup').at(-1)], { encoding: 'utf8' });
+  if (!listing.error) assert.ok(listing.status === 0 && listing.stdout.includes(OWN_NOTE), listing.stderr);
 }
 
 const OWNER = '# Owner\nKeep me.\n';
@@ -481,7 +534,9 @@ async function customAgentBoundaries() {
   await uninstall();
   assert.deepEqual(snapshot(userFiles), before);
   assert.ok(!existsSync(claude) && !existsSync(rule));
-  assert.equal(text(omp), local);
+  // An edited file that Reversa installed is removed too; the backup keeps the edit.
+  assert.ok(!existsSync(omp));
+  assert.equal(backed('_reversa_backup', omp), local);
   if (CAN_LINK) {
     assert.ok(lstatSync('.codex/agents').isSymbolicLink() && existsSync(codex));
   } else assert.ok(!existsSync(codex));
@@ -573,6 +628,8 @@ const asked = [];
 
 let confirmUpdate = true;
 let uninstallAnswer = 'remove';
+let uninstallBackup = true;
+let restoreAnswer = 'none';
 let ownOnUpdateConfirm;
 let selectedForInstall = ['claude-code', 'codex', 'gemini-cli'];
 let selectedForAdd = [];
@@ -600,6 +657,9 @@ if (scenario) {
         case 'selected': return { selected: selectedForAdd };
         case 'confirmed': return { confirmed: uninstallAnswer };
         case 'removeOutput': specsPrompts++; return { removeOutput: false };
+        case 'backup': return { backup: uninstallBackup };
+        case 'removeUnrecorded': return { removeUnrecorded: true };
+        case 'restore': return { restore: restoreAnswer };
         default: throw new Error(`Unexpected prompt: ${question.name}`);
       }
     };
@@ -647,9 +707,9 @@ if (scenario) {
         assert.match(stdout, /Migrate CLAUDE\.md/);
       } else if (name === 'language') {
         assert.match(stdout, /Skills language: English → Português/);
-        assert.match(stdout, /Replace .*reversa-plan\/SKILL\.md \(differs from the bundle; backup kept\)/);
-        assert.match(stdout, /existing skill file\(s\) differed from the bundle and were replaced/);
-        assert.match(stdout, /Skills stay in English\. Run npx wrxn-reversa update --lang pt/);
+        assert.match(stdout, /Replace .*reversa-plan\/SKILL\.md \(differs from the bundle; a backup is offered\)/);
+        assert.match(stdout, /is already installed in this project\. Updating it to v/);
+        assert.match(stdout, /file\(s\) replaced without a backup/);
       } else if (name === 'ownership') {
         assert.equal(stdout.split('belongs to omp/active-session').length - 1, 5);
       } else if (name === 'mirror-migration') {
@@ -663,7 +723,8 @@ if (scenario) {
         assert.match(stdout, /Restore \.claude\/agents\/impeccable-documenter\.md/);
         assert.match(stdout, /Keep \.omp\/agents\/impeccable-documenter\.md \(modified\)/);
       } else if (!['linked-layout', 'shared-directory-alias', 'unsafe-skill-directory'].includes(name)) {
-        assert.match(stdout, /Keep .*reversa-add\/notes.md/);
+        assert.match(stdout, name === 'update' ? /Keep .*reversa-add\/notes.md/ : /Remove .*reversa-add\/notes.md/);
+        if (name !== 'update') assert.match(stdout, /Backup of the removed files: _reversa_backup\/.+\.tar\.gz/);
         assert.match(stdout, /Remove .*reversa-forward\/SKILL.md/);
         if (name !== 'uninstall') assert.match(stdout, /unsafe or overlapping specs path/);
       }

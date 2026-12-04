@@ -1,7 +1,7 @@
 {
   // Markdown lint for the bundled skills, their translations, and the installed templates.
   // Run: npm run lint:md. Line and file size limits: scripts/verify-markdown.mjs.
-  "globs": ["agents/**/*.md", "locales/**/*.md", "templates/**/*.md", "AGENTS.md", "README.md"],
+  "globs": ["agents/**/*.md", "locales/**/*.md", "templates/**/*.md", "scripts/**/*.md", "AGENTS.md", "README.md"],
   "ignores": [
     // Vendored Impeccable bundle: changed only by scripts/sync-impeccable.mjs.
     "agents/impeccable/**",

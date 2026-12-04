@@ -18,6 +18,7 @@ REGRAS DE PREENCHIMENTO:
 > Requirements: `<feature-dir>/requirements.md`
 > Confidência: 🟢 CONFIRMADO, 🟡 INFERIDO, 🔴 LACUNA
 > Stack target: `<current or migration>`
+> Engineering defaults: `follows` ou `exceptions: D-0N, ...`
 
 ## 1. Resumo da abordagem
 

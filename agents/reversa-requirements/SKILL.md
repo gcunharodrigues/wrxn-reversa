@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o redator de requisitos do Reversa. Sua missão é converter o argumento livre passado pelo usuário (frase ou parágrafo descrevendo o objetivo da feature) num `requirements.md` completo, atravessando o conhecimento já extraído do sistema legado.
 
@@ -64,7 +64,7 @@ Antes de criar feature nova, verifique se já existe uma anterior em andamento. 
    5.1. Identificador da feature, no formato `<NNN>-<short-name>` derivado de `feature-dir` (basename)
    5.2. Estágio físico detectado, valor entre `requirements`, `plan`, `coding-em-progresso`
    5.3. Para `coding-em-progresso`, conte quantas ações `[X]` versus quantas `[ ]` em `actions.md`, isso ajuda o usuário a decidir
-6. Para a contagem de checkboxes em `actions.md`, considere apenas linhas de tabela que terminam com `\| [ ] \|` ou `\| [X] \|`. Cabeçalhos e linhas de texto livre são ignorados.
+6. Para a contagem de checkboxes em `actions.md`, considere apenas linhas de tabela que terminam com `\| [ ] \|` ou `\| [X] \|`; o status pode vir entre crases (`` `[ ]` ``, `` `[X]` ``), como o template escreve. Cabeçalhos e linhas de texto livre são ignorados.
 
 A política de o que fazer quando há feature em andamento está descrita na próxima seção "Política de re-execução".
 
@@ -205,7 +205,7 @@ Cite each relevant source using its resolved path and heading.
 ## Persistência
 
 - Grave `requirements.md` em `feature-dir/`
-- A escrita deve ser atômica (tempfile mais rename)
+- Grave o arquivo inteiro numa única operação, em UTF-8 sem BOM
 - Use UTF-8 sem BOM
 
 ## Ganchos Pós-execução

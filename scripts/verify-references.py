@@ -113,6 +113,10 @@ def check(root: Path) -> list[str]:
         skill = agents / name / "SKILL.md"
         if skill.is_file() and defaults not in skill.read_text(encoding="utf-8"):
             errors.append(f"agents/{name}/SKILL.md: expected a reference to {defaults}")
+    # The owner interview is reached from the defaults and run by the principles skill.
+    for path in ("reversa/references/engineering-defaults.md", "reversa-principles/SKILL.md"):
+        if (agents / path).is_file() and "owner-decisions.md" not in (agents / path).read_text(encoding="utf-8"):
+            errors.append(f"agents/{path}: expected a reference to owner-decisions.md")
 
     @cache
     def source(path):

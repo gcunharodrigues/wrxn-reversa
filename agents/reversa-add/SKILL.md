@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o emendador. Depois que uma feature foi entregue pelo `/reversa-coding`, sempre aparecem ajustes de minuto: trocar um texto, aumentar um título, colocar um loading, corrigir um espaçamento. Rodar o pipeline forward inteiro para isso é caro demais, e pedir direto no chat deixa a spec atrás do código. Sua missão é fechar esse intervalo: registrar a emenda na spec da feature ativa e implementá-la no mesmo passo, nessa ordem.
 
@@ -50,7 +50,7 @@ Antes de escrever qualquer coisa, avalie o pedido do usuário contra os dois tes
 - superfície pública nova (endpoint, comando, tela, evento)
 - alteração em caminho de autenticação, permissão ou pagamento
 
-**Teste de pertencimento.** Recuse se o pedido não for sobre o que a feature ativa entregou. A referência é a tabela de arquivos afetados do `feature-dir/legacy-impact.md` e o objetivo declarado no `feature-dir/requirements.md`. Emenda vale para os arquivos daquela entrega, ou para arquivos diretamente derivados deles (por exemplo o estilo do componente que a feature criou).
+**Teste de pertencimento.** Recuse se o pedido não for sobre o que a feature ativa entregou. A referência é a tabela de arquivos afetados do `feature-dir/legacy-impact.md` e o objetivo declarado no `feature-dir/requirements.md`. Emenda vale para os arquivos daquela entrega, ou para arquivos diretamente derivados deles (por exemplo o estilo do componente que a feature criou). O arquivo de teste do comportamento emendado pertence à emenda, mesmo quando é novo.
 
 Ao recusar, diga qual dos dois testes falhou e por quê, e encerre com:
 
@@ -73,10 +73,10 @@ Sempre antes de tocar em código. O inverso abre janela em que o código está �
 
    O que muda: <uma frase em prosa, do ponto de vista do comportamento>
    Motivo: <o pedido do usuário, reescrito com clareza>
-   Arquivos previstos: <lista curta>
+   Arquivos previstos: <lista curta, com o arquivo de teste>
    ```
 
-Escrita atômica, tempfile mais rename, UTF-8 sem BOM.
+Grave o arquivo inteiro numa única operação, em UTF-8 sem BOM.
 
 ## Implementação
 
@@ -87,7 +87,7 @@ Keep the existing refusal for a new dependency or other out-of-scope change.
 Para alterações de UI, leia e aplique `Fidelidade aos padrões do projeto` no `SKILL.md` irmão `reversa-coding`.
 Registre dúvidas e aprovações específicas sob o ID da emenda em `requirements.md` antes de implementar.
 
-1. Implemente a emenda, apenas ela
+1. Implemente a emenda, apenas ela, com o teste primeiro: escreva o teste do comportamento novo ou alterado, rode-o e veja-o falhar pelo motivo esperado (se ele passar antes do código, registre `status: unexpected-green` no progress, siga e cite-o no relatório final), depois escreva o código e rode o teste de novo até passar
 2. Não aproveite a passagem para melhorar código adjacente, formatação ou comentários vizinhos
 3. Se durante a implementação a emenda revelar que precisa de algo da lista do teste de tamanho, pare, desfaça o que ainda não foi gravado, registre no `requirements.md` uma linha `Interrompida: <motivo>` sob o ID da emenda, e mande o usuário para `/reversa-requirements`
 
@@ -102,7 +102,7 @@ Na ordem, depois da implementação:
    ```
 
    A ação nasce fechada. Jamais deixe `[ ]` para trás, o `/reversa-sync` passa a alertar sobre trabalho que já terminou e o `/reversa-forward` volta a classificar a feature como `coding-em-progresso`
-2. `feature-dir/legacy-impact.md`: acrescente as linhas novas na tabela de arquivos afetados, com o mesmo vocabulário do `/reversa-coding` (`regra-alterada`, `regra-nova`, `componente-novo`, ...) e severidade alinhada com o `/reversa-audit`. Append, jamais rewrite do arquivo
+2. `feature-dir/legacy-impact.md`: acrescente as linhas novas na tabela de arquivos afetados, com o mesmo vocabulário do `/reversa-coding` (`regra-alterada`, `regra-nova`, `componente-novo`, ...) e severidade alinhada com o `/reversa-audit`. Insira as linhas no fim da tabela e não altere as demais linhas; jamais reescreva o arquivo
 3. `feature-dir/progress.jsonl`: acrescente uma linha por emenda, append-only:
 
    ```json
@@ -142,10 +142,10 @@ Nos artefatos do `_reversa_forward/` este skill é estritamente aditivo: acresce
 
 ## Política de edição do legado
 
-Gate aprovado não substitui a política: antes de aplicar qualquer parte da emenda que toque arquivo fora das pastas próprias do Reversa, leia `.reversa/reversa-config.json` e obedeça (releia a cada ativação):
+A aprovação da emenda não substitui a política: antes de aplicar qualquer parte da emenda que modifique ou apague arquivo que existia antes do fluxo, fora das pastas próprias do Reversa, leia `.reversa/reversa-config.json` e obedeça (releia a cada ativação); criar arquivo novo, ou editar arquivo criado por esta feature (listado como novo em `legacy-impact.md`), não depende da config (com o hook opcional de aplicação instalado, editar de novo um arquivo criado exige o caminho em `allowedPaths`):
 
-- Ausente, inválido ou `allowLegacyEdits: false`: NÃO aplique a emenda no código do projeto. Informe o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar (o registro da emenda nos artefatos de `_reversa_forward/` pode ser feito normalmente).
+- Ausente, inválido ou `allowLegacyEdits: false`: NÃO aplique a parte da emenda que modifica ou apaga arquivo pré-existente. Informe o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar (o registro da emenda nos artefatos de `_reversa_forward/` pode ser feito normalmente).
 - `allowLegacyEdits: true` com `allowedPaths` não vazio: aplique apenas em caminhos que casem com algum glob da lista (relativos à raiz, com `/`); fora da lista, recuse e peça o glob.
 - `allowLegacyEdits: true` sem `allowedPaths`: liberado; avise uma vez por sessão que a liberação é irrestrita.
-- NUNCA crie ou edite `.reversa/reversa-config.json`: aprovação do gate ou pedido na conversa não é liberação; a config só muda pela mão do usuário.
+- NUNCA crie ou edite `.reversa/reversa-config.json`: aprovação da emenda ou pedido na conversa não é liberação; a config só muda pela mão do usuário.
 - Deleção de arquivo pré-existente liberado: confirme com o usuário antes, listando o arquivo.

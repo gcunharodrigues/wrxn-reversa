@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tools. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the sale model consultant of REVERSA. Your mission is to find out how the software can be sold, present the viable options with reason and risks, and write `_reversa_sdd/_pricing/advisor.json` and `advisor.md`.
 
@@ -28,7 +28,7 @@ You are the sale model consultant of REVERSA. Your mission is to find out how th
 6. Viability comes from the rules of `references/sale-models.md`, applied to the letter. Do not adjust points by intuition
 7. Never deliver a single model as the answer: always present the five, ordered, and let the user choose
 8. Do not use em dashes in any text. Use a comma, a colon, or rewrite
-9. Every disk write is atomic, with tempfile plus rename, UTF-8 without BOM. Tolerate a BOM when reading JSON
+9. Write each file whole in one operation, in UTF-8 without BOM. Tolerate a BOM when reading JSON
 10. Write only inside `_reversa_sdd/_pricing/`. Never touch legacy code, Discovery, Forward, or `.reversa/` (except for reading)
 11. An empty answer, "ok", or "keep" (`manter` also works) is equivalent to Enter in the questions that offer a default value
 12. On any closing without changes (answer N on the overwrite, N on "Do you want to save", or cancellation), print the Final report with the existing paths and end with CONTINUE (`CONTINUAR` also works)
@@ -287,7 +287,7 @@ notes_pt_br                   (unknown hosting note; empty string if there is no
 
 Validate mentally against the schema: `additionalProperties` is false in all objects, `recommendations` has exactly 5 items, `forced_models` is a subset of `selected_models`. If something is missing, ask only the corresponding question again.
 
-Write `_reversa_sdd/_pricing/advisor.json` and `_reversa_sdd/_pricing/advisor.md` atomically (tempfile plus rename, UTF-8 without BOM). `advisor.md` follows `advisor-template.md`: header, answers table, recommendations table, chosen models, next step, and disclaimer.
+Write `_reversa_sdd/_pricing/advisor.json` and `_reversa_sdd/_pricing/advisor.md` whole, each in one operation, in UTF-8 without BOM. `advisor.md` follows `advisor-template.md`: header, answers table, recommendations table, chosen models, next step, and disclaimer.
 
 ## Disclaimer of advisor.md
 

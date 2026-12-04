@@ -33,7 +33,7 @@ Aguarde resposta afirmativa explícita antes de seguir para o menu. Resposta vaz
 
 Leia `.reversa/context/surface.json` → `organization_suggestion`. Use o campo `granularity` para pré-marcar a opção sugerida e o campo `rationale` para mostrar a razão.
 
-Se o `surface.json` não tiver `organization_suggestion` preenchida (Scout não rodou ou falhou), exiba o menu sem default e peça que o usuário escolha manualmente, conforme EC-01 da spec de organização.
+Se o `surface.json` não tiver `organization_suggestion` preenchida (Scout não rodou ou falhou), exiba o menu sem sugestão do Scout, pré-marque a opção 1 como `(recomendado)` e diga ao usuário que não há sugestão.
 
 Use exatamente este formato (idioma seguindo `chat_language` do `state.json`, exemplo abaixo em pt-br):
 
@@ -50,7 +50,7 @@ Razão: [organization_suggestion.rationale]
   [5] [marcador] Por features (Scout lista as features descobertas)
   [6] [marcador] Customizada
 
-Escolha (Enter aceita o sugerido):
+Escolha (resposta em branco ou "ok" aceita a opção pré-marcada):
 ```
 
 Onde `[marcador]` é `*` (asterisco) na opção pré-marcada e espaço nas demais. Adicione `(sugerido)` ao lado da opção pré-marcada.
@@ -68,10 +68,10 @@ Mapeamento das 6 opções para o valor de `granularity`:
 
 ### Aceitar a entrada
 
-- Enter sem digitar: aceita a opção pré-marcada.
+- Resposta em branco, ou "ok": aceita a opção pré-marcada.
 - Número de 1 a 6: aceita a opção correspondente.
 - Qualquer outra entrada: peça novamente sem persistir nada.
-- Ctrl+C / ESC / cancelamento: aborte a execução e não persista nada (EC-02).
+- Pedido de cancelamento: aborte a execução e não persista nada (EC-02).
 
 ### Opção 6, customizada
 
@@ -97,7 +97,7 @@ Aguarde resposta afirmativa explícita. Negação aborta sem persistir.
 
 A detecção é heurística e best-effort: comparar nomes de subpastas top-level com os módulos identificados pelo Scout (`module`), com URIs/rotas (`endpoint`), com features (`feature`), etc. Quando a heurística não conseguir decidir com clareza, **não** exiba o aviso (evita falso positivo).
 
-## 4. Persistir a decisão (RNF-03, atomic write)
+## 4. Persistir a decisão (RNF-03, gravação única)
 
 Atualize `.reversa/config.toml`, seção `[specs]`, com:
 
@@ -137,9 +137,9 @@ Os nomes que o Reversa usa para as pastas de feature seguem `doc_language` do `s
 - [ ] Se há override em `config.user.toml` mas `config.toml` está vazio, exibir aviso RF-18
 - [ ] Ler `organization_suggestion` de `surface.json`
 - [ ] Exibir menu com sugestão pré-marcada
-- [ ] Aceitar Enter, número 1 a 6, ou cancelamento
+- [ ] Aceitar resposta em branco ou "ok", número 1 a 6, ou cancelamento
 - [ ] Se opção 6, coletar `custom_folders`
 - [ ] Detectar conflito com estrutura em disco e pedir confirmação
-- [ ] Atomic write em `config.toml`
+- [ ] Gravação única de `config.toml`
 - [ ] Preservar `scout_suggestion` em re-execuções com seção parcial
 - [ ] Prosseguir para o Archaeologist

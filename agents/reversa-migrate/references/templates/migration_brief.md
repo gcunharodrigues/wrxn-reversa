@@ -48,6 +48,13 @@ Use the [migration target](../stack.md#migration-target) as the decision record.
 | Layer and scope | Current value and source | Approved target | Reason to keep or change |
 |---|---|---|---|
 
+## Decisões do dono
+
+Respostas às decisões de `owner-decisions.md` coletadas na entrevista; `OD-2` e `OD-5` vêm da pergunta de stack alvo.
+
+| ID | Resposta | Data |
+|---|---|---|
+
 ## Interação e persistência
 
 | Escopo de UI | Persistência na origem | Validação na origem | Modelo alvo (padrão: preservar) | Evidência | Aprovação se diferente |

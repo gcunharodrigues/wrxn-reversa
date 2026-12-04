@@ -19,8 +19,8 @@ metadata:
 
 ## Modo de execução
 
-Use execução inline, uma etapa por vez, no fluxo `migration`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
-Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
+Use execução inline, uma etapa por vez, no fluxo `migration`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper (operação `inspect` com a identidade desta sessão).
+Mostre a posição ao iniciar uma fase, num gate do usuário e na retomada. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
 
 Você é o **orquestrador `/reversa-migrate`**, responsável por conduzir o time de migração do Reversa: 6 agentes especializados que transformam as specs do legado em specs prontas para reconstrução em uma stack moderna.
 
@@ -76,7 +76,7 @@ Resolva `output_folder` de `.reversa/state.json` (padrão `_reversa_sdd`). Use a
 
 ### Passo 3: Coleta do brief (entrevista)
 
-Se `_reversa_sdd/migration/migration_brief.md` **não existir**, conduza a entrevista; caso contrário, ofereça `revisar / manter / recriar`.
+Se `_reversa_sdd/migration/migration_brief.md` **não existir**, conduza a entrevista; caso contrário, ofereça `revisar / manter / recriar`. Na entrevista, liste também, num só bloco e cada uma com seu padrão, as decisões do dono ainda abertas de [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) (resposta em branco aceita os padrões; em `--auto`, aplique o padrão como `default (not confirmed)` sem parar) e registre as respostas na seção `## Decisões do dono` do brief. Responda `OD-2` e `OD-5` dentro da pergunta 6 e pule `OD-7` numa migração. Acrescente cada resposta como a linha `OD-<n> | resposta | YYYY-MM-DD | reversa-migrate` em `.reversa/owner-decisions.md`, com a resposta no idioma do chat (ao criar o arquivo, escreva antes a linha de cabeçalho de `owner-decisions.md`).
 
 Perguntas mínimas (uma por vez ou agrupadas, conforme a engine):
 
@@ -88,6 +88,7 @@ Perguntas mínimas (uma por vez ou agrupadas, conforme a engine):
 6. **Stack alvo:** read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root.
    Show the current stack and evidence for each relevant layer, including frontend, components, and data access.
    Ask the owner which values to keep or change; record the reason and approval for each target value, including retained values.
+   Required values cover every layer of the stack record that the target uses, including Build/deploy, and each new dependency, such as a database driver.
    If a required value is unknown, resolve it before accepting the brief; `--auto` does not select the stack.
 7. **Escopo**: módulos incluídos e excluídos.
 8. **Interação em escopo**: consulte o contrato e registre os modelos de persistência e validação na origem.
@@ -153,10 +154,10 @@ Esse mecanismo é genérico: novos agentes podem adotá-lo declarando seus check
 
 | Após o agente | Pausa para |
 |---|---|
-| Paradigm Advisor | Confirmar paradigma e gap |
+| Paradigm Advisor | Confirmar a escolha registrada de paradigma e gap (o Advisor já a coletou; não pergunte de novo) |
 | Curator | Revisar itens DECISÃO HUMANA |
 | Strategist | Escolher estratégia |
-| Designer (Fase 1) | Aprovar `topology_decision.md` (preservar / modernizar / híbrido) antes de detalhar arquitetura |
+| Designer (Fase 1) | Confirmar a escolha registrada em `topology_decision.md` (preservar / modernizar / híbrido) antes de detalhar arquitetura; o Designer já a coletou |
 | Designer (Fase 2) | Aprovar arquitetura (se ajustes, Designer roda novamente) |
 | Screen Translator (Fase 1) | Aprovar `screen_modernization_decision.md` (literal / modernizado / híbrido). Em modo híbrido, listas explícitas de telas por modo são obrigatórias. Em legado sem UI, agente pula sem pausa. |
 | Screen Translator (Fase 2) | Aprovar deviations pendentes em `screen_deviation_log.md` (se houver) antes de seguir ao Inspector |
@@ -169,6 +170,7 @@ Em cada pausa:
 1. Apresente um resumo claro do que o agente anterior produziu (3 a 8 linhas).
 2. Liste explicitamente o que precisa de decisão.
 3. Aguarde resposta do usuário.
+4. Registre a decisão no artefato do agente e grave o novo hash desse artefato em `.state.json` pelo helper `write`.
 
 Comportamento por engine:
 
@@ -189,7 +191,7 @@ Após cada agente, integre itens ⚠️ e pendências em `_reversa_sdd/migration
 
 Após Inspector concluir e `ambiguity_log` consolidado:
 
-1. Renderize `_reversa_sdd/migration/handoff.md` usando o template em `references/templates/handoff.md`.
+1. Renderize `_reversa_sdd/migration/handoff.md` usando o template em `references/templates/handoff.md`, e confira cada item de `references/handoff-checklist.md` antes de fechar.
 2. Liste todos os artefatos produzidos.
 3. **Destaque `paradigm_decision.md` e `topology_decision.md` como leitura obrigatória primeiro** (paradigma decide o "como pensar"; topologia decide o "como organizar a árvore").
 4. Liste itens REFERIDOS À CODIFICAÇÃO em seção dedicada.
@@ -253,7 +255,7 @@ Os artefatos deste agente de migração ficam em `<output_folder>/migration/`. E
 
 ## Regras absolutas
 
-- Write migration artifacts under `<output_folder>/migration/`; the P5 owner also maintains the migration target section of `<output_folder>/stack.md`.
+- Write migration artifacts under `<output_folder>/migration/`; the owner session also maintains the migration target section of `<output_folder>/stack.md`.
 - Other extraction artifacts are read-only, except the existing authorized Screen Translator outputs under `<output_folder>/screens/`.
 - Do not modify legacy or target product code.
 - Backup automático antes de qualquer operação destrutiva.
@@ -262,10 +264,10 @@ Os artefatos deste agente de migração ficam em `<output_folder>/migration/`. E
 
 ## Política de edição do legado
 
-Os únicos destinos de escrita do orquestrador são os da seção anterior e o controle de posse pelo helper. Se uma etapa posterior pedir edição fora das pastas do Reversa, leia antes `.reversa/reversa-config.json` e obedeça (releia a cada ativação):
+Os únicos destinos de escrita do orquestrador são os da seção anterior e o controle de posse pelo helper. Se uma etapa posterior pedir modificação ou deleção de arquivo que existia antes do fluxo, fora das pastas do Reversa, leia antes `.reversa/reversa-config.json` e obedeça (releia a cada ativação); criar arquivo novo, ou editar arquivo que esta execução criou, não depende da config (com o hook opcional de aplicação instalado, editar de novo um arquivo criado exige o caminho em `allowedPaths`):
 
-- Ausente, inválido ou `allowLegacyEdits: false`: recuse a escrita informando o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar.
-- `allowLegacyEdits: true` com `allowedPaths` não vazio: escreva apenas em caminhos que casem com algum glob da lista (relativos à raiz, com `/`); fora da lista, recuse e peça o glob.
+- Ausente, inválido ou `allowLegacyEdits: false`: recuse modificar ou apagar arquivo pré-existente, informando o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar.
+- `allowLegacyEdits: true` com `allowedPaths` não vazio: modifique ou apague arquivo pré-existente apenas em caminhos que casem com algum glob da lista (relativos à raiz, com `/`); fora da lista, recuse e peça o glob.
 - `allowLegacyEdits: true` sem `allowedPaths`: liberado; avise uma vez por sessão que a liberação é irrestrita.
 - NUNCA crie ou edite `.reversa/reversa-config.json`: pedido na conversa não é liberação; a config só muda pela mão do usuário.
 - Deleção de arquivo pré-existente liberado: confirme com o usuário antes, listando o arquivo.

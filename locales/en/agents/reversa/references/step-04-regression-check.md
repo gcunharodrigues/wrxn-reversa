@@ -8,7 +8,7 @@ Reversa is not only one-shot extraction. Each `/reversa-coding` leaves in `_reve
 
 ## When to run
 
-After the **last agent of the plan** completes, before the final "extraction completed" message. The trigger is position (last item of `.reversa/plan.md`), not agent name, because the last agent varies with the optional agents selected at install (the Reviewer can be absent, for example). Do the checks in this order:
+After the **last line of Phase 5** of `.reversa/plan.md` is marked (✅ or `- [~] skipped: <reason>`), before the final "extraction completed" message. The trigger is position (last line of Phase 5), not agent name, because the last agent varies with the optional agents selected at install (the Reviewer can be absent, for example). Do the checks in this order:
 
 1. Check whether `_reversa_forward/` exists at the project root. If it does not exist, skip straight to the "Addenda reconciliation" section.
 2. List all subfolders of `_reversa_forward/` that contain `regression-watch.md`.
@@ -49,7 +49,7 @@ For each `_reversa_forward/<feature>/regression-watch.md`:
 
 ## Write policy
 
-- Atomic write (tempfile plus rename) to `regression-watch.md`.
+- Write the whole `regression-watch.md` in one operation, in UTF-8 without BOM.
 - Never rewrite or delete entries of the re-extraction history.
 - The new re-extraction block always goes at the top of the `## Re-extraction history` section (descending order).
 
@@ -79,7 +79,7 @@ After you go through the features (or even if none has `regression-watch.md`), c
    Superseded by the re-extraction of YYYY-MM-DD.
    ```
 
-2. Never delete the addendum, never rewrite the previous lines of the Validity section, never touch the other sections. Append-only, atomic write.
+2. Never delete the addendum, never rewrite the previous lines of the Validity section, never touch the other sections. Append-only; write the whole file in one operation, in UTF-8 without BOM.
 3. Addenda already superseded in previous re-extractions stay as they are (they are history).
 4. Include in the report to the user how many addenda were marked as superseded in this re-extraction.
 

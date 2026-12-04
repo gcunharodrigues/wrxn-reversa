@@ -7,6 +7,7 @@ REGRAS DE PREENCHIMENTO:
 - Princípios aposentados NÃO são apagados, são marcados como "aposentado em YYYY-MM-DD" e movidos para o final.
 - Cada princípio tem título curto, descrição completa e UM exemplo concreto de aplicação.
 - A seção "Impacto" lista quais templates dependem desse princípio.
+- Um princípio que registra a resposta a uma decisão de owner-decisions.md tem o campo `**Decisão do dono.** OD-<n>`; os demais não têm esse campo.
 - Princípios são raros, frequência tipicamente menor que uma vez por mês.
 -->
 
@@ -32,6 +33,7 @@ REGRAS DE PREENCHIMENTO:
 
 **Criado em.** `YYYY-MM-DD`
 **Última revisão.** `YYYY-MM-DD`
+**Decisão do dono.** `OD-<n>` (só quando o princípio registra a resposta a uma decisão do dono)
 
 ---
 

@@ -46,7 +46,7 @@ Resuma em até 5 linhas o que existe e o que está em andamento.
 
 1. Com pedido explícito, case com a tabela "Fluxos". Pedido de criar ou mudar código num projeto com âncora vai para F4, F6, F7 ou F8, nunca direto para o código.
 2. Sem pedido, ou com "o que faço agora": proponha continuar o que está em andamento (Passo 1). Havendo mais de um, liste-os num menu.
-3. Nada em andamento e nenhum pedido: mostre F1, F2, F3, F4, F8 e F9 numa linha cada e pergunte.
+3. Nada em andamento e nenhum pedido: se houver código, nenhuma âncora e `phase` nulo em `.reversa/state.json`, recomende F1 no formato do Passo 4, sem menu. Nos demais casos, mostre F1, F2, F3, F4, F8 e F9 numa linha cada e pergunte.
 
 ## Passo 3: pré-condições
 
@@ -65,7 +65,7 @@ Se a porta exige artefato que não existe, encaminhe antes para o fluxo que o pr
 
 Refaça o mapa de situação e confirme se o destino ainda atende às pré-condições. Não escolha fluxo, feature ou aprovação pendente pelo usuário.
 
-1. Se o próximo for uma porta de entrada model-invoked (`reversa`, `reversa-autonomous`, `reversa-brainstorm`, `reversa-new`, `reversa-forward`, `reversa-forward-autonomous`, `reversa-debugger`, `reversa-refactor`, `reversa-migrate`, `reversa-docs`, `reversa-pricing`, `impeccable`): invoque-o pela ferramenta de skills da engine (Claude Code: ferramenta Skill; Codex: `$nome`; OMP: `skill://nome`). Sem essa ferramenta, leia o `SKILL.md` pela regra 2.
+1. Se o próximo for uma porta de entrada model-invoked (`reversa`, `reversa-autonomous`, `reversa-brainstorm`, `reversa-new`, `reversa-forward`, `reversa-forward-autonomous`, `reversa-debugger`, `reversa-refactor`, `reversa-migrate`, `reversa-docs`, `reversa-pricing`, `impeccable`): ative-o pela forma como o seu harness ativa skills ou comandos; sem esse mecanismo, leia o `SKILL.md` pela regra 2.
 2. Se for skill user-invoked (qualquer outra): leia o `SKILL.md` pela regra 2 e siga.
 3. O skill encaminhado assume a conversa. Você só volta se o usuário pedir `/reversa-router` de novo.
 
@@ -87,7 +87,7 @@ Estado: `state.json#newproject_progress`. Saída: guiado F4; expresso `/reversa-
 requirements → clarify? (se houver `[DÚVIDA]`) → plan → to-do → audit? → quality? → coding → add?* → sync?
 Estado: `active-requirements.json`, `_reversa_forward/<NNN>-*/` (`progress.jsonl`, `legacy-impact.md`, `regression-watch.md`). Saída: nova feature (F4), `/reversa-resume` para uma pausada, F13 por feature, F1 de tempos em tempos (re-extração).
 
-**F5 Fila sem parar.** Porta `/reversa-forward-autonomous`. Exige specs e política de edição liberada, se a fila chegar ao coding.
+**F5 Fila sem parar.** Porta `/reversa-forward-autonomous`. Exige specs; a política de edição liberada só é necessária para mudar arquivos existentes.
 entrevista → pré-checagem → INICIAR → para cada feature, a cadeia F4 até o alvo (sync, coding ou to-do), com clarify pulado e audit/quality desligados por padrão.
 Estado: `.reversa/forward-autonomous.json`. Saída: relatório final.
 
@@ -135,8 +135,8 @@ Estado: `PRODUCT.md`, `DESIGN.md`.
 
 1. Fluxo numa sessão só: o orquestrador lê cada etapa no contexto atual. Depois de compactação, as instruções da etapa somem; releia o estado e o `SKILL.md` da etapa (regra 3).
 2. Etapa delegada a subagente ou a outro agente: na mensagem de delegação vão o caminho do `SKILL.md`, a feature ou o contexto ativo, os arquivos de estado e onde ele pode escrever. Quem recebe lê o `SKILL.md`; quando o trabalho volta, refaça o Passo 1 a partir do disco.
-3. Checkpoints 🛑 ficam na sessão que conversa com o usuário. Não delegue etapa com 🛑.
-4. Nunca rode em paralelo duas etapas que gravam o mesmo estado (`state.json`, `active-requirements.json`, a mesma pasta de feature). Features diferentes em paralelo exigem worktrees separados.
+3. Checkpoints 🛑 ficam na sessão que conversa com o usuário. Não delegue a decisão 🛑 em si; o resto da etapa pode ser delegado sob o contrato de delegação.
+4. Nunca rode em paralelo duas etapas que gravam o mesmo estado (`state.json`, `active-requirements.json`, a mesma pasta de feature). Features diferentes em paralelo exigem checkouts separados.
 5. Paralelismo já previsto pelo Reversa: as lentes do `/reversa-depth-inspection` e os debatedores do `/reversa-debugger-debate`, com aceite explícito para harness externo.
 
 ## Regra absoluta

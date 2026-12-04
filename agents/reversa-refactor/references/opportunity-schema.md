@@ -1,6 +1,6 @@
 # Schema da oportunidade e da transformação
 
-Contrato mínimo dos artefatos que o time Code Quality escreve. Front matter YAML + corpo em Markdown. Escrita atômica (tempfile + rename, UTF-8 sem BOM).
+Contrato mínimo dos artefatos que o time Code Quality escreve. Front matter YAML + corpo em Markdown. Grave cada arquivo inteiro numa única operação, em UTF-8 sem BOM.
 
 ## opportunities/<id>.md
 

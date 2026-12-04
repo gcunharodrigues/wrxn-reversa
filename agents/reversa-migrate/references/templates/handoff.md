@@ -70,6 +70,13 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 - <AMB-XXX: descrição curta + onde decidir>
 - <ou: nenhum bloqueador, prosseguir>
 
+## Itens REFERIDOS À CODIFICAÇÃO
+>
+> Itens de `ambiguity_log.md` com status `REFERIDO À CODIFICAÇÃO`. O agente de codificação decide cada um na tarefa do módulo afetado.
+
+- <AMB-XXX: descrição curta + módulo ou contexto afetado>
+- <ou: nenhum item referido à codificação>
+
 ## Próximos passos para o agente de codificação
 
 1. **Ler `paradigm_decision.md` e internalizar**: o paradigma alvo é <do paradigm_decision>. Toda escolha de código deve honrar esse paradigma.

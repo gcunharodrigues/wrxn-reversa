@@ -18,6 +18,7 @@ FILLING RULES:
 > Requirements: `<feature-dir>/requirements.md`
 > Confidence: 🟢 CONFIRMED, 🟡 INFERRED, 🔴 GAP
 > Stack target: `<current or migration>`
+> Engineering defaults: `follows` or `exceptions: D-0N, ...`
 
 ## 1. Approach summary
 

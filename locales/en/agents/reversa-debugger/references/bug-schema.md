@@ -91,7 +91,7 @@ route of `/reversa-debugger`; activates the express mode of the fix), `mitigatio
 (last_known_good, first_known_bad, bisect, culprit_commit), `versions` / `backports`,
 `ownership` (inferred from CODEOWNERS, never invented; without evidence use unclassified),
 `delivery` (branch, PR, CI, merge), `post_fix_observation`, `change_risk`
-(classification baixa|média|alta, that is low|medium|high, + reasons).
+(classification baixa|média|alta, that is low|medium|high, + reasons), `owner_decisions` (a list of `{id: OD-<n>, answer, date}`, written by the fix when it asks `OD-2`).
 
 ## Body (sections in order)
 

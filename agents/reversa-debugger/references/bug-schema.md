@@ -91,7 +91,7 @@ expressa do `/reversa-debugger`; ativa o modo expresso do fix), `mitigation` (ki
 (last_known_good, first_known_bad, bisect, culprit_commit), `versions` / `backports`,
 `ownership` (inferido de CODEOWNERS, nunca inventado; sem evidência use unclassified),
 `delivery` (branch, PR, CI, merge), `post_fix_observation`, `change_risk`
-(classification baixa|média|alta + motivos).
+(classification baixa|média|alta + motivos), `owner_decisions` (lista `{id: OD-<n>, answer, date}`, gravada pelo fix quando pergunta `OD-2`).
 
 ## Corpo (seções na ordem)
 

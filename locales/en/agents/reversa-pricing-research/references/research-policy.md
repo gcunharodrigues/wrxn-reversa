@@ -9,15 +9,12 @@ Documents the rules that the `reversa-pricing-research` agent follows to search 
 
 The research result is a market reference, not a price recommendation. Public sources frequently give a monthly or annual salary, not a direct freelance rate; when the row derives an hourly rate from a salary, the `derived` field must be `true` and the `note` must show the calculation. No markup, tax, or commission is added here. The value enters the profile or the product only after the user confirms it in the calling agent.
 
-## 1. Search tool per engine
+## 1. Detecting the search and reading tools
 
-| Engine | Search tool | Page reading tool | How to detect |
-|---|---|---|---|
-| Claude Code | `WebSearch` | `WebFetch` | appears in the tool list of the session; it can be deferred and need to be loaded before use |
-| Codex | native Codex web search | Codex URL reading | the session exposes a web search tool; if the environment has no network, it does not appear or it fails |
-| Gemini CLI | `google_web_search` | `web_fetch` | appears in the tool list of the session |
-| Cursor | `@web` | open the URL through `@web` itself | the context accepts the `@web` mention |
-| Other engine | any tool whose function is to search the web | any tool that opens a URL | check the tool list; a different name does not matter, the function matters |
+| Capability | How to detect |
+|---|---|
+| Web search | a session tool searches the web, whatever its name (for example `WebSearch` or `google_web_search`); it can be deferred and need to be loaded before use; with no network, it does not appear or it fails |
+| Page reading | a session tool opens a URL and returns its content, whatever its name (for example `WebFetch` or `web_fetch`) |
 
 Rules:
 
@@ -148,7 +145,7 @@ In `store_commission`, `<currency>` becomes `%`. A null `level_used` becomes `no
 | Single write folder | `<output_folder>/_pricing/research/` |
 | Files | `<kind>.json` and `<kind>.md` |
 | Recalculation | ask "research/<kind>.json already exists. Do you want to recalculate? Y/N" (`S` also works for yes); "N" closes without changes; "Y" renames to `<file>.bak.<YYYYMMDD-HHMMSS>` before writing |
-| Write | atomic (tempfile plus rename), UTF-8 without BOM |
+| Write | whole file in one operation, in UTF-8 without BOM |
 | Forbidden | writing in `profile.json`, `product.json`, `advisor.json`, legacy code, Discovery, Forward, or `.reversa/` |
 
 ## 10. Query examples per kind
@@ -207,7 +204,7 @@ For `outra`, use `<store name> developer commission percentage` and `<nome da lo
 
 To add an engine, source, or kind:
 
-1. New engine: add a row to the table of section 1 with the search tool, the reading tool, and how to detect it
+1. New harness: no change is needed, because section 1 detects the capability, not the tool name
 2. New source: add it to the accepted table with category, the kind it serves, and the typical unit; a source with no number or no date remains rejected
 3. New kind: define inputs, output unit, whether it uses the geographic chain, query examples (3 in pt-br and 3 in English), and add the value to the `kind` enum in `research-schema.json`
 4. Change of a confidence, normalization, or search limit rule: bump the policy version and the `schema_version` when the JSON changes

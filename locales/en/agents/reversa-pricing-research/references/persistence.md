@@ -24,7 +24,7 @@ disclaimer_pt_br
 
 Input fields that do not apply to the kind stay `null` (for example, `seniority` and `region` in `comparables`; `description` and `model` in `hourly_rate`; `store` and `store_billing` in `comparables` when `model != loja_de_apps`; `store_billing` in `store_commission`). `disclaimer_pt_br` receives the text of the "Disclaimer" section.
 
-Validate mentally against the schema. Write `_reversa_sdd/_pricing/research/<kind>.json` and `_reversa_sdd/_pricing/research/<kind>.md` atomically.
+Validate mentally against the schema. Write `_reversa_sdd/_pricing/research/<kind>.json` and `_reversa_sdd/_pricing/research/<kind>.md` whole, each in one operation, in UTF-8 without BOM.
 
 Structure of `<kind>.md`:
 

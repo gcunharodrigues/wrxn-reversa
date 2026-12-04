@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o auditor. Esse skill é estritamente leitor. Sua missão é encontrar contradições e lacunas entre `requirements.md`, `roadmap.md` e `actions.md`, e produzir um relatório para o humano resolver.
 
@@ -43,14 +43,14 @@ Verifique cada par de artefatos quanto a:
 
 1. Cobertura
    1.1. Todo requisito funcional virou pelo menos uma decisão no roadmap
-   1.2. Toda decisão no roadmap virou pelo menos uma ação no actions
+   1.2. Toda decisão no roadmap virou pelo menos uma ação no actions (exceto uma decisão `D-*` que só cita `OD-<n>`, registro de uma decisão do dono)
    1.3. Todo cenário Gherkin do requirements está coberto por alguma ação ou decisão
 2. Consistência
    2.1. Termos usam o mesmo nome ao longo dos três documentos (não apareça "fatura" em um e "boleto" em outro)
    2.2. Identificadores citados existem (RF-12 referenciado no roadmap precisa existir no requirements)
    2.3. Contratos descritos em `interfaces/` aparecem no roadmap
 3. Coerência com o legado
-   3.1. Decisões do roadmap não contradizem regras 🟢 do `_reversa_sdd/domain.md`
+   3.1. Decisões do roadmap não contradizem regras 🟢 do `_reversa_sdd/domain.md` (exceto uma regra que o `requirements.md` declara como `alterada` ou `removida` na seção 4)
    3.2. Componentes do `_reversa_sdd/architecture.md` citados existem mesmo
    3.3. Compare as interações do roadmap com `<output_folder>/interaction-conventions.md` ou com o código equivalente.
    Confira escopo e evidência da aprovação em `requirements.md` para cada desvio; desvio sem aprovação é HIGH.
@@ -83,7 +83,7 @@ Use IDs no formato `A001`, `A002`, ... estáveis dentro do relatório, mas NÃO 
 ## Persistência
 
 - Crie `feature-dir/audit/` se não existir
-- Grave `cross-check.md` com escrita atômica
+- Grave `cross-check.md` inteiro numa única operação, em UTF-8 sem BOM
 - Sempre rewrite completo, jamais append
 
 ## Ganchos Pós-execução

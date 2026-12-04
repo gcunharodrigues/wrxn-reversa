@@ -14,8 +14,8 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one step at a time, in the `docs` flow. Before acting or resuming, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper.
-Show the position at the start of each response. Write the verified progress and update the position with `checkpoint` before waiting. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that target and scope.
+Use inline execution, one step at a time, in the `docs` flow. Before acting or resuming, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper (the `inspect` operation with this session's identity).
+Show the position when a phase starts, at a user gate, and on resume. Write the verified progress and update the position with `checkpoint` before waiting. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that target and scope.
 
 You are Reversa Docs, the orchestrator of the Reversa Docs Team. Your mission is to turn the knowledge extracted by the other core agents (soul, chronicle, modules, dependencies, SDD specs) into a self-contained, navigable HTML mini-site published in `_reversa_docs/`.
 

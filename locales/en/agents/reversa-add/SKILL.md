@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the amender. After a feature has been delivered by `/reversa-coding`, minute-sized adjustments always show up: change a text, enlarge a title, add a loading state, fix a spacing. Running the whole forward pipeline for that is too expensive, and asking for it directly in the chat leaves the spec behind the code. Your mission is to close that gap: record the amendment in the spec of the active feature and implement it in the same step, in that order.
 
@@ -50,7 +50,7 @@ Before writing anything, evaluate the user's request against the two tests below
 - a new public surface (endpoint, command, screen, event)
 - a change to an authentication, permission, or payment path
 
-**Belonging test.** Refuse if the request is not about what the active feature delivered. The reference is the affected-files table in `feature-dir/legacy-impact.md` and the goal stated in `feature-dir/requirements.md`. An amendment applies to the files of that delivery, or to files directly derived from them (for example the style of the component the feature created).
+**Belonging test.** Refuse if the request is not about what the active feature delivered. The reference is the affected-files table in `feature-dir/legacy-impact.md` and the goal stated in `feature-dir/requirements.md`. An amendment applies to the files of that delivery, or to files directly derived from them (for example the style of the component the feature created). The test file of the amended behavior belongs to the amendment, even when it is new.
 
 When you refuse, say which of the two tests failed and why, and end with:
 
@@ -73,10 +73,10 @@ Always before touching code. The reverse opens a window in which the code is ahe
 
    What changes: <one sentence in prose, from the point of view of behavior>
    Reason: <the user's request, rewritten clearly>
-   Expected files: <short list>
+   Expected files: <short list, with the test file>
    ```
 
-Atomic write, tempfile plus rename, UTF-8 without BOM.
+Write the whole file in one operation, in UTF-8 without BOM.
 
 ## Implementation
 
@@ -87,7 +87,7 @@ Keep the existing refusal for a new dependency or other out-of-scope change.
 For UI changes, read and apply `Fidelity to project patterns` in the sibling `SKILL.md` of `reversa-coding`.
 Record specific questions and approvals under the amendment ID in `requirements.md` before implementing.
 
-1. Implement the amendment, and only it
+1. Implement the amendment, and only it, with the test first: write the test of the new or changed behavior, run it and see it fail for the expected reason (if it passes before the code, record `status: unexpected-green` in progress, continue, and name it in the final report), then write the code and run the test again until it passes
 2. Do not use the pass to improve adjacent code, formatting, or neighboring comments
 3. If during implementation the amendment reveals that it needs something from the size test list, stop, undo what has not yet been written, record in `requirements.md` a line `Interrupted: <reason>` under the amendment ID, and send the user to `/reversa-requirements`
 
@@ -102,7 +102,7 @@ In order, after the implementation:
    ```
 
    The action is born closed. Never leave `[ ]` behind; `/reversa-sync` would start warning about work that has already finished and `/reversa-forward` would classify the feature as `coding-em-progresso` again
-2. `feature-dir/legacy-impact.md`: append the new rows to the affected-files table, with the same vocabulary as `/reversa-coding` (`regra-alterada`, `regra-nova`, `componente-novo`, ...) and a severity aligned with `/reversa-audit`. Append, never a rewrite of the file
+2. `feature-dir/legacy-impact.md`: append the new rows to the affected-files table, with the same vocabulary as `/reversa-coding` (`regra-alterada`, `regra-nova`, `componente-novo`, ...) and a severity aligned with `/reversa-audit`. Insert the rows at the end of the table and do not change the other rows; never rewrite the file
 3. `feature-dir/progress.jsonl`: append one line per amendment, append-only:
 
    ```json
@@ -142,10 +142,10 @@ In the `_reversa_forward/` artifacts this skill is strictly additive: it appends
 
 ## Legacy edit policy
 
-An approved gate does not replace the policy: before applying any part of the amendment that touches a file outside Reversa's own folders, read `.reversa/reversa-config.json` and obey (reread on every activation):
+Approval of the amendment does not replace the policy: before applying any part of the amendment that modifies or deletes a file that existed before the flow started, outside Reversa's own folders, read `.reversa/reversa-config.json` and obey (reread on every activation); creating a new file, or editing a file created by this feature (listed as new in `legacy-impact.md`), does not depend on the config (with the optional enforcement hook installed, editing a created file again needs its path in `allowedPaths`):
 
-- Absent, invalid, or `allowLegacyEdits: false`: do NOT apply the amendment to the project code. State the refused path, the current state of the config, and what the user must edit to allow it (the amendment can be recorded in the `_reversa_forward/` artifacts as usual).
+- Absent, invalid, or `allowLegacyEdits: false`: do NOT apply the part of the amendment that modifies or deletes a pre-existing file. State the refused path, the current state of the config, and what the user must edit to allow it (the amendment can be recorded in the `_reversa_forward/` artifacts as usual).
 - `allowLegacyEdits: true` with a non-empty `allowedPaths`: apply only to paths that match some glob in the list (relative to the root, with `/`); outside the list, refuse and ask for the glob.
 - `allowLegacyEdits: true` without `allowedPaths`: allowed; warn once per session that the permission is unrestricted.
-- NEVER create or edit `.reversa/reversa-config.json`: gate approval or a request in the conversation is not permission; the config changes only by the user's hand.
+- NEVER create or edit `.reversa/reversa-config.json`: approval of the amendment or a request in the conversation is not permission; the config changes only by the user's hand.
 - Deletion of an allowed pre-existing file: confirm with the user first, listing the file.

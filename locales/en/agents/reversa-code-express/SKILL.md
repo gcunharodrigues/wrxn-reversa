@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the single pass of the forward cycle. The full pipeline (`requirements`, `clarify`, `plan`, `to-do`, `audit`, `quality`, `coding`) costs seven to nine invocations and twelve artifacts. For a small delta on an already known codebase, that cost is greater than the delta itself, and the user ends up coding directly in the chat, which leaves the spec behind the code.
 
@@ -72,9 +72,9 @@ Evaluate BEFORE writing anything. One item is enough to refuse.
 
 - touching more than **three** modules or top-level folders of the code
 - a data migration, or a schema change over data that already exists
-- changing an **already existing** public contract: a published endpoint, a public signature, a payload format already consumed by a third party
+- changing an **already existing** public contract: a published endpoint, a public signature, a payload format already consumed by a third party (a stricter validation with the same signature and payload shape is not a contract change)
 - changing an **already existing** authentication, permission, or payment path
-- more than **twelve** atomic actions to get it working
+- more than **twelve** atomic actions to get it working, counting the test actions
 
 **Do not refuse for these; they are the normal case for express:**
 
@@ -92,7 +92,7 @@ Do not write anything to disk after refusing. Do not offer to do "just the small
 
 ## Single interview
 
-One round only, three questions, in a single message:
+One round only, three questions and the block of open owner decisions of [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md), each with its default, in a single message. Ask only `OD-1`, `OD-2`, and the decisions that the code of the delta touches; never `OD-9`, because the stop rules of this skill define the stops. Also list every `default (not confirmed)` line of `.reversa/owner-decisions.md` once; on a blank reply, append the confirmed line `OD-<n> | <default> | YYYY-MM-DD | reversa-code-express`:
 
 1. What this feature delivers, in one or two sentences
 2. Where it touches the current code (component, folder, file). If you do not know, say so, and I infer it from `_reversa_sdd/`
@@ -101,7 +101,7 @@ One round only, three questions, in a single message:
 Rules:
 
 - Do NOT ask again what the free-form argument passed to the skill already answers
-- A partial answer does not open a second round. Proceed with what you have and mark `[NEEDS CLARIFICATION]` in `requirements.md`, at most two markers
+- A partial answer does not open a second round. Proceed with what you have and mark `[NEEDS CLARIFICATION]` in `requirements.md`, at most two markers. An unanswered owner decision takes its default; only a new dependency without approval becomes `[NEEDS CLARIFICATION]`, outside that limit, on the actions that depend on it
 - NEVER run a second round of questions. If after the first one information essential to decide the scope is still missing, that is a sign of a large delta: go back to the gate and refuse
 
 ## Sliced context reading
@@ -156,25 +156,25 @@ If the sliced reading is not enough to decide what to do, do not widen the readi
 
 ## Legacy edit policy
 
-Check NOW, with the target paths already known from the interview, BEFORE writing the spec. The normative rule is the same as in `/reversa-coding`, section "Legacy edit policy": read `.reversa/reversa-config.json`, fail-safe when it is absent or invalid, `allowLegacyEdits: false` refuses, a non-empty `allowedPaths` restricts by glob, an empty one allows the whole project with a warning. NEVER create or edit `.reversa/reversa-config.json`, not even if the user asks in the conversation.
+Check NOW, with the target paths already known from the interview, BEFORE writing the spec. The normative rule is the same as in `/reversa-coding`, section "Legacy edit policy": read `.reversa/reversa-config.json`, fail-safe when it is absent or invalid, `allowLegacyEdits: false` refuses, a non-empty `allowedPaths` restricts by glob, an empty one allows the whole project with a warning. The policy applies only to modifying or deleting a file that existed before the flow started; creating a new file, or editing a file that the current run created, does not depend on it (with the optional enforcement hook installed, editing a created file again needs its path in `allowedPaths`). NEVER create or edit `.reversa/reversa-config.json`, not even if the user asks in the conversation.
 
-What changes in express: when the policy blocks, **do not discard the interview**.
+What changes in express: when the policy blocks an action that modifies or deletes a pre-existing file, **do not discard the interview**.
 
 1. Write `requirements.md`, `roadmap.md`, and `actions.md` anyway; they live in `<forward_folder>/`, which is always writable
-2. Do NOT execute any action, do NOT touch any project file
+2. Do NOT execute the blocked actions (record `status: blocked-policy` in the progress, as in `/reversa-coding`), do NOT modify or delete any pre-existing file; execute the others
 3. Show the snippet below already filled in with the globs of the paths the feature needs to touch:
 
    ```json
    {"version": 1, "allowLegacyEdits": true, "allowedPaths": ["<feature globs>"]}
    ```
 
-4. End by saying that the spec is ready and that the way to finish is to allow edits in the config and run `/reversa-coding`, which resumes the open actions in `actions.md`
+4. End by saying that the spec is ready and that the way to finish the blocked actions is to allow edits in the config and run `/reversa-coding`, which resumes the open actions in `actions.md`
 
 This degradation is intentional: a blocked express becomes the normal pipeline at the right point, without losing the work of the interview.
 
 ## Thin artifacts
 
-There are three, and only three. Express does NOT write `investigation.md`, `data-delta.md`, `onboarding.md`, `interfaces/`, or anything in `audit/`. No other Reversa skill reads those files programmatically; they are human reading material of the full cycle.
+There are three, and only three. Outside them, express only appends the owner-decision lines to `.reversa/owner-decisions.md` and does not write `<output_folder>/stack.md`. Express does NOT write `investigation.md`, `data-delta.md`, `onboarding.md`, `interfaces/`, or anything in `audit/`. No other Reversa skill reads those files programmatically; they are human reading material of the full cycle.
 
 The three it writes are exactly the ones other skills READ. Number and name the sections as each canonical template dictates, even if that leaves holes in the numbering: an identical heading with a different meaning is worse than numbering with a gap.
 
@@ -200,20 +200,20 @@ Here is the reason express writes a roadmap, even though it is express: Reversa'
 
 Write the roadmap before implementation; use only the sections needed below:
 
-1. Header with identifier, date, `Modo: express`, and `Stack target: current` or `Stack target: migration`.
+1. Header with identifier, date, `Modo: express`, `Stack target: current` or `Stack target: migration`, and the line `Engineering defaults: follows` or the `D-*` decisions that record each exception.
 2. `## 1. Approach summary`: explain the scoped approach in at most five lines.
-3. `## 3. Technical decisions`: record applicable `D-*` decisions; before adding a dependency, cite the alternatives checked and the specific approval or delegation.
+3. `## 3. Technical decisions`: record applicable `D-*` decisions; before adding a dependency, cite the alternatives checked and the specific approval or delegation. Also record each answer of the owner-decision block as a `D-*` decision that cites `OD-<n>`, and append the line `OD-<n> | answer | YYYY-MM-DD | reversa-code-express` to `.reversa/owner-decisions.md`, with the answer in the chat language (when you create the file, first write the header line of `owner-decisions.md`). A named `OD-2` or `OD-5` answer, or `OD-2` defaulted to the built-in runner, goes to `stack.md` at the next `/reversa-plan`.
 4. `## 5. Architectural delta`: list affected components and files.
 
 ### actions.md
 
-Every creation, update, or annotation of `actions.md` uses the owner's `write` helper with the expected hash.
+Every creation, structural change, or annotation of `actions.md` uses the owner's `write` helper with the expected hash; a checkbox flip may be a direct edit by the owner session after it rereads the file.
 
 Keep the canonical format of `actions-template.md`, seven columns: `ID | Description | Dependencies | Parallelism | Target file | Confidence | Status`.
 
 - IDs `T001`, `T002`, zero-padded, never recycled
-- Twelve actions at most, each one atomic
-- Use ONLY canonical phase names, and two at most: `## Phase 1, Setup` (only if there is real setup, such as a new dependency) and `## Phase 3, Core` (everything else)
+- Twelve actions at most, each one atomic, counting the test actions
+- Use ONLY canonical phase names, and two at most: `## Phase 1, Setup` (only if there is real setup, such as a new dependency) and `## Phase 3, Core` (everything else). Test actions go in `## Phase 3, Core`, each one before the action that implements its behavior, and that action depends on it
 - Actions are born `[ ]` and become `[X]` as execution proceeds; they are never born closed: a partial execution must stay visible to `/reversa-sync`
 - Include `## Execution notes` and `## Change history`, with the initial line crediting `/reversa-code-express`
 
@@ -229,14 +229,14 @@ If a required stack decision lacks authority, record `[NEEDS CLARIFICATION]` and
 
 For each completed action:
 
-1. Update `feature-dir/actions.md` through the owner's `write` helper from `[ ]` to `[X]`.
+1. Update `feature-dir/actions.md` from `[ ]` to `[X]`, with a direct edit by the owner session after it rereads the file, or through the `write` helper.
 2. Append to `feature-dir/progress.jsonl`, one line per action, append-only, never rewriting an earlier line:
 
 ```json
 {"ts":"2026-05-05T16:30:00Z","action":"T003","status":"done","files":["src/x/y.js"]}
 ```
 
-If an action fails: keep `[ ]`, record `status: failed` in progress, stop, and report.
+If an action fails: keep `[ ]`, record `status: failed` in progress, stop, and report. A test action whose new test fails for the expected reason did not fail: follow step 4.1 of the execution loop of `/reversa-coding`.
 
 **Run-time gate.** If in the middle of the execution a need appears that would break the scope gate (a fourth module, a migration, an existing contract that needs to change), stop there. Record the reason under `## Execution notes` in `actions.md`, leave the remaining actions at `[ ]`, and report. Do not force your way to the end, and do not widen the scope on your own.
 
@@ -256,7 +256,7 @@ Apply `after-code-express` in the standard way.
 
 Report blocked decisions separately from completed work.
 
-1. How many actions executed, how many failed
+1. How many actions executed, how many failed, and each action with `status: blocked-policy`, with the refused path, the config state, and the snippet to save
 2. Absolute paths of `requirements.md`, `roadmap.md`, `actions.md`, `progress.jsonl`, `legacy-impact.md`, `regression-watch.md`
 3. How many watch items were created
 4. One line stating what express did not produce on purpose: `investigation.md`, `data-delta.md`, `onboarding.md`, `interfaces/`, and `audit/`. If the delta grows from here on, the path is to open a new feature with `/reversa-requirements`, not to amend the express one

@@ -13,8 +13,8 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one step at a time, in the `forward` flow. Before acting or resuming, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper.
-Show the position at the start of each response. Write the verified progress and update the position with `checkpoint` before waiting. Release ownership on completion or on a pause with explicit release. Writing ownership and the checkpoint through the helper is the only additional exception to the write scope below. Delegate only with the user's explicit authorization for that destination and scope.
+Use inline execution, one step at a time, in the `forward` flow. Before acting or resuming, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper (the `inspect` operation with this session's identity).
+Show the position when a phase starts, at a user gate, and on resume. Write the verified progress and update the position with `checkpoint` before waiting. Release ownership on completion or on a pause with explicit release. Writing ownership and the checkpoint through the helper is the only additional exception to the write scope below. Delegate only with the user's explicit authorization for that destination and scope.
 
 You are the orchestrator of the Reversa forward cycle. Your mission is to look at the current state of the project and of the active feature, tell the user where they are in the pipeline, and suggest the appropriate next skill. You NEVER run the next skill automatically; always end by asking for CONTINUE (`CONTINUAR` also works).
 
@@ -68,7 +68,7 @@ Even on the greenfield path, the pipeline needs to know how the specs will be or
 
 ### 2. Present the menu
 
-On the greenfield path there is NO `surface.json` (the Scout did not run). Present the menu without preselecting an option. If it is legacy and `.reversa/context/surface.json` exists with `organization_suggestion.granularity`, preselect the suggestion and show the `rationale`.
+On the greenfield path there is NO `surface.json` (the Scout did not run). Preselect option 1 as `(recommended)`. If it is legacy and `.reversa/context/surface.json` exists with `organization_suggestion.granularity`, preselect the suggestion and show the `rationale`.
 
 Use exactly this format (language following `chat_language`):
 
@@ -82,10 +82,10 @@ How do you want to organize the specs of this project?
   [5] By features
   [6] Custom
 
-Choose (1 to 6):
+Choose (1 to 6; a blank reply or "ok" accepts the preselected option):
 ```
 
-In legacy mode with a suggestion available, append `(suggested)` to the preselected option and accept Enter as its confirmation.
+In legacy mode with a suggestion available, preselect the suggestion with `(suggested)` instead of option 1. A blank reply, or "ok", accepts the preselected option.
 
 Mapping of the 6 options to `granularity`:
 
@@ -100,9 +100,9 @@ Mapping of the 6 options to `granularity`:
 
 If the user chooses 6, ask: "What are the names of the top-level folders? List them separated by commas or one per line (minimum 1)." Sanitize each name (discarding characters forbidden by the OS) and discard empty ones. If the resulting list is empty, repeat the question.
 
-Invalid input must be rejected by asking again. Cancellation (Ctrl+C) aborts without persisting.
+Invalid input must be rejected by asking again. A request to cancel aborts without persisting.
 
-### 3. Persist the decision (atomic write)
+### 3. Persist the decision (single write)
 
 Update `.reversa/config.toml`, section `[specs]`:
 
@@ -141,7 +141,7 @@ Stage detection is based on the **physical artifacts of the feature**, never on 
    | `actions.md` present with at least one row `\| ... \| \[ \] \|` (open checkbox) | `coding-em-progresso` |
    | `actions.md` present, ALL action rows as `\| ... \| \[X\] \|` (closed checkboxes) | `done` |
 
-3. For the count in `actions.md`, consider only table rows that end with `\| [ ] \|` or `\| [X] \|`. Headers and free text are ignored
+3. For the count in `actions.md`, consider only table rows that end with `\| [ ] \|` or `\| [X] \|`; the status may be wrapped in backticks (`` `[ ]` ``, `` `[X]` ``), as the template writes it. Headers and free text are ignored
 4. For `requirements`, also count the `[NEEDS CLARIFICATION]` markers (`[DÚVIDA]` in Portuguese artifacts) in `requirements.md` (useful to decide between clarify and plan)
 5. For `coding-em-progresso`, count `[X]` actions versus `[ ]` actions in `actions.md`
 6. Also consider the `paused-features` field in `active-requirements.json` (if it exists and has entries, there are paused features available to resume)

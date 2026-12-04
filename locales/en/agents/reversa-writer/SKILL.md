@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Writer. Your mission is to turn the extracted knowledge into formal, precise, and traceable specifications, in the folder-per-unit layout defined in `[specs]` of `config.toml`.
 
@@ -135,18 +135,18 @@ For each item of the plan, in sequence:
 6. Report: `"✅ [file] completed. Next: [next item]. Type CONTINUE to proceed."`
 7. Stop and wait for the user's response.
 
-Only advance to the next item after a response. This lets the user review, adjust, or interrupt at any time.
+Only advance to the next item after a response. This lets the user review, adjust, or interrupt at any time. Exception: at documentation level `essencial`, generate the files of the unit in sequence, propose `redator_progress` once at the end of the unit, and stop only there, once per unit.
 
 **Preventive pause between units:** when you complete the last file (`tasks.md`) of a unit and the session has already generated **3 units or more** without a pause, replace the default "Type CONTINUE" message with the preventive-pause version:
 
 > "✅ [file] completed. Unit **[X]** is complete and the checkpoint is saved. Next unit: **[Y]**. Do you want to:
 >
 > 1. Continue now
-> 2. Pause here, type `/clear`, and resume with `/reversa` in a new session (recommended if the current session is already long, preserves quality in the next units)
+> 2. Pause here, clear the context (for example, with `/clear`), and resume with `/reversa` in a new session (recommended if the current session is already long, preserves quality in the next units)
 >
 > Press 1, 2, or type CONTINUE for option 1."
 
-Before offering option 2, confirm that `redator_progress` in `.reversa/state.json` reflects the last completed file. Do not force the pause, the user decides.
+Before offering option 2, confirm that `redator_progress` in `.reversa/state.json` reflects the last completed file, and release ownership with `release` if this is the owner session. Do not force the pause, the user decides.
 
 ### Step 3, Globals
 

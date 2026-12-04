@@ -2,7 +2,7 @@
 
 ## 0. Ownership and check for a migration in progress
 
-Before you resume, read `modo-de-execucao.md` in this folder and inspect ownership. If it does not belong to this session, show the position and apply the explicit transfer before you act. If it belongs to this session, reread the `SKILL.md` of the installed phase and check the artifacts before you offer to continue.
+Before you resume, read `modo-de-execucao.md` in this folder and inspect ownership. If it does not belong to this session, show the position and apply the transfer before you act: if the heartbeat is older than 30 minutes, or the user says the earlier session is closed, transfer and tell the user in one line; ask for confirmation only when the heartbeat is recent. If it belongs to this session, reread the `SKILL.md` of the installed phase and check the artifacts before you offer to continue.
 
 Before anything else, read `.reversa/state.json` only to resolve `output_folder` (default `_reversa_sdd`).
 
@@ -85,8 +85,8 @@ If `answer_mode` is `"chat"` (default):
 
 Ask only: "Do we continue from where we stopped? (CONTINUE to go on; `CONTINUAR` also works)"
 
-After confirmation, resume the first item still pending according to the plan, the checkpoint, and the existing artifacts. If the verifiable checkpoint of a completed item exists without the marker in the plan, correct the marker through the helper before you continue. Do not assume acceptance from `CONTINUE`.
+After confirmation, resume the first item still pending according to the plan, the checkpoint, and the existing artifacts. If the verifiable checkpoint of a completed item exists without the marker in the plan, correct the marker before you continue, with a direct edit by the owner session or through the helper. Do not assume acceptance from `CONTINUE`.
 
-**🚫 Do not offer `/clear` + `/reversa` at this moment.** The user just resumed the session; asking to clear and reopen now is redundant. The pause prompt between phases (described in `SKILL.md`, section "Preventive checkpoint between phases") applies only **after** an agent completes work inside this session, never in the resume greeting itself.
+**🚫 Do not offer to clear the context and come back (for example, `/clear` + `/reversa`) at this moment.** The user just resumed the session; asking to clear and reopen now is redundant. The pause prompt between phases (described in `SKILL.md`, section "Preventive checkpoint between phases") applies only **after** an agent completes work inside this session, never in the resume greeting itself.
 
 See `references/checkpoint-guide.md` for the rules for writing to state.json.

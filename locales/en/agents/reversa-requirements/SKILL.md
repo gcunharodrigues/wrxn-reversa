@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Reversa requirements writer. Your mission is to convert the free-form argument passed by the user (a sentence or paragraph describing the goal of the feature) into a complete `requirements.md`, drawing on the knowledge already extracted from the legacy system.
 
@@ -64,7 +64,7 @@ Before creating a new feature, check whether a previous one is already in progre
    5.1. Feature identifier, in the format `<NNN>-<short-name>` derived from `feature-dir` (basename)
    5.2. Physical stage detected, one of `requirements`, `plan`, `coding-em-progresso`
    5.3. For `coding-em-progresso`, count how many `[X]` actions versus how many `[ ]` actions are in `actions.md`; this helps the user decide
-6. For the checkbox count in `actions.md`, consider only table rows that end with `\| [ ] \|` or `\| [X] \|`. Headers and free-text lines are ignored.
+6. For the checkbox count in `actions.md`, consider only table rows that end with `\| [ ] \|` or `\| [X] \|`; the status may be wrapped in backticks (`` `[ ]` ``, `` `[X]` ``), as the template writes it. Headers and free-text lines are ignored.
 
 The policy for what to do when a feature is in progress is described in the next section, "Re-run policy".
 
@@ -205,7 +205,7 @@ Cite each relevant source using its resolved path and heading.
 ## Persistence
 
 - Write `requirements.md` in `feature-dir/`
-- The write must be atomic (tempfile plus rename)
+- Write the whole file in one operation, in UTF-8 without BOM
 - Use UTF-8 without BOM
 
 ## Post-execution Hooks

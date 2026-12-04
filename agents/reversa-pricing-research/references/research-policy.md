@@ -9,15 +9,12 @@ Documenta as regras que o agente `reversa-pricing-research` segue para buscar re
 
 O resultado da pesquisa e referencia de mercado, nao recomendacao de preco. Fontes publicas trazem com frequencia salario mensal ou anual, nao taxa freelance direta; quando a linha deriva uma taxa hora a partir de salario, o campo `derived` deve ser `true` e a `note` deve mostrar a conta. Nenhum markup, imposto ou comissao e somado aqui. O valor so entra no profile ou no product depois que o usuario confirma no agente chamador.
 
-## 1. Ferramenta de busca por engine
+## 1. Deteccao das ferramentas de busca e leitura
 
-| Engine | Ferramenta de busca | Ferramenta de leitura de pagina | Como detectar |
-|---|---|---|---|
-| Claude Code | `WebSearch` | `WebFetch` | aparece na lista de ferramentas da sessao; pode estar adiada (deferred) e precisar ser carregada antes do uso |
-| Codex | busca web nativa do Codex | leitura de URL do Codex | a sessao expoe uma ferramenta de busca na web; se o ambiente estiver sem rede, ela nao aparece ou falha |
-| Gemini CLI | `google_web_search` | `web_fetch` | aparece na lista de ferramentas da sessao |
-| Cursor | `@web` | abrir URL pelo proprio `@web` | o contexto aceita a mencao `@web` |
-| Outro engine | qualquer ferramenta cuja funcao seja buscar na web | qualquer ferramenta que abra URL | verificar a lista de ferramentas; nome diferente nao importa, a funcao importa |
+| Capacidade | Como detectar |
+|---|---|
+| Busca na web | uma ferramenta da sessao busca na web, qualquer que seja o nome (por exemplo `WebSearch` ou `google_web_search`); pode estar adiada (deferred) e precisar ser carregada antes do uso; sem rede, ela nao aparece ou falha |
+| Leitura de pagina | uma ferramenta da sessao abre uma URL e devolve o conteudo, qualquer que seja o nome (por exemplo `WebFetch` ou `web_fetch`) |
 
 Regras:
 
@@ -148,7 +145,7 @@ Em `store_commission`, `<currency>` vira `%`. `level_used` nulo vira `nao se apl
 | Pasta unica de escrita | `<output_folder>/_pricing/research/` |
 | Arquivos | `<kind>.json` e `<kind>.md` |
 | Recalculo | perguntar "Ja existe research/<kind>.json. Deseja recalcular? S/N"; "N" encerra sem mudancas; "S" renomeia para `<arquivo>.bak.<YYYYMMDD-HHMMSS>` antes de gravar |
-| Escrita | atomica (tempfile mais rename), UTF-8 sem BOM |
+| Escrita | arquivo inteiro numa unica operacao, em UTF-8 sem BOM |
 | Proibido | escrever em `profile.json`, `product.json`, `advisor.json`, codigo legado, Discovery, Forward ou `.reversa/` |
 
 ## 10. Exemplos de consultas por kind
@@ -207,7 +204,7 @@ Para `outra`, usar `<nome da loja> developer commission percentage` e `<nome da 
 
 Para adicionar engine, fonte ou kind:
 
-1. Engine novo: acrescentar linha na tabela da secao 1 com ferramenta de busca, ferramenta de leitura e como detectar
+1. Harness novo: nao exige mudanca, porque a secao 1 detecta a capacidade, nao o nome da ferramenta
 2. Fonte nova: acrescentar na tabela de aceitas com categoria, kind que atende e unidade tipica; fonte sem numero ou sem data continua rejeitada
 3. Kind novo: definir inputs, unidade de saida, se usa cadeia geografica, exemplos de consulta (3 em pt-br e 3 em ingles) e acrescentar o valor ao enum `kind` em `research-schema.json`
 4. Mudanca de regra de confianca, normalizacao ou limite de buscas: bump na versao da politica e no `schema_version` quando o JSON mudar

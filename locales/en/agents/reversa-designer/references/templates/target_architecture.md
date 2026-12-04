@@ -66,6 +66,14 @@ flowchart LR
   - <e.g. OO with DI → interfaces, injection container, clear edges between layers>
   - <e.g. functional → immutable types, composition, absence of side effects in the domain>
 
+## Honoring the chosen topology
+
+> Mandatory section. It demonstrates that the folder and module tree materializes the option recorded in `topology_decision.md`.
+
+- **Chosen topology**: <preserve | modernize | hybrid, from `topology_decision.md`>
+- **How the tree materializes this option**: <text>
+- **Final tree sketch**: <folder and module tree>
+
 ## Edges with the legacy system during the migration
 
 - <e.g. during the Strangler Fig, the new API reroutes calls from legacy X until phase Y>

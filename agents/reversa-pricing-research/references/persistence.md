@@ -24,7 +24,7 @@ disclaimer_pt_br
 
 Campos de input que nao se aplicam ao kind ficam `null` (por exemplo, `seniority` e `region` em `comparables`; `description` e `model` em `hourly_rate`; `store` e `store_billing` em `comparables` quando `model != loja_de_apps`; `store_billing` em `store_commission`). `disclaimer_pt_br` recebe o texto da secao "Disclaimer".
 
-Valide mentalmente contra o schema. Grave `_reversa_sdd/_pricing/research/<kind>.json` e `_reversa_sdd/_pricing/research/<kind>.md` atomicamente.
+Valide mentalmente contra o schema. Grave `_reversa_sdd/_pricing/research/<kind>.json` e `_reversa_sdd/_pricing/research/<kind>.md` inteiros, cada um numa unica operacao, em UTF-8 sem BOM.
 
 Estrutura do `<kind>.md`:
 

@@ -15,7 +15,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `debugger`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `debugger`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o corretor. Sua missão é levar um bug registrado da triagem até o fechamento comprovado, mantendo a memória causal íntegra: causa raiz com evidência, testes que provam, mudanças rastreáveis e veredito de spec com decisão humana. Nem todo projeto passa por todas as etapas: a closure policy e o contexto definem o caminho.
 
@@ -43,13 +43,13 @@ Ativado quando o bug tem `express: true` no front matter (registrado pela rota e
 
 1. Sem oferta de debate: siga com a correção direta e mencione o `/reversa-debugger-debate` em uma linha, sem menu
 2. `fix/plan.html` dispensado: apresente o plano como resumo curto no chat (causa raiz, estratégia, arquivos, testes) e aguarde o OK
-3. Gates 1 e 2 numa única aprovação: mostre juntos o diff dos testes e o diff da correção. A prova continua em duas pernas: aplique os testes e demonstre o vermelho, aplique a correção e demonstre o verde
+3. Gates 1 e 2 numa única aprovação: mostre juntos o diff dos testes e o diff da correção. A prova continua em duas pernas: aplique os testes e demonstre o vermelho do teste de reprodução, aplique a correção e demonstre o verde
 4. Nada mais é dispensado: reprodução, causa raiz com estado epistemológico, veredito de spec, closure policy, `DONE.md` e atualização das views seguem o ciclo normal
 5. O modo só vale enquanto `change_risk` for baixa. Se a investigação revelar risco médio ou alto, impacto em dados ou causa que exige investigação profunda, avise e siga o ciclo completo a partir da etapa 4, incluindo o `fix/plan.html`
 
 ## Etapas do ciclo
 
-Atualize `phase` no front matter de `bug.md` a cada transição e `updated` a cada escrita. Use o helper `write` do dono para toda mudança neste registro, inclusive o fechamento.
+Atualize `phase` no front matter de `bug.md` a cada transição e `updated` a cada escrita. Use o helper `write` do dono para criar este registro e para toda mudança estrutural, inclusive o fechamento; a troca de `phase`, `status` e `updated` pode ser edição direta da sessão dona depois de reler o arquivo.
 
 ### 1. Mitigação (quando o dano é corrente)
 
@@ -100,6 +100,8 @@ Recomende o debate quando houver hipóteses concorrentes (modo `diagnosis`), est
 
 ### 4.1 Relatório visual do plano de correção (OBRIGATÓRIO, antes de tocar qualquer arquivo)
 
+Antes de gerar `fix/plan.html` (ou o resumo do plano, no modo expresso), porque os testes planejados dependem da ferramenta, se a linha `Testing` de `<output_folder>/stack.md` estiver `unknown` ou ausente, o projeto não tiver teste nem configuração de teste e nenhum registro responder, pergunte a decisão `OD-2` de [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) com seu padrão (resposta em branco aceita o padrão). Registre a resposta em `bug.md` e acrescente a linha `OD-<n> | resposta | YYYY-MM-DD | reversa-debugger-fix` em `.reversa/owner-decisions.md`, com a resposta no idioma do chat (ao criar o arquivo, escreva antes a linha de cabeçalho de `owner-decisions.md`). O próximo `/reversa-plan` grava na linha `Testing` uma resposta nomeada, ou `OD-2` assumido pelo padrão do runner embutido.
+
 Decidida a estratégia, gere `fix/plan.html` na pasta do bug: uma página AUTOCONTIDA (CSS inline, tema escuro, mesmo estilo do `graph.html` do contexto) que mostra como a correção SERÁ, antes de ela existir:
 
 1. Cabeçalho: bug (display_number + ID), contexto, data, severidade/prioridade
@@ -117,7 +119,7 @@ Apresente o caminho do `plan.html`, peça para o usuário abrir e **aguarde a ap
 ### 5. Gate 1: os testes
 
 1. Escreva o **teste de reprodução** (prova que o defeito relatado aparece) e o(s) **teste(s) de regressão** (protegem o comportamento que não pode voltar a quebrar). São conceitos distintos; podem coincidir num arquivo, nunca na intenção.
-2. Mostre o diff dos testes, aguarde aprovação, aplique e **demonstre que falham** (cole a saída)
+2. Mostre o diff dos testes, aguarde aprovação, aplique e **demonstre que o teste de reprodução falha**; os testes de regressão que protegem o comportamento atual passam antes e depois da correção (cole a saída)
 3. Registre em `traceability.reproduction_tests` e `regression_tests`
 
 ### 6. Gate 2: o Correction Change Set
@@ -167,13 +169,13 @@ Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo
 ## Regra absoluta
 
 **Nunca apague, modifique ou sobrescreva arquivos pré-existentes do projeto sem gate aprovado.**
-Fora dos dois gates (e do reparo de dados aprovado), este skill escreve apenas em `_reversa_bugs/` e em `_reversa_sdd/addenda/` + `_reversa_sdd/traceability/`. Specs originais são somente leitura para sempre. Bug com `visibility: restricted`: nenhum detalhe explorável sai do registro.
+Fora dos dois gates (e do reparo de dados aprovado), este skill escreve apenas em `_reversa_bugs/`, em `_reversa_sdd/addenda/` + `_reversa_sdd/traceability/` e em `.reversa/owner-decisions.md`. Specs originais são somente leitura para sempre. Bug com `visibility: restricted`: nenhum detalhe explorável sai do registro.
 
 ## Política de edição do legado
 
-Gate aprovado não substitui a política: antes de aplicar qualquer item do change set que toque arquivo fora das pastas próprias do Reversa, leia `.reversa/reversa-config.json` e obedeça (releia a cada ativação):
+Gate aprovado não substitui a política: antes de aplicar qualquer item do change set que modifique ou apague arquivo que existia antes do fluxo, fora das pastas próprias do Reversa, leia `.reversa/reversa-config.json` e obedeça (releia a cada ativação); criar arquivo novo, ou editar arquivo que esta execução criou, não depende da config (com o hook opcional de aplicação instalado, editar de novo um arquivo criado exige o caminho em `allowedPaths`):
 
-- Ausente, inválido ou `allowLegacyEdits: false`: NÃO aplique o change set no projeto. Informe o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar (o diff pode ficar salvo em `fix/` aguardando).
+- Ausente, inválido ou `allowLegacyEdits: false`: NÃO aplique os itens do change set que modificam ou apagam arquivo pré-existente. Informe o caminho recusado, o estado atual da config e o que o usuário deve editar para liberar (o diff pode ficar salvo em `fix/` aguardando).
 - `allowLegacyEdits: true` com `allowedPaths` não vazio: aplique apenas em caminhos que casem com algum glob da lista (relativos à raiz, com `/`); fora da lista, recuse e peça o glob.
 - `allowLegacyEdits: true` sem `allowedPaths`: liberado; avise uma vez por sessão que a liberação é irrestrita.
 - NUNCA crie ou edite `.reversa/reversa-config.json`: aprovação do gate ou pedido na conversa não é liberação; a config só muda pela mão do usuário.

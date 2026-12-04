@@ -5,6 +5,7 @@
 **Topologia:** {{TOPOLOGY}}
 **Stack:** {{STACK}}
 Stack target: migration
+**Decisões do dono:** {{OWNER_DECISIONS}}
 
 Source: [Migration target](stack.md#migration-target), or the approved migration brief on older installations.
 **Estratégia:** {{STRATEGY}}
@@ -36,6 +37,7 @@ Nenhum item bloqueante. Pode iniciar.
 **Lê:** `_reversa_sdd/migration/topology_decision.md`, `_reversa_sdd/migration/paradigm_decision.md`
 **Constrói:** estrutura inicial de pastas/módulos, configuração base, dependências mínimas
 **Pronto quando:** Esqueleto do repositório novo bate com a topologia aprovada e o paradigma escolhido
+**Testes primeiro:** testes que provam o critério acima, escritos e vistos falhar antes do código
 
 ---
 
@@ -45,6 +47,7 @@ Nenhum item bloqueante. Pode iniciar.
 **Lê:** `_reversa_sdd/migration/target_data_model.md`
 **Constrói:** migrations, schema, and the data access layer from the selected target, including raw SQL where applicable.
 **Pronto quando:** Todas as tabelas/coleções do modelo de dados alvo existem com tipos, constraints e relações corretos
+**Testes primeiro:** testes que provam o critério acima, escritos e vistos falhar antes do código
 
 ---
 
@@ -54,6 +57,7 @@ Nenhum item bloqueante. Pode iniciar.
 **Lê:** `_reversa_sdd/migration/data_migration_plan.md`, `_reversa_sdd/migration/target_data_model.md`
 **Constrói:** scripts/jobs de ETL, validações de integridade, rollback
 **Pronto quando:** Scripts de migração testados em volume representativo, validações batem com o plano
+**Testes primeiro:** testes que provam o critério acima, escritos e vistos falhar antes do código
 **Obs:** Pular se a estratégia em `migration_strategy.md` não envolver migração de dados (ex: sistema novo do zero sem dados legados)
 
 ---
@@ -64,6 +68,7 @@ Nenhum item bloqueante. Pode iniciar.
 **Lê:** `_reversa_sdd/migration/target_domain_model.md`, `_reversa_sdd/migration/target_business_rules.md`
 **Constrói:** entidades, value objects, agregados, regras de negócio
 **Pronto quando:** Domínio implementado conforme o modelo alvo, regras de negócio cobertas por testes
+**Testes primeiro:** testes que provam o critério acima, escritos e vistos falhar antes do código
 
 ---
 
@@ -77,18 +82,10 @@ Nenhum item bloqueante. Pode iniciar.
 **Lê:** `_reversa_sdd/migration/target_architecture.md` (seção `[módulo]`), `_reversa_sdd/migration/target_domain_model.md`, `_reversa_sdd/migration/target_business_rules.md`
 **Constrói:** [caminho do módulo conforme topologia aprovada]
 **Pronto quando:** [critério de paridade extraído de parity_specs.md, se aplicável; senão, critério em target_architecture.md]
+**Testes primeiro:** testes que provam o critério acima, escritos e vistos falhar antes do código
 **Alerta:** [se houver item REFERIDO À CODIFICAÇÃO associado]
 
 <!-- MODULE_TASKS_END -->
-
----
-
-### Tarefa {{CUTOVER_N}} — Cutover
-
-**Status:** pending
-**Lê:** `_reversa_sdd/migration/cutover_plan.md`
-**Constrói:** scripts/checklists de cutover, switch de tráfego, plano de rollback executável
-**Pronto quando:** Sistema novo recebe tráfego conforme o plano e legado pode ser desligado/congelado conforme decidido
 
 ---
 
@@ -98,3 +95,14 @@ Nenhum item bloqueante. Pode iniciar.
 **Lê:** `_reversa_sdd/migration/parity_specs.md`, `_reversa_sdd/migration/parity_tests/[lista de arquivos .feature]`
 **Constrói:** suíte de testes de paridade rodando contra legado e novo, relatório de divergências
 **Pronto quando:** Todos os fluxos críticos definidos em parity_specs.md passam nos dois sistemas com resultados equivalentes
+**Testes primeiro:** testes que provam o critério acima, escritos e vistos falhar antes do código
+
+---
+
+### Tarefa {{CUTOVER_N}} — Cutover
+
+**Status:** pending
+**Lê:** `_reversa_sdd/migration/cutover_plan.md`
+**Constrói:** scripts/checklists de cutover, switch de tráfego, plano de rollback executável
+**Pronto quando:** Sistema novo recebe tráfego conforme o plano e legado pode ser desligado/congelado conforme decidido
+**Testes primeiro:** testes que provam o critério acima, escritos e vistos falhar antes do código

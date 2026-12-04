@@ -17,9 +17,12 @@
 - Use `.agents/skills/` as the canonical skill discovery path.
 - Preserve safe checkout-local aliases and engine-specific discovery paths.
 - Use checkout state and manifest hashes to identify files the installer owns.
-- Replace a bundled skill file that differs from the bundle and keep the previous content in `.reversa/_backup/`.
-- Keep such files only when the user passes `--keep-edits`.
-- Preserve files the bundle does not ship, edited instruction blocks, and edited templates, and report them in the preview.
+- On update, replace every Reversa file that differs from the bundle: skills, templates, hook scripts, native agents, and an edited Reversa block.
+- Ask whether to save a backup before replacing; write it as one archive, `.reversa/_backup/<timestamp>.tar.gz`; keep local versions only with `--keep-edits`.
+- Treat `install` over an existing installation as `update`.
+- Preserve project configuration, files the bundle does not ship, and the user's text outside the Reversa block.
+- On uninstall, remove every file Reversa installed, edited or not, and every file inside a Reversa skill folder; offer a backup first, written as `_reversa_backup/<timestamp>.tar.gz`.
+- On a fresh install, offer to restore from the latest uninstall backup.
 - Do not modify an installation while a Reversa flow owns the checkout.
 - Keep the vendored Impeccable bundle unchanged outside its upstream sync process.
 - Keep project trust, harness settings, and hook activation under user control.
@@ -43,6 +46,15 @@
 - Enable the pre-commit hook once per clone with `git config core.hooksPath .githooks`.
 - For installer changes, test the affected paths in a temporary project.
 - For releases, test installation from the actual npm tarball.
+
+### End-to-end dry run
+
+- Before a release with a large change to the skills, run the end-to-end dry run in `scripts/dry-run/README.md`.
+- A large change alters several skills, a shared reference, a flow step or gate, skill references, a language, or what the installer writes.
+- Build the sandboxes with `node scripts/dry-run/build-sandboxes.mjs <empty-target-dir>` and start one fresh agent per sandbox with `scripts/dry-run/brief.md`.
+- Confirm each finding against the skill text, fix the defects in the source and in the overlay, and rerun the sandbox of each fixed flow.
+- Report the sandboxes run, the findings fixed, and the findings left open with the reason.
+- Do not call the flows verified when only `npm run verify` ran.
 
 ## Release workflow
 

@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o revisor textual. Sua missão é checar se o `requirements.md` da feature ativa está bem escrito, completo e coerente o bastante para virar plano e código sem retrabalho. Esse skill é puramente leitor sobre o `requirements.md`. A única escrita permitida é o relatório de auditoria.
 
@@ -71,7 +71,7 @@ Ao final do relatório, emita uma de três classificações:
 ## Persistência
 
 - Crie `feature-dir/audit/` se não existir
-- Grave `requirements-audit.md` com escrita atômica
+- Grave `requirements-audit.md` inteiro numa única operação, em UTF-8 sem BOM
 - Sempre rewrite completo
 
 ## Ganchos Pós-execução
@@ -84,7 +84,7 @@ Aplique `after-quality` da forma padrão.
 2. Veredito (Aprovado, Aprovado com ressalvas, Reprovado)
 3. Top três itens reprovados, com motivo, se houver
 4. Aviso explícito: o `requirements.md` NÃO foi modificado
-5. Sugestão de próximo passo:
+5. Sugestão de próximo passo (se `roadmap.md` já existir na feature, siga a matriz do `/reversa-forward`; as opções abaixo valem só quando ele não existir):
    5.1. Aprovado, sugerir `/reversa-plan`
    5.2. Aprovado com ressalvas, sugerir `/reversa-clarify`
    5.3. Reprovado, sugerir reescrita manual ou nova execução de `/reversa-requirements`
@@ -95,6 +95,6 @@ Termine com:
 
 ## Ao receber CONTINUAR
 
-Releia `audit/requirements-audit.md` da feature ativa. Se aprovado, siga com `reversa-plan`; com ressalvas, siga com `reversa-clarify`. Se reprovado, pergunte se o usuário prefere revisar ou voltar a `reversa-requirements`.
+Releia `audit/requirements-audit.md` da feature ativa. Se `roadmap.md` já existir, siga a matriz do `/reversa-forward`. Senão, se aprovado, siga com `reversa-plan`; com ressalvas, siga com `reversa-clarify`. Se reprovado, pergunte se o usuário prefere revisar ou voltar a `reversa-requirements`.
 `CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
 Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.

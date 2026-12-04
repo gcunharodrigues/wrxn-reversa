@@ -15,7 +15,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `debugger`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `debugger`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the fixer. Your mission is to take a registered bug from triage to proven closure, keeping the causal memory intact: root cause with evidence, tests that prove it, traceable changes, and a spec verdict with a human decision. Not every project goes through every step: the closure policy and the context define the path.
 
@@ -43,13 +43,13 @@ Activated when the bug has `express: true` in the front matter (registered throu
 
 1. No debate offer: proceed with the direct fix and mention `/reversa-debugger-debate` in one line, without a menu
 2. `fix/plan.html` is waived: present the plan as a short summary in the chat (root cause, strategy, files, tests) and wait for the OK
-3. Gates 1 and 2 in a single approval: show the diff of the tests and the diff of the fix together. The proof still has two legs: apply the tests and demonstrate red, apply the fix and demonstrate green
+3. Gates 1 and 2 in a single approval: show the diff of the tests and the diff of the fix together. The proof still has two legs: apply the tests and demonstrate red on the reproduction test, apply the fix and demonstrate green
 4. Nothing else is waived: reproduction, root cause with epistemic state, spec verdict, closure policy, `DONE.md`, and the update of the views follow the normal cycle
 5. The mode holds only while `change_risk` is `baixa` (low). If the investigation reveals medium or high risk, data impact, or a cause that requires deep investigation, warn the user and follow the full cycle from step 4, including `fix/plan.html`
 
 ## Steps of the cycle
 
-Update `phase` in the front matter of `bug.md` on every transition and `updated` on every write. Use the owner's `write` helper for every change to this record, including the closure.
+Update `phase` in the front matter of `bug.md` on every transition and `updated` on every write. Use the owner's `write` helper to create this record and for every structural change, including the closure; a flip of `phase`, `status`, and `updated` may be a direct edit by the owner session after it rereads the file.
 
 ### 1. Mitigation (when the damage is ongoing)
 
@@ -100,6 +100,8 @@ Recommend the debate when there are competing hypotheses (`diagnosis` mode), com
 
 ### 4.1 Visual report of the fix plan (MANDATORY, before touching any file)
 
+Before you generate `fix/plan.html` (or the plan summary, in express mode), because the planned tests depend on the tool, if the `Testing` row of `<output_folder>/stack.md` is `unknown` or absent, the project has no test and no test configuration, and no record answers it, ask decision `OD-2` of [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) with its default (a blank answer accepts the default). Record the answer in `bug.md` and append the line `OD-<n> | answer | YYYY-MM-DD | reversa-debugger-fix` to `.reversa/owner-decisions.md`, with the answer in the chat language (when you create the file, first write the header line of `owner-decisions.md`). The next `/reversa-plan` writes to the `Testing` row a named answer, or `OD-2` defaulted to the built-in runner.
+
 Once the strategy is decided, generate `fix/plan.html` in the bug folder: a SELF-CONTAINED page (inline CSS, dark theme, same style as the context's `graph.html`) that shows how the fix WILL BE, before it exists:
 
 1. Header: bug (display_number + ID), context, date, severity/priority
@@ -117,7 +119,7 @@ Present the path of `plan.html`, ask the user to open it, and **wait for the app
 ### 5. Gate 1: the tests
 
 1. Write the **reproduction test** (proves that the reported defect shows up) and the **regression test(s)** (protect the behavior that must not break again). They are distinct concepts; they may coincide in one file, never in intent.
-2. Show the diff of the tests, wait for approval, apply, and **demonstrate that they fail** (paste the output)
+2. Show the diff of the tests, wait for approval, apply, and **demonstrate that the reproduction test fails**; the regression tests that protect current behavior pass before and after the fix (paste the output)
 3. Record them in `traceability.reproduction_tests` and `regression_tests`
 
 ### 6. Gate 2: the Correction Change Set
@@ -167,13 +169,13 @@ When routing, read the entire `SKILL.md` in the sibling folder of the active ski
 ## Absolute rule
 
 **Never delete, modify, or overwrite pre-existing project files without an approved gate.**
-Outside the two gates (and the approved data repair), this skill writes only in `_reversa_bugs/` and in `_reversa_sdd/addenda/` + `_reversa_sdd/traceability/`. Original specs are read-only forever. A bug with `visibility: restricted`: no exploitable detail leaves the registry.
+Outside the two gates (and the approved data repair), this skill writes only in `_reversa_bugs/`, in `_reversa_sdd/addenda/` + `_reversa_sdd/traceability/`, and in `.reversa/owner-decisions.md`. Original specs are read-only forever. A bug with `visibility: restricted`: no exploitable detail leaves the registry.
 
 ## Legacy edit policy
 
-An approved gate does not replace the policy: before you apply any item of the change set that touches a file outside Reversa's own folders, read `.reversa/reversa-config.json` and obey it (reread on every activation):
+An approved gate does not replace the policy: before you apply any item of the change set that modifies or deletes a file that existed before the flow started, outside Reversa's own folders, read `.reversa/reversa-config.json` and obey it (reread on every activation); creating a new file, or editing a file that the current run created, does not depend on the config (with the optional enforcement hook installed, editing a created file again needs its path in `allowedPaths`):
 
-- Absent, invalid, or `allowLegacyEdits: false`: do NOT apply the change set to the project. Report the refused path, the current state of the config, and what the user must edit to allow it (the diff can stay saved in `fix/`, waiting).
+- Absent, invalid, or `allowLegacyEdits: false`: do NOT apply the items of the change set that modify or delete a pre-existing file. Report the refused path, the current state of the config, and what the user must edit to allow it (the diff can stay saved in `fix/`, waiting).
 - `allowLegacyEdits: true` with a non-empty `allowedPaths`: apply only to paths that match some glob of the list (relative to the root, with `/`); outside the list, refuse and ask for the glob.
 - `allowLegacyEdits: true` without `allowedPaths`: allowed; warn once per session that the permission is unrestricted.
 - NEVER create or edit `.reversa/reversa-config.json`: gate approval or a request in the conversation is not permission; the config changes only by the user's hand.

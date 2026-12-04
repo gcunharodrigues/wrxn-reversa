@@ -31,7 +31,7 @@ This skill is rare, typically running less than once a month. It is NOT part of 
 ## Create mode
 
 1. Load `.reversa/templates/principles-template.md`
-2. Ask the user for the candidate principles, in a batch or one by one
+2. For each line of `.reversa/owner-decisions.md` that has no principle yet, offer to create it without asking the decision again. Then ask the questions of [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) that have no recorded answer yet: first offer the single block, with all of them and each with its default (a blank answer accepts the defaults); ask one at a time only if the owner prefers it. Record each answer as a principle with the field `**Owner decision.** OD-<n>` (`**Decisão do dono.**` in Portuguese files), without the questions of step 3.2 (the title, description, and example come from the decision and the effect of the answer). Also append the line `OD-<n> | answer | YYYY-MM-DD | reversa-principles` to `.reversa/owner-decisions.md`, with the answer in the chat language (when you create the file, first write the header line of `owner-decisions.md`); for `OD-2` and `OD-5`, the `stack.md` row stays with the record owner. Then ask the user for the other candidate principles, in a batch or one by one
 3. For each principle:
    3.1. Assign sequential Roman numerals (I, II, III, ...)
    3.2. Ask for a short title, a description, and one concrete example of application
@@ -41,7 +41,7 @@ This skill is rare, typically running less than once a month. It is NOT part of 
 
 ## Update mode
 
-1. Present the current list of numbered principles to the user
+1. Present to the user the current list of numbered principles and the decisions of [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) that have no recorded answer yet; record each answered decision as a new principle with the field `**Owner decision.** OD-<n>`, without the questions of step 3.2 of create mode, and append its line to `.reversa/owner-decisions.md` as in step 2 of create mode. For each line of that file that has no principle yet, offer to create it without asking the decision again
 2. Ask which operation they want:
    2.1. Add a new one (continues with the next Roman numeral, never recycles)
    2.2. Change the text of an existing one (keeps the numbering, records the change in the history)
@@ -61,7 +61,7 @@ This skill is rare, typically running less than once a month. It is NOT part of 
 
 ## Persistence
 
-- Write `.reversa/principles.md` with an atomic write
+- Write the whole `.reversa/principles.md` in one operation, in UTF-8 without BOM
 - Write the impact report to `.reversa/principles-impact-YYYYMMDD.md`
 - Never overwrite old impact reports; each run creates a dated file
 
@@ -75,7 +75,7 @@ Apply `after-principles` in the standard way.
 2. List of active principles, with numbering and short title
 3. List of retired principles, if any
 4. Path of the generated impact report
-5. Notice: new or changed principles only take effect in features started after this date
+5. Notice: new or changed principles only take effect in features started after this date; an answer to an owner decision also applies to each feature whose `roadmap.md` does not exist yet
 
 End with:
 

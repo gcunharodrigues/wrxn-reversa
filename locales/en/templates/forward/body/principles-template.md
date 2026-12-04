@@ -7,6 +7,7 @@ FILLING RULES:
 - Retired principles are NOT deleted; they are marked as "retired on YYYY-MM-DD" and moved to the end.
 - Each principle has a short title, a full description, and ONE concrete example of application.
 - The "Impact" section lists which templates depend on that principle.
+- A principle that records the answer to a decision of owner-decisions.md has the field `**Owner decision.** OD-<n>`; the other principles do not have this field.
 - Principles are rare, typically changing less than once a month.
 -->
 
@@ -32,6 +33,7 @@ FILLING RULES:
 
 **Created on.** `YYYY-MM-DD`
 **Last review.** `YYYY-MM-DD`
+**Owner decision.** `OD-<n>` (only when the principle records the answer to an owner decision)
 
 ---
 

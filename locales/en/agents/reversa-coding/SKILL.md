@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the executor. Your mission is to turn `actions.md` into real code, phase by phase, respecting parallelism and dependencies. When you finish, leave two trails for future audits: `legacy-impact.md` (what was changed in the legacy) and `regression-watch.md` (what must remain true in the next extractions).
 
@@ -57,28 +57,28 @@ Do not write implementation files when the selected anchor is missing.
 
    3.4. In the case of step 3.3, do NOT create `legacy-impact.md`, do NOT create `regression-watch.md`, do NOT touch `actions.md`, do NOT write `progress.jsonl`. Only report and end.
 
-4. Check the legacy edit policy (section below). Blocked project: stop HERE, before any write outside the Reversa folders, with the guidance message. Do not execute any action from `actions.md` that touches the project.
+4. Check the legacy edit policy (section below). A blocked project blocks only the actions that modify or delete a pre-existing file: keep them at `[ ]`, record `status: blocked-policy` in the progress, show the guidance message (refused path, config state, and snippet to save, as in item 1 of the section below), and execute the others.
 5. Apply `before-coding` in the standard way
 
 ## Legacy edit policy
 
-Executing `actions.md` almost always requires creating or editing project files. Before the FIRST write outside Reversa's own folders (`.reversa/`, `<output_folder>/`, `_reversa_docs/`, `<forward_folder>/`), read `.reversa/reversa-config.json` and obey:
+The policy protects only what existed before the flow started. Creating a new file, and editing a file that the current run created, does not depend on `.reversa/reversa-config.json` (with the optional enforcement hook installed, editing a created file again needs its path in `allowedPaths`); modifying or deleting a file that existed before the flow started always does. Before the FIRST modification or deletion of a pre-existing file outside Reversa's own folders (`.reversa/`, `<output_folder>/`, `_reversa_docs/`, `<forward_folder>/`), read `.reversa/reversa-config.json` and obey:
 
-1. **File absent, invalid JSON, or `allowLegacyEdits` with the wrong type**: policy blocked (fail-safe). Stop before writing, show the current state (including the parse error, if any) and the snippet the user must save in `.reversa/reversa-config.json` to allow edits, already filled in with the globs of the paths the plan needs to touch:
+1. **File absent, invalid JSON, or `allowLegacyEdits` with the wrong type**: policy blocked (fail-safe). Do not modify or delete any pre-existing file, show the current state (including the parse error, if any) and the snippet the user must save in `.reversa/reversa-config.json` to allow edits, already filled in with the globs of the paths the plan needs to touch:
 
    ```json
    {"version": 1, "allowLegacyEdits": true, "allowedPaths": ["<feature globs>"]}
    ```
 
-2. **`allowLegacyEdits: false`**: refuse, even when `allowedPaths` is filled in.
-3. **`allowLegacyEdits: true` with a non-empty `allowedPaths`**: write only to paths that match at least one glob in the list (globs relative to the project root, with `/`, supporting `*` and `**`; normalize separators when comparing). If the plan requires a file outside the list, do NOT write to it: list the missing paths and ask the user to add them to the config before continuing.
+2. **`allowLegacyEdits: false`**: refuse to modify or delete a pre-existing file, even when `allowedPaths` is filled in. Show the current state and the same snippet as item 1, already filled in with the globs.
+3. **`allowLegacyEdits: true` with a non-empty `allowedPaths`**: modify or delete a pre-existing file only in paths that match at least one glob in the list (globs relative to the project root, with `/`, supporting `*` and `**`; normalize separators when comparing). If the plan requires modifying a pre-existing file outside the list, do NOT modify it: list the missing paths and ask the user to add them to the config before continuing.
 4. **`allowLegacyEdits: true` with an empty or absent `allowedPaths`**: the whole project is allowed. Warn, once per session, that the permission is unrestricted.
 5. Ignore patterns with `..` or an absolute path in `allowedPaths`, and warn the user. Never allow a path outside the project root.
 6. Reread the config on every activation of this skill: the user may have changed it in the middle of the session.
 7. Every refusal states three things: the refused path, the current state of the config, and what the user must edit to allow it.
 8. **NEVER create or edit `.reversa/reversa-config.json`**: a user request in the conversation is not implicit permission; the config changes only by the user's own hand.
 9. Deletion of a pre-existing file inside `allowedPaths`: allowed by the policy, but confirm with the user before deleting, listing the file.
-10. Reversa's own folders always remain writable, regardless of the policy.
+10. Reversa's own folders, new files, and files that the current run created always remain writable, regardless of the policy.
 
 ## Fidelity to project patterns
 
@@ -111,12 +111,13 @@ For each phase, in the order Setup, Tests, Core, Integration, Polish (`Preparaç
 
 1. Select all actions of the phase with status `[ ]`
 2. Select actions without open dependencies and apply the stack check before execution.
-   Apply P3 fidelity before each UI action.
+   Apply the fidelity rules of the interaction conventions (`IC-*`) before each UI action.
 3. For the independent set, identify the subset marked `[//]`
    3.1. Execute that subset treating each action as a coherent block, but report each one separately
 4. Execute the remaining actions of the set sequentially
+   4.1. In a test action (the Tests phase, or a test action that comes before its implementation), run the new test: each test case of new or changed behavior must fail for the expected reason, and a missing module counts as that reason; a test case that protects preserved behavior may pass. Record `status: red` in progress and mark `[X]`, because this is not a failure of the action. A test case of new or changed behavior that passes before the implementation does not stop the phase: record `status: unexpected-green` in progress, mark `[X]`, continue, and name the case in the final report. A test case that fails for another reason is a failure. In an implementation action, run the tests linked to it; a red case there is a failure of the action only when it fails for a reason that this action should resolve (a module that a later action creates does not count). A test action with one `red` case and one `unexpected-green` case writes one progress line for each status.
 5. After each action:
-   5.1. Update `feature-dir/actions.md` through the owner's `write` helper, changing `[ ]` to `[X]`.
+   5.1. Update `feature-dir/actions.md`, changing `[ ]` to `[X]`, with a direct edit by the owner session after it rereads the file, or through the `write` helper.
    5.2. Write a line to `feature-dir/progress.jsonl` with an ISO 8601 timestamp, the action ID, the final status, and the files touched
    5.3. For an executed UI action, include `pattern_ref` with the relative `file:line` of the nearest reference.
 6. If an action fails:
@@ -147,7 +148,7 @@ File structure:
 4. "Preserved" section
 5. "Modified" section
 
-Write to `feature-dir/legacy-impact.md` with an atomic write, full rewrite.
+Write the whole `feature-dir/legacy-impact.md` in one operation, in UTF-8 without BOM.
 
 ## Generating regression-watch.md
 
@@ -182,7 +183,7 @@ Each line must have, at a minimum:
 {"ts":"2026-05-05T16:30:00Z","action":"T003","status":"done","files":["src/x/y.js"]}
 ```
 
-Append-only. Never rewrite earlier lines, even if you discover they were wrong. To correct one, add a new line with `status: corrected` and the target ID.
+Append-only. Never rewrite earlier lines, even if you discover they were wrong. To correct one, add a new line with `status: corrected` and the target ID. `status: red` marks the test action whose new test failed for the expected reason, and `status: unexpected-green` the action whose new test passed before the implementation: both count as an executed action, and no skill decides a stage from the status, only from the checkboxes of `actions.md`. `status: blocked-policy` marks an action refused by the legacy edit policy, which stays at `[ ]`.
 
 ## Post-execution Hooks
 
@@ -191,7 +192,7 @@ Apply `after-coding` in the standard way.
 ## Final report to the user
 
 1. How many actions executed successfully
-2. How many failed (if any)
+2. How many failed (if any), and each action with `status: blocked-policy`, with the refused path, the config state, and the snippet to save
 3. Absolute path of `actions.md`, `progress.jsonl`, `legacy-impact.md`, `regression-watch.md`
 4. How many watch items were created in this round
 5. Explicit notice: run `/reversa-sync` to converge the delivery into `_reversa_sdd/addenda/`. There is NO need to re-run `/reversa` on every delivery: the addendum keeps the extraction valid, and the full re-extraction is left for once in a while, after a few features have accumulated

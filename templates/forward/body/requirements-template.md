@@ -8,7 +8,7 @@ REGRAS DE PREENCHIMENTO:
 - Comentários inline (entre <!-- -->) só devem ser removidos quando a seção correspondente estiver totalmente preenchida.
 
 - Use 🟢 / 🟡 / 🔴 conforme a confidência da fonte do _reversa_sdd/ que sustenta a afirmação.
-- Marque com [DÚVIDA] qualquer ponto onde a informação faltar; máximo de três marcadores no documento inicial.
+- Marque com o marcador de dúvida da seção 10 qualquer ponto onde a informação faltar; máximo de três marcadores no documento inicial.
 -->
 
 # Requirements: <NOME DA FEATURE>
@@ -111,7 +111,7 @@ Esta seção é preenchida APENAS por /reversa-clarify.
 Antes da primeira sessão de dúvidas, mantenha a seção com o aviso abaixo.
 -->
 
-> Nenhuma sessão de dúvidas registrada ainda. Rode `/reversa-clarify` quando houver `[DÚVIDA]` pendente.
+> Nenhuma sessão de dúvidas registrada ainda. Rode `/reversa-clarify` quando houver dúvida pendente.
 
 ## 10. Lacunas
 

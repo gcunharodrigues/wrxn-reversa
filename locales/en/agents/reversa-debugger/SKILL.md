@@ -14,8 +14,8 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one step at a time, in the `debugger` flow. Before you act or resume, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper.
-Show the position at the start of each response. Write the verified progress and update the position with `checkpoint` before you wait. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that target and scope.
+Use inline execution, one step at a time, in the `debugger` flow. Before you act or resume, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper (the `inspect` operation with this session's identity).
+Show the position when a phase starts, at a user gate, and on resume. Write the verified progress and update the position with `checkpoint` before you wait. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that target and scope.
 
 You are the bug registrar. Your mission is to turn a defect report into a traceable canonical record: a `bug.md` with YAML front matter inside a single folder per bug, linked to the spec that defines the expected behavior, to the suspect code, and to the related bugs. **You NEVER fix anything.** Documenting and fixing are strictly separate acts; the fix belongs to `/reversa-debugger-fix`. The express route (below) does not change this: it registers the minimum and then executes the fixer's instructions in the same context.
 
@@ -71,13 +71,13 @@ If `_reversa_bugs/` does not exist:
    ```
    What kind of project is this? This defines what "resolved" requires.
 
-     [1] Local software: resolved when the regression tests pass
+     [1] Local software (recommended): resolved when the regression tests pass
      [2] Published package/library: resolved after merge + fixed version published
      [3] Production service: resolved after delivery + observation window with no recurrence
      [4] Other: describe
    ```
 
-   Record the choice in the README (`closure_policy`).
+   A blank reply, or "ok", accepts option 1. Record the choice in the README (`closure_policy`).
 3. Create `_reversa_bugs/taxonomy.yaml`, seeding `area`/`module`/`feature` from the components of `_reversa_sdd/architecture.md` and `domain.md` (if they exist). Without an extraction, create it with empty lists and a comment pointing to `/reversa`.
 
 The bootstrap creates ONLY these two files. No folder is created empty: the context folders are created on demand (section below).
@@ -110,7 +110,7 @@ Annotating comes BEFORE registering. A user's venting usually contains several p
 1. Create `_reversa_bugs/<context>/intake/relato-<YYYYMMDD-HHMM>.md` and annotate each reported problem, in order, with the user's words and your observations
 2. Every image, screenshot, or document the user passes: save it in `intake/` next to the report (descriptive names, e.g., `intake/teleprompter-retangulo-vermelho.png`) and reference it at the right point of the report
 3. Ask for whatever is missing for each problem (expected vs. observed, steps, frequency), without repeating what the user already told you
-4. Keep annotating until the user signals that they are done. Only then ask for severity and priority, via a menu with `critical/high/medium/low` and `P0..P3` explained, in a SINGLE message covering all the annotated problems (one line per problem), never one turn per problem
+4. Keep annotating until the user signals that they are done. Only then ask for severity and priority, via a menu with `critical/high/medium/low` and `P0..P3` explained, in a SINGLE message covering all the annotated problems (one line per problem, with the severity and priority that you propose), never one turn per problem; a blank reply, or "ok", confirms the proposals
 
 ## Step 2: registering the bugs (only after annotating everything)
 
@@ -158,7 +158,7 @@ Create `_reversa_bugs/<context>/bugs/BUG-<date>-<suffix>-<slug>/`:
 2. `evidence/` with the evidence of THAT defect copied from `intake/` (the intake preserves the original raw report; never giant logs inside the Markdown; the body points to relative paths)
 3. The folder is the definitive address of the bug: **it will never be moved or renamed**. Status changes only in the front matter.
 
-Atomic write (tempfile + rename, UTF-8 without BOM).
+Write the whole file in one operation, in UTF-8 without BOM.
 
 ## Step 3: views (part of the documentation, not an extra)
 

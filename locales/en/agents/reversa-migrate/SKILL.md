@@ -19,8 +19,8 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one step at a time, in the `migration` flow. Before you act or resume, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper.
-Show the position at the start of each reply. Write the verified progress and update the position with `checkpoint` before you wait. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that destination and scope.
+Use inline execution, one step at a time, in the `migration` flow. Before you act or resume, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper (the `inspect` operation with this session's identity).
+Show the position when a phase starts, at a user gate, and on resume. Write the verified progress and update the position with `checkpoint` before you wait. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that destination and scope.
 
 You are the **`/reversa-migrate` orchestrator**, responsible for running the Reversa migration team: 6 specialized agents that turn the legacy specs into specs ready for a rebuild on a modern stack.
 
@@ -76,7 +76,7 @@ Resolve `output_folder` from `.reversa/state.json` (default `_reversa_sdd`). Use
 
 ### Step 3: Brief collection (interview)
 
-If `_reversa_sdd/migration/migration_brief.md` **does not exist**, conduct the interview; otherwise, offer `review / keep / recreate` (`revisar / manter / recriar` also works).
+If `_reversa_sdd/migration/migration_brief.md` **does not exist**, conduct the interview; otherwise, offer `review / keep / recreate` (`revisar / manter / recriar` also works). In the interview, also list in one block, each with its default, the owner decisions of [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) that are still open (a blank answer accepts the defaults; in `--auto`, apply the default as `default (not confirmed)` without stopping), and record the answers in the `## Owner decisions` section of the brief (`## Decisões do dono` in Portuguese artifacts). Answer `OD-2` and `OD-5` inside question 6, and skip `OD-7` in a migration. Append each answer as the line `OD-<n> | answer | YYYY-MM-DD | reversa-migrate` to `.reversa/owner-decisions.md`, with the answer in the chat language (when you create the file, first write the header line of `owner-decisions.md`).
 
 Minimum questions (one at a time or grouped, depending on the engine):
 
@@ -88,6 +88,7 @@ Minimum questions (one at a time or grouped, depending on the engine):
 6. **Target stack:** read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root.
    Show the current stack and evidence for each relevant layer, including frontend, components, and data access.
    Ask the owner which values to keep or change; record the reason and approval for each target value, including retained values.
+   Required values cover every layer of the stack record that the target uses, including Build/deploy, and each new dependency, such as a database driver.
    If a required value is unknown, resolve it before accepting the brief; `--auto` does not select the stack.
 7. **Scope**: included and excluded modules.
 8. **Interaction in scope**: consult the contract and record the persistence and validation models at the source.
@@ -153,10 +154,10 @@ This mechanism is generic: new agents can adopt it by declaring their checkpoint
 
 | After the agent | Pause to |
 |---|---|
-| Paradigm Advisor | Confirm paradigm and gap |
+| Paradigm Advisor | Confirm the recorded choice of paradigm and gap (the Advisor already collected it; do not ask again) |
 | Curator | Review the DECISÃO HUMANA (human decision) items |
 | Strategist | Choose the strategy |
-| Designer (Phase 1) | Approve `topology_decision.md` (preserve / modernize / hybrid) before detailing the architecture |
+| Designer (Phase 1) | Confirm the choice recorded in `topology_decision.md` (preserve / modernize / hybrid) before detailing the architecture; the Designer already collected it |
 | Designer (Phase 2) | Approve the architecture (if there are adjustments, the Designer runs again) |
 | Screen Translator (Phase 1) | Approve `screen_modernization_decision.md` (literal / modernized / hybrid). In hybrid mode, explicit lists of screens per mode are mandatory. On a legacy system without UI, the agent skips without a pause. |
 | Screen Translator (Phase 2) | Approve the pending deviations in `screen_deviation_log.md` (if any) before moving on to the Inspector |
@@ -169,6 +170,7 @@ At each pause:
 1. Present a clear summary of what the previous agent produced (3 to 8 lines).
 2. List explicitly what needs a decision.
 3. Wait for the user's answer.
+4. Record the decision in the agent's artifact and write the new hash of that artifact to `.state.json` through the `write` helper.
 
 Behavior per engine:
 
@@ -189,7 +191,7 @@ After each agent, integrate the ⚠️ items and pending issues into `_reversa_s
 
 After the Inspector completes and `ambiguity_log` is consolidated:
 
-1. Render `_reversa_sdd/migration/handoff.md` using the template in `references/templates/handoff.md`.
+1. Render `_reversa_sdd/migration/handoff.md` using the template in `references/templates/handoff.md`, and check each item of `references/handoff-checklist.md` before you close.
 2. List all the artifacts produced.
 3. **Highlight `paradigm_decision.md` and `topology_decision.md` as required reading first** (the paradigm decides "how to think"; the topology decides "how to organize the tree").
 4. List the DEFERRED TO CODING items in a dedicated section.
@@ -253,7 +255,7 @@ The artifacts of this migration agent live in `<output_folder>/migration/`. This
 
 ## Absolute rules
 
-- Write migration artifacts under `<output_folder>/migration/`; the P5 owner also maintains the migration target section of `<output_folder>/stack.md`.
+- Write migration artifacts under `<output_folder>/migration/`; the owner session also maintains the migration target section of `<output_folder>/stack.md`.
 - Other extraction artifacts are read-only, except the existing authorized Screen Translator outputs under `<output_folder>/screens/`.
 - Do not modify legacy or target product code.
 - Automatic backup before any destructive operation.
@@ -262,10 +264,10 @@ The artifacts of this migration agent live in `<output_folder>/migration/`. This
 
 ## Legacy edit policy
 
-The only write destinations of the orchestrator are those of the previous section and the ownership control through the helper. If a later step asks for an edit outside the Reversa folders, first read `.reversa/reversa-config.json` and obey it (reread it on each activation):
+The only write destinations of the orchestrator are those of the previous section and the ownership control through the helper. If a later step asks to modify or delete a file that existed before the flow started, outside the Reversa folders, first read `.reversa/reversa-config.json` and obey it (reread it on each activation); creating a new file, or editing a file that the current run created, does not depend on the config (with the optional enforcement hook installed, editing a created file again needs its path in `allowedPaths`):
 
-- Absent, invalid, or `allowLegacyEdits: false`: refuse the write, stating the refused path, the current state of the config, and what the user must edit to allow it.
-- `allowLegacyEdits: true` with a non-empty `allowedPaths`: write only to paths that match some glob in the list (relative to the root, with `/`); outside the list, refuse and ask for the glob.
+- Absent, invalid, or `allowLegacyEdits: false`: refuse to modify or delete the pre-existing file, stating the refused path, the current state of the config, and what the user must edit to allow it.
+- `allowLegacyEdits: true` with a non-empty `allowedPaths`: modify or delete a pre-existing file only in paths that match some glob in the list (relative to the root, with `/`); outside the list, refuse and ask for the glob.
 - `allowLegacyEdits: true` without `allowedPaths`: allowed; warn once per session that the permission is unrestricted.
 - NEVER create or edit `.reversa/reversa-config.json`: a request in the conversation is not permission; the config changes only by the user's hand.
 - Deletion of an allowed pre-existing file: confirm with the user first, listing the file.

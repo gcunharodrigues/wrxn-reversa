@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `new`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `new`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 # reversa-spec-sdd, Spec-Driven Development no Reversa
 
@@ -112,7 +112,7 @@ Após redigir cada spec, execute o scorer.
 - **Se Python disponível:**
 
   ```
-  python scripts/spec_scorer.py --spec <output_folder>/sdd/<componente>.md
+  python3 .agents/skills/reversa-spec-sdd/scripts/spec_scorer.py --spec <output_folder>/sdd/<componente>.md
   ```
 
   Use a saída literal do script.
@@ -151,7 +151,7 @@ A cada iteração, mostre o delta: "subiu de 54 para 71, faltam 2 gaps críticos
 
 Para cada componente concluído:
 
-1. Escreva `<output_folder>/sdd/<componente-kebab-case>.md` com escrita atômica (tempfile mais rename), UTF-8 sem BOM.
+1. Escreva `<output_folder>/sdd/<componente-kebab-case>.md` inteiro numa única operação, em UTF-8 sem BOM.
 2. Inclua no final do arquivo o **relatório de avaliação** (score + gaps + sugestões).
 3. Se o arquivo já existir, pergunte ao usuário se quer sobrescrever.
 

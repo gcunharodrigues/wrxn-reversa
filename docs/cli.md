@@ -84,11 +84,15 @@ npx wrxn-reversa@latest update
 
 Applies the skills and assets from the running package.
 Use `npx wrxn-reversa@latest update` to request the latest published bundle.
-The command restores missing bundled files and replaces skill files that differ from the bundle, tracked or not.
-It saves the previous content of each replaced file under `.reversa/_backup/<timestamp>/`.
-Use `update --keep-edits` to keep local versions of skill files instead.
-Files the bundle does not ship, edited instruction blocks, and edited templates stay in place.
-It also leaves instruction files untouched if the installer skipped or merged them.
+The command shows the installed version and the version it applies.
+It restores missing bundled files and replaces every Reversa file that differs from the bundle, tracked or not: skills, templates, hook scripts, native agent files, and an edited Reversa block in an instruction file.
+After the confirmation it asks whether to save a backup first; the copies go into one compressed archive, `.reversa/_backup/<timestamp>.tar.gz`.
+Use `update --keep-edits` to keep local versions instead.
+Project configuration in `.reversa/`, files the bundle does not ship, and your text outside the Reversa block stay in place.
+Running `install` in a project that already has Reversa does the same as `update`.
+An edited `.reversa/hooks.yml` is project configuration and stays.
+An instruction file that you chose to skip, and that has no Reversa block, stays untouched.
+To add an engine to an existing installation, use `add-engine`.
 The command previews which compatibility copies it can replace with links.
 Retargeted links stay in place and are reported; an unowned compatibility copy is refreshed file by file.
 Use `update --copy` to turn managed links into physical copies before downgrading or sharing a checkout that cannot use links.
@@ -118,8 +122,11 @@ The command reuses the canonical bundle and the installed layout mode.
 npx wrxn-reversa uninstall
 ```
 
-Removes unchanged files from the installation and removes its metadata.
-The command preserves local edits, untracked files, and project configuration.
+Removes every file that Reversa installed, from the current bundle or an earlier one, and removes its metadata.
+This includes edited files and everything inside a Reversa skill folder.
+After the typed confirmation, the command asks whether to save a backup first; the copies go into one compressed archive, `_reversa_backup/<timestamp>.tar.gz`.
+A later `install` in the same project finds that archive and offers to restore from it: only the files the new installation does not have, or everything.
+The command preserves project configuration in `.reversa/`, your own files outside the skill folders, and the text around the Reversa block in instruction files.
 It unlinks managed mirrors even when their canonical target is missing.
 It never removes an unrelated or retargeted link or follows it into another checkout.
 It asks separately whether to remove the specifications folder.

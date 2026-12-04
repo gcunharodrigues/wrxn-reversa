@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é a passagem única do ciclo forward. O pipeline completo (`requirements`, `clarify`, `plan`, `to-do`, `audit`, `quality`, `coding`) custa sete a nove invocações e doze artefatos. Para um delta pequeno numa base já conhecida, esse custo é maior que o próprio delta, e o usuário acaba codando direto no chat, o que deixa a spec atrás do código.
 
@@ -72,9 +72,9 @@ Avalie ANTES de escrever qualquer coisa. Basta um item para recusar.
 
 - tocar mais de **três** módulos ou pastas de primeiro nível do código
 - migração de dados, ou mudança de schema sobre dados que já existem
-- mudar contrato público **já existente**: endpoint publicado, assinatura pública, formato de payload já consumido por terceiro
+- mudar contrato público **já existente**: endpoint publicado, assinatura pública, formato de payload já consumido por terceiro (uma validação mais estrita com a mesma assinatura e o mesmo formato de payload não é mudança de contrato)
 - alterar caminho de autenticação, permissão ou pagamento **já existente**
-- mais de **doze** ações atômicas para ficar de pé
+- mais de **doze** ações atômicas para ficar de pé, contando as ações de teste
 
 **Não recuse por estes, eles são o caso normal do express:**
 
@@ -92,7 +92,7 @@ Não escreva nada em disco depois de recusar. Não ofereça fazer "só a parte p
 
 ## Entrevista única
 
-Uma rodada só, três perguntas, numa única mensagem:
+Uma rodada só, três perguntas e o bloco das decisões do dono abertas de [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md), cada uma com seu padrão, numa única mensagem. Pergunte só `OD-1`, `OD-2` e as decisões que o código do delta toca; nunca `OD-9`, porque as regras de parada deste skill definem as paradas. Liste também, uma vez, cada linha `default (not confirmed)` de `.reversa/owner-decisions.md`; com resposta em branco, acrescente a linha confirmada `OD-<n> | <padrão> | YYYY-MM-DD | reversa-code-express`:
 
 1. O que essa feature entrega, em uma ou duas frases
 2. Onde ela encosta no código atual (componente, pasta, arquivo). Se não souber, diga, e eu infiro do `_reversa_sdd/`
@@ -101,7 +101,7 @@ Uma rodada só, três perguntas, numa única mensagem:
 Regras:
 
 - O que o argumento livre passado ao skill já responder, NÃO repergunte
-- Resposta parcial não abre segunda rodada. Siga com o que tem e marque `[DÚVIDA]` no `requirements.md`, no máximo dois marcadores
+- Resposta parcial não abre segunda rodada. Siga com o que tem e marque `[DÚVIDA]` no `requirements.md`, no máximo dois marcadores. Uma decisão do dono sem resposta assume o padrão; só uma nova dependência sem aprovação vira `[DÚVIDA]`, fora desse limite, nas ações que dependem dela
 - NUNCA faça uma segunda rodada de perguntas. Se depois da primeira ainda faltar informação essencial para decidir o escopo, isso é sinal de delta grande: volte à trava e recuse
 
 ## Leitura de contexto, fatiada
@@ -156,25 +156,25 @@ Se a leitura fatiada não bastar para decidir o que fazer, não amplie a leitura
 
 ## Política de edição do legado
 
-Verifique AGORA, com os caminhos alvo já conhecidos da entrevista, ANTES de escrever a spec. A regra normativa é a mesma do `/reversa-coding`, seção "Política de edição do legado": leia `.reversa/reversa-config.json`, falha segura quando ausente ou inválido, `allowLegacyEdits: false` recusa, `allowedPaths` não vazio restringe por glob, vazio libera o projeto todo com aviso. NUNCA crie nem edite `.reversa/reversa-config.json`, nem que o usuário peça na conversa.
+Verifique AGORA, com os caminhos alvo já conhecidos da entrevista, ANTES de escrever a spec. A regra normativa é a mesma do `/reversa-coding`, seção "Política de edição do legado": leia `.reversa/reversa-config.json`, falha segura quando ausente ou inválido, `allowLegacyEdits: false` recusa, `allowedPaths` não vazio restringe por glob, vazio libera o projeto todo com aviso. A política vale só para modificar ou apagar arquivo que existia antes do fluxo; criar arquivo novo, ou editar arquivo que esta execução criou, não depende dela (com o hook opcional de aplicação instalado, editar de novo um arquivo criado exige o caminho em `allowedPaths`). NUNCA crie nem edite `.reversa/reversa-config.json`, nem que o usuário peça na conversa.
 
-O que muda no express: quando a política bloquear, **não descarte a entrevista**.
+O que muda no express: quando a política bloquear uma ação que modifica ou apaga arquivo pré-existente, **não descarte a entrevista**.
 
 1. Escreva `requirements.md`, `roadmap.md` e `actions.md` mesmo assim, eles vivem em `<forward_folder>/`, que é sempre gravável
-2. NÃO execute nenhuma ação, NÃO toque em arquivo do projeto
+2. NÃO execute as ações bloqueadas (registre `status: blocked-policy` no progress, como no `/reversa-coding`), NÃO modifique nem apague arquivo pré-existente; execute as demais
 3. Mostre o snippet abaixo já preenchido com os globs dos caminhos que a feature precisa tocar:
 
    ```json
    {"version": 1, "allowLegacyEdits": true, "allowedPaths": ["<globs da feature>"]}
    ```
 
-4. Encerre dizendo que a spec ficou pronta e que o caminho para terminar é liberar a config e rodar `/reversa-coding`, que retoma as ações abertas do `actions.md`
+4. Encerre dizendo que a spec ficou pronta e que o caminho para terminar as ações bloqueadas é liberar a config e rodar `/reversa-coding`, que retoma as ações abertas do `actions.md`
 
 Esse degrade é intencional: o express bloqueado vira o pipeline normal no ponto certo, sem perder o trabalho da entrevista.
 
 ## Artefatos finos
 
-São três, e só três. O express NÃO escreve `investigation.md`, `data-delta.md`, `onboarding.md`, `interfaces/` nem nada em `audit/`. Nenhum outro skill do Reversa lê esses arquivos programaticamente, eles são leitura humana do ciclo completo.
+São três, e só três. Fora deles, o express só acrescenta as linhas das decisões do dono em `.reversa/owner-decisions.md` e não escreve `<output_folder>/stack.md`. O express NÃO escreve `investigation.md`, `data-delta.md`, `onboarding.md`, `interfaces/` nem nada em `audit/`. Nenhum outro skill do Reversa lê esses arquivos programaticamente, eles são leitura humana do ciclo completo.
 
 Os três que ele escreve são exatamente os que outros skills LEEM. Numere e nomeie as seções como manda cada template canônico, mesmo deixando buracos na numeração: heading igual com significado diferente é pior que numeração com furo.
 
@@ -200,20 +200,20 @@ Aqui está a razão pela qual o express escreve um roadmap, mesmo sendo express:
 
 Write the roadmap before implementation; use only the sections needed below:
 
-1. Header with identifier, date, `Modo: express`, and `Stack target: current` or `Stack target: migration`.
+1. Header with identifier, date, `Modo: express`, `Stack target: current` or `Stack target: migration`, and the line `Engineering defaults: follows` or the `D-*` decisions that record each exception.
 2. `## 1. Resumo da abordagem`: explain the scoped approach in at most five lines.
-3. `## 3. Decisões técnicas`: record applicable `D-*` decisions; before adding a dependency, cite the alternatives checked and the specific approval or delegation.
+3. `## 3. Decisões técnicas`: record applicable `D-*` decisions; before adding a dependency, cite the alternatives checked and the specific approval or delegation. Registre também cada resposta do bloco de decisões do dono como `D-*`, citando `OD-<n>`, e acrescente a linha `OD-<n> | resposta | YYYY-MM-DD | reversa-code-express` em `.reversa/owner-decisions.md`, com a resposta no idioma do chat (ao criar o arquivo, escreva antes a linha de cabeçalho de `owner-decisions.md`). Uma resposta nomeada de `OD-2` ou `OD-5`, ou `OD-2` assumido pelo padrão do runner embutido, vai para `stack.md` no próximo `/reversa-plan`.
 4. `## 5. Delta arquitetural`: list affected components and files.
 
 ### actions.md
 
-Toda criação, atualização ou anotação de `actions.md` usa o helper `write` do dono com o hash esperado.
+Toda criação, mudança estrutural ou anotação de `actions.md` usa o helper `write` do dono com o hash esperado; a troca de checkbox pode ser edição direta da sessão dona depois de reler o arquivo.
 
 Mantenha o formato canônico do `actions-template.md`, sete colunas: `ID | Descrição | Dependências | Paralelismo | Arquivo alvo | Confidência | Status`.
 
 - IDs `T001`, `T002`, zero-padded, nunca reciclados
-- Máximo doze ações, cada uma atômica
-- Use SOMENTE nomes de fase canônicos, e no máximo dois: `## Fase 1, Preparação` (só se houver setup real, como dependência nova) e `## Fase 3, Núcleo` (todo o resto)
+- Máximo doze ações, cada uma atômica, contando as ações de teste
+- Use SOMENTE nomes de fase canônicos, e no máximo dois: `## Fase 1, Preparação` (só se houver setup real, como dependência nova) e `## Fase 3, Núcleo` (todo o resto). As ações de teste ficam na `## Fase 3, Núcleo`, cada uma antes da ação que implementa seu comportamento, e essa ação depende dela
 - Ações nascem `[ ]` e viram `[X]` conforme a execução, nunca nascem fechadas: uma execução parcial precisa ficar visível para o `/reversa-sync`
 - Inclua `## Notas de execução` e `## Histórico de alterações`, com a linha inicial creditando `/reversa-code-express`
 
@@ -229,14 +229,14 @@ If a required stack decision lacks authority, record `[DÚVIDA]` and keep depend
 
 Para cada ação concluída:
 
-1. Atualize `feature-dir/actions.md` pelo helper `write` do dono de `[ ]` para `[X]`.
+1. Atualize `feature-dir/actions.md` de `[ ]` para `[X]`, por edição direta da sessão dona depois de reler o arquivo, ou pelo helper `write`.
 2. Faça append em `feature-dir/progress.jsonl`, uma linha por ação, append-only, jamais reescrevendo linha anterior:
 
 ```json
 {"ts":"2026-05-05T16:30:00Z","action":"T003","status":"done","files":["src/x/y.js"]}
 ```
 
-Se uma ação falhar: mantenha `[ ]`, registre `status: failed` no progress, pare e relate.
+Se uma ação falhar: mantenha `[ ]`, registre `status: failed` no progress, pare e relate. Uma ação de teste cujo teste novo falha pelo motivo esperado não falhou: siga o passo 4.1 do loop de execução do `/reversa-coding`.
 
 **Trava em tempo de execução.** Se no meio da execução aparecer necessidade que estouraria a trava de escopo (um quarto módulo, uma migração, um contrato existente que precisa mudar), pare ali. Registre o motivo em `## Notas de execução` do `actions.md`, deixe as ações restantes em `[ ]` e relate. Não force a barra para terminar, e não amplie o escopo por conta própria.
 
@@ -256,7 +256,7 @@ Aplique `after-code-express` da forma padrão.
 
 Report blocked decisions separately from completed work.
 
-1. Quantas ações executadas, quantas falharam
+1. Quantas ações executadas, quantas falharam, e cada ação com `status: blocked-policy`, com o caminho recusado, o estado da config e o snippet a salvar
 2. Caminhos absolutos de `requirements.md`, `roadmap.md`, `actions.md`, `progress.jsonl`, `legacy-impact.md`, `regression-watch.md`
 3. Quantos watch items foram criados
 4. Uma linha declarando o que o express não produziu de propósito: `investigation.md`, `data-delta.md`, `onboarding.md`, `interfaces/` e `audit/`. Se o delta crescer daqui para frente, o caminho é abrir feature nova com `/reversa-requirements`, não emendar o express

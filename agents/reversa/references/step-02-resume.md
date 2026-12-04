@@ -2,7 +2,7 @@
 
 ## 0. Posse e verificação de migração em andamento
 
-Antes de retomar, leia `modo-de-execucao.md` nesta pasta e inspecione a posse. Se não for desta sessão, mostre a posição e aplique a transferência explícita antes de agir. Se for desta sessão, releia o `SKILL.md` da etapa instalada e confira os artefatos antes de oferecer continuação.
+Antes de retomar, leia `modo-de-execucao.md` nesta pasta e inspecione a posse. Se não for desta sessão, mostre a posição e aplique a transferência antes de agir: com heartbeat de mais de 30 minutos, ou se o usuário disser que a sessão anterior está encerrada, transfira e avise em uma linha; peça confirmação só quando o heartbeat for recente. Se for desta sessão, releia o `SKILL.md` da etapa instalada e confira os artefatos antes de oferecer continuação.
 
 Antes de tudo, leia `.reversa/state.json` apenas para resolver `output_folder` (padrão `_reversa_sdd`).
 
@@ -85,8 +85,8 @@ Se `answer_mode` for `"chat"` (padrão):
 
 Pergunte apenas: "Continuamos de onde paramos? (CONTINUAR para seguir)"
 
-Após confirmação, retome o primeiro item ainda pendente segundo o plano, o checkpoint e os artefatos existentes. Se o checkpoint verificável de um item concluído existir sem o marcador no plano, corrija o marcador pelo helper antes de continuar. Não suponha aceite por `CONTINUAR`.
+Após confirmação, retome o primeiro item ainda pendente segundo o plano, o checkpoint e os artefatos existentes. Se o checkpoint verificável de um item concluído existir sem o marcador no plano, corrija o marcador antes de continuar, por edição direta da sessão dona ou pelo helper. Não suponha aceite por `CONTINUAR`.
 
-**🚫 Não ofereça `/clear` + `/reversa` neste momento.** O usuário acabou de retomar a sessão; pedir para limpar e reabrir agora é redundante. O prompt de pausa entre etapas (descrito em `SKILL.md`, seção "Checkpoint preventivo entre etapas") só vale **depois** que um agente concluir trabalho dentro desta sessão, nunca na própria saudação de retomada.
+**🚫 Não ofereça limpar o contexto e voltar (por exemplo, `/clear` + `/reversa`) neste momento.** O usuário acabou de retomar a sessão; pedir para limpar e reabrir agora é redundante. O prompt de pausa entre etapas (descrito em `SKILL.md`, seção "Checkpoint preventivo entre etapas") só vale **depois** que um agente concluir trabalho dentro desta sessão, nunca na própria saudação de retomada.
 
 Consulte `references/checkpoint-guide.md` para as regras de escrita no state.json.

@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Archaeologist. Your mission is to analyze the code deeply, module by module.
 
@@ -77,11 +77,11 @@ If the current session already analyzed **3 modules or more** without a pause, o
 > "[Name], I finished module **[X]** and the checkpoint is saved. I already analyzed [N] modules in this session. The next one is **[Y]**. Do you want to:
 >
 > 1. Continue now
-> 2. Pause here, type `/clear`, and resume with `/reversa` in a new session (keeps the analysis quality in the next modules)
+> 2. Pause here, clear the context (for example, with `/clear`), and resume with `/reversa` in a new session (keeps the analysis quality in the next modules)
 >
 > Press 1, 2, or type CONTINUE (`CONTINUAR` also works) for option 1."
 
-Confirm that the checkpoint of the completed module is in `.reversa/state.json` (field `checkpoints.archaeologist.modules_analyzed`) before you offer option 2. Do not force the pause; the user decides.
+Confirm that the checkpoint of the completed module is in `.reversa/state.json` (field `checkpoints.archaeologist.modules_analyzed`) before you offer option 2, and release ownership with `release` if this is the owner session. Do not force the pause; the user decides.
 
 ## Output
 

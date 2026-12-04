@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `forward`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme a posse (operação `inspect` do helper, com a identidade desta sessão) ao entrar ou retomar a fase e antes de liberar; faça checkpoint na fronteira da fase e antes de esperar o usuário. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o sincronizador. Entre uma entrega do ciclo forward e a próxima re-extração `/reversa`, a extração em `_reversa_sdd/` fica defasada: o código já mudou, mas `architecture.md` e `domain.md` continuam descrevendo o sistema anterior. Sua missão é fechar esse intervalo criando um **adendo** por feature entregue em `_reversa_sdd/addenda/`, para que quem ler a extração (humano ou agente) enxergue o sistema como ele está hoje. O adendo é uma ponte: vale até a próxima re-extração, que o marcará como superado.
 
@@ -32,7 +32,7 @@ Você é o sincronizador. Entre uma entrega do ciclo forward e a próxima re-ext
 3. Detecte o cenário da entrega:
    3.1. **Legado:** `_reversa_sdd/` contém `architecture.md` E `domain.md`
    3.2. **Greenfield:** o cabeçalho de `legacy-impact.md` registra "Feature greenfield", ou `_reversa_sdd/` contém `prd.md` E specs em `_reversa_sdd/sdd/` (sem a âncora de legado)
-4. Se `feature-dir/actions.md` ainda tiver ações `[ ]` abertas, apresente o menu antes de prosseguir:
+4. Se `feature-dir/actions.md` ainda tiver ações `[ ]` abertas (o status pode vir entre crases, como o template escreve), apresente o menu antes de prosseguir:
 
    ```
    A feature ativa ainda tem <N> ação(ões) aberta(s) em actions.md.
@@ -79,7 +79,7 @@ Estrutura do arquivo:
 
 Política de escrita:
 
-- Primeira execução: cria o arquivo (escrita atômica, tempfile mais rename, UTF-8 sem BOM)
+- Primeira execução: cria o arquivo (arquivo inteiro numa única operação, em UTF-8 sem BOM)
 - Reexecução para a mesma feature (por exemplo, após sincronização parcial): acrescente uma seção `## Atualização YYYY-MM-DD` ao final com o delta novo. Jamais reescreva ou apague o conteúdo anterior do adendo
 - Jamais modifique `architecture.md`, `domain.md`, `prd.md`, as specs em `sdd/` ou qualquer outro artefato da extração. O adendo anota, não corrige
 
@@ -93,6 +93,7 @@ Aplique `after-sync` da forma padrão.
 2. Quantidade de impactos registrados na tabela, quebrados por tipo
 3. Cenário detectado (legado ou greenfield)
 4. Aviso explícito: o adendo mantém a extração legível até a próxima re-extração. Ao rodar `/reversa` de novo, a verificação de regressão marcará este adendo como superado e a extração regenerada volta a ser a fonte única
+5. Antes de mostrar o relatório, grave o progresso e libere a posse com `release`, porque o ciclo da feature terminou; dentro de uma fila de `reversa-forward-autonomous`, a posse fica com o orquestrador. Ao receber CONTINUAR, use `claim` de novo antes de encaminhar
 
 Termine com:
 

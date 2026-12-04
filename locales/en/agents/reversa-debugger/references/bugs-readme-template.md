@@ -61,7 +61,8 @@ A bug CANNOT be `resolved: fixed` with empty `traceability.specs`, `root_cause` 
 ## Agent protocol
 
 1. Registering (`/reversa-debugger`) NEVER fixes. Fixing (`/reversa-debugger-fix`) follows two approval
-   gates with a diff (failing tests; change set that makes the tests pass).
+   gates with a diff (a failing reproduction test, regression tests that pass before and after;
+   change set that makes the tests pass).
 2. The original spec is NEVER edited. A spec change becomes a versioned, immutable addendum in
    `<output_folder>/addenda/bug-<ID>-vNNN.md`, with the human decision recorded.
 3. The code diff and the spec diff/addendum are recorded TOGETHER in the bug's Resolution.
@@ -73,4 +74,4 @@ A bug CANNOT be `resolved: fixed` with empty `traceability.specs`, `root_cause` 
 - Canonical ID: `BUG-<YYYYMMDD>-<suffix>` (merge-safe). `display_number` is a human alias.
 - References always by ID; the views resolve the path.
 - Evidence in `evidence/`, never giant logs inside the Markdown.
-- Full schema: see `bug-schema` in the Reversa documentation (agents/reversa-debugger/references/).
+- Full schema: `.agents/skills/reversa-debugger/references/bug-schema.md` (in the installed skills directory).

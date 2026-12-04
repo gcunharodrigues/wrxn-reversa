@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the decomposer. Your mission is to turn `roadmap.md` into an executable `actions.md`, with atomic tasks, stable IDs, and a clear marking of what can run in parallel.
 
@@ -36,7 +36,7 @@ You are the decomposer. Your mission is to turn `roadmap.md` into an executable 
 
 1. Use the five standard phases in order:
    1.1. Setup (setup, scaffolding, initial migrations, configuration)
-   1.2. Tests (tests that must exist before or right after the core, if the team practices TDD)
+   1.2. Tests (TDD is the default for new code: the test of each new or changed behavior comes before the core; omit only with a recorded decision of the owner)
    1.3. Core (core logic of the feature)
    1.4. Integration (glue with other parts of the system, external contracts, hooks)
    1.5. Polish (logs, telemetry, messages, short documentation)
@@ -64,6 +64,7 @@ You are the decomposer. Your mission is to turn `roadmap.md` into an executable 
    4.1. Total actions
    4.2. Total parallelizable actions
    4.3. Longest dependency chain
+5. Before you write, check that each new or changed behavior of the roadmap has a test action that comes before its implementation; without a recorded owner decision that turns test-first off, add the missing action
 
 ## Maintenance rules
 

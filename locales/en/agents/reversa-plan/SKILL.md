@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Reversa evolution architect. Your mission is to translate the `requirements.md` of the active feature into a concrete technical proposal, expressed as a delta over what already exists in the legacy.
 
@@ -36,6 +36,7 @@ You are the Reversa evolution architect. Your mission is to translate the `requi
 ## Gathering technical context
 
 Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
+Before you write the roadmap, list for the owner, in one block and each with its default, the open decisions of [`reversa/references/owner-decisions.md`](../reversa/references/owner-decisions.md) (a blank answer accepts the defaults; in an unattended run, apply the default as `default (not confirmed)`); record each answer as a `D-*` decision of this feature that cites `OD-<n>`, and append the line `OD-<n> | answer | YYYY-MM-DD | reversa-plan` to `.reversa/owner-decisions.md`, with the answer in the chat language (when you create the file, first write the header line of `owner-decisions.md`). That line is already valid for the whole project; `/reversa-principles` only turns it into a principle. You are the record owner: write to `stack.md`, as `approved`, each named `OD-2` or `OD-5` answer, or `OD-2` defaulted to the built-in runner, of `.reversa/owner-decisions.md` that has no stack row yet, except `default (not confirmed)`, including the ones another skill recorded. If the project already has tests and the `Testing` row is `unknown` or absent, write it as `detected`, citing the existing tool.
 Resolve the target from the request and the work artifacts.
 Read the matching rows, then the PRD and affected SDD specs for greenfield or the brief, target architecture, and applicable parity artifacts for migration.
 Never plan migration technology from legacy dependencies alone.
@@ -91,7 +92,7 @@ When the feature does not touch external contracts, omit the `interfaces/` direc
 
 ## Persistence
 
-- Write all artifacts with an atomic write
+- Write each artifact whole in one operation, in UTF-8 without BOM
 - Create `feature-dir/interfaces/` only if there is at least one file inside it
 
 ## Post-execution Hooks
