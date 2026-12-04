@@ -3,6 +3,7 @@
 import { hex, object, parts, refuse, singleLine } from './safe-fs.mjs';
 
 export const ACTION_STATUS = new Set(['done', 'red', 'unexpected-green', 'blocked-policy', 'failed']);
+const FINISHED = new Set(['done', 'red', 'unexpected-green']);
 const HEADER = /^REVERSA-RETORNO v([12])\s*\n/;
 const COMMIT = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 
@@ -14,15 +15,16 @@ function decode(input) {
   catch { return refuse('invalid_request'); }
 }
 
-const question = (q, version) => object(q) && typeof q.pergunta === 'string' && q.pergunta.trim() && Array.isArray(q.opcoes)
-  && typeof q.onde_parou === 'string' && (version === 1 || q.recomendada === undefined
+const text = (x, limit) => typeof x === 'string' && x.length <= limit;
+const question = (q, version) => object(q) && text(q.pergunta, 2000) && q.pergunta.trim() && Array.isArray(q.opcoes)
+  && q.opcoes.length <= 20 && q.opcoes.every(o => text(o, 500)) && text(q.onde_parou, 2000) && (version === 1 || q.recomendada === undefined
     || (Number.isSafeInteger(q.recomendada) && q.recomendada >= 0 && q.recomendada < q.opcoes.length));
 
 export function parseReturn(input) {
   const { data, version } = decode(input);
   if (!object(data) || !singleLine(data.id, 80) || !['concluido', 'parcial', 'bloqueado'].includes(data.status)
     || !Array.isArray(data.arquivos_escritos) || !object(data.checkpoint_proposto) || !Array.isArray(data.lacunas)
-    || !Array.isArray(data.avisos) || !Array.isArray(data.perguntas_pendentes)
+    || !Array.isArray(data.avisos) || !Array.isArray(data.perguntas_pendentes) || data.perguntas_pendentes.length > 50
     || !data.perguntas_pendentes.every(q => question(q, version))
     || (data.status === 'concluido' && data.perguntas_pendentes.length)) refuse('invalid_request');
   const files = new Map();
@@ -35,7 +37,8 @@ export function parseReturn(input) {
   if (version === 2) {
     if (!COMMIT.test(data.commit) || !Array.isArray(data.acoes) || data.acoes.length > 500
       || !data.acoes.every(a => object(a) && singleLine(a.id, 80) && ACTION_STATUS.has(a.status))
-      || new Set(data.acoes.map(a => a.id)).size !== data.acoes.length) refuse('invalid_request');
+      || new Set(data.acoes.map(a => a.id)).size !== data.acoes.length
+      || (data.status === 'concluido' && data.acoes.some(a => !FINISHED.has(a.status)))) refuse('invalid_request');
     commit = data.commit;
     actions = data.acoes.map(({ id, status }) => ({ id, status }));
   }

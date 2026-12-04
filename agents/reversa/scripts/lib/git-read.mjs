@@ -1,6 +1,7 @@
 // Read-only Git queries in a checkout (invariant I10).
 // `--no-optional-locks` stops `git diff` and `git status` from refreshing the index, and output is NUL-separated.
 // The variables that point Git at another repository are dropped, so a caller inside a Git hook reads the right checkout.
+// Replace refs and lazy fetches are off, and submodule changes are never ignored, whatever the checkout's configuration says.
 import { spawnSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -11,8 +12,9 @@ const LOCAL = ['GIT_ALTERNATE_OBJECT_DIRECTORIES', 'GIT_CONFIG', 'GIT_CONFIG_PAR
 const COMMIT = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 
 function run(dir, args) {
-  const env = { ...process.env, GIT_OPTIONAL_LOCKS: '0' };
+  const env = { ...process.env };
   for (const key of LOCAL) delete env[key];
+  Object.assign(env, { GIT_OPTIONAL_LOCKS: '0', GIT_NO_REPLACE_OBJECTS: '1', GIT_NO_LAZY_FETCH: '1' });
   const out = spawnSync('git', ['--no-optional-locks', '-c', 'core.fsmonitor=false', '-c', 'core.quotePath=false', '-C', dir, ...args],
     { env, maxBuffer: 256 * 1024 * 1024, windowsHide: true });
   if (out.error?.code === 'ENOENT') return { ok: false, stdout: Buffer.alloc(0) };
@@ -47,8 +49,8 @@ export const trackedFiles = dir => fields(run(dir, ['ls-files', '-z', '--cached'
 // A rename is a deletion and an addition. A path is deleted only when the working tree has no file for it.
 export function changedSince(dir, base) {
   if (!COMMIT.test(base)) return null;
-  const staged = run(dir, ['diff-index', '--cached', '--name-status', '-z', '--no-renames', base, '--']);
-  const status = run(dir, ['status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all']);
+  const staged = run(dir, ['diff-index', '--cached', '--name-status', '-z', '--no-renames', '--ignore-submodules=none', base, '--']);
+  const status = run(dir, ['status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all', '--ignore-submodules=none']);
   if (!staged.ok || !status.ok) return null;
   const changes = new Map();
   const list = fields(staged);
@@ -59,6 +61,21 @@ export function changedSince(dir, base) {
     else if (code[1] !== ' ') changes.set(path, code[1] === 'D');
   }
   return [...changes].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([path, deleted]) => ({ path, deleted }));
+}
+
+// Every path that some commit in `base..head` changed, even when a later commit restored it (B1).
+// A merge counts by its difference from its first parent. Returns null when Git fails.
+export function touchedBetween(dir, base, head) {
+  if (!COMMIT.test(base) || !COMMIT.test(head)) return null;
+  const out = run(dir, ['log', '--format=', '--name-only', '-z', '--no-renames', '--diff-merges=first-parent',
+    '--ignore-submodules=none', `${base}..${head}`, '--']);
+  return out.ok ? [...new Set(fields(out))].sort() : null;
+}
+
+// Index entries that Git skips when it compares the working tree: skip-worktree (`S`) or assume-unchanged (a lowercase tag).
+export function hiddenFiles(dir) {
+  const out = run(dir, ['ls-files', '-v', '-z', '--cached']);
+  return out.ok ? fields(out).filter(e => e[0] === 'S' || e[0] !== e[0].toUpperCase()).map(e => e.slice(2)).sort() : null;
 }
 
 export const isAncestor = (dir, ancestor, descendant) => run(dir, ['merge-base', '--is-ancestor', ancestor, descendant]).ok;

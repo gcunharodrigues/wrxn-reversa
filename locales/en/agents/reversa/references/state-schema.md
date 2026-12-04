@@ -93,14 +93,17 @@ A scoped delegation has `form: "scope"` and these fields:
 | `actions` | string[] | Action IDs that the delegation covers |
 | `deletions` | string[] | Pre-existing files that the owner approved for deletion |
 | `base` | string | Commit of the checkout at dispatch |
+| `record_sha256` | string | SHA-256 of the dispatch record without its `result`; a finish refuses `missing_record` when the record differs |
 | `started_at`, `returned_at` | string, string \| null | Dispatch and finish times |
 | `status` | string | `dispatched`, `completed`, `partial`, `blocked`, `violation`, or `cancelled` |
 
 At most one file-list delegation is in flight.
 Up to eight scoped delegations can be in flight at once, one per checkout.
+A scoped delegation in `violation` still holds its checkout and counts toward that limit until the owner resolves it.
 A file-list delegation and a scoped delegation are never in flight together.
-While a scoped delegation is in flight, the state has `"delegation-format": 2` at the top level.
-The helper removes that key when none is in flight, and refuses it in a `write` of `state.json`.
+While a scoped delegation is in flight or in `violation`, the state has `"delegation-format": 2` at the top level.
+The helper removes that key when none is left, and refuses it in a `write` of `state.json`.
+`release` is refused while one is left, and a confirmed `transfer` moves each one to the new generation.
 The 1.11 helper refuses a state that lists a scoped delegation, so use an older package only after `release`.
 The stored position status never becomes `waiting_delegate` for a scoped delegation.
 `inspect` shows `waiting_delegate` when the stored status is `ready` and a scoped delegation is in flight.
@@ -108,7 +111,35 @@ The stored position status never becomes `waiting_delegate` for a scoped delegat
 Each scoped delegation has a dispatch record in `.reversa/context/delegations/<id>.json`.
 The helper writes it before `state.json` changes.
 It holds the base commit, the scope files and the inputs with their SHA-256, and the paths outside the scope that already differed from the base at dispatch.
-`delegate-finish` adds the verified `result` to the same record.
+It also holds `installer_files`, the keys of the checkout's installer manifest read at dispatch.
+`delegate-finish` writes the verified `result` to the same record, and each later finish replaces it.
+
+### Finish and violations
+
+`delegate-finish` compares the checkout with the base commit: the final tree, every commit of `base..head`, and the index entries hidden by skip-worktree or assume-unchanged.
+A path that some commit changed counts, even when a later commit restored it.
+The result has `status`, `head`, `changed`, `deleted`, `violations`, `accepted`, `installer`, `warnings`, `actions`, and `questions`.
+Each violation is `{ path, reason }`, and `path` is `.` for a reason about the whole checkout.
+
+| Reason | Meaning |
+|-------|-----------|
+| `outside_scope` | A change outside the scope, including Git control files and a change that a later commit restored |
+| `unapproved_deletion` | A deletion inside the scope that `deletions` does not list |
+| `not_a_file` | A path inside the scope that is a link, a folder, or a submodule |
+| `installer_changed` | A path that an installer run writes: `.reversa/`, a top-level `.<name>/skills/reversa*/` folder, or a manifest key; it is also listed in `installer` |
+| `policy_file` | A change to `.reversa/reversa-config.json` |
+| `reverted_outside_scope` | A path that differed from the base at dispatch and now equals it again |
+| `hidden_from_git` | An index entry flagged skip-worktree or assume-unchanged |
+| `history_rewritten` | Path `.`: the head does not descend from the base |
+| `too_many_changes` | Path `.`: the change set is over 5,000 files or 200 MB, so the helper hashed nothing |
+
+The warning codes are `file_list_mismatch`, `input_changed`, and `unmatched_acceptance`.
+A delegation in `violation` stays open: `delegate-finish` with the same `id` verifies it again from the base commit.
+On that later finish the return's `commit` may be an ancestor of the head, because the coordinator may have added restore commits.
+Its optional `accepted` lists up to 200 paths that the owner accepted; each matching violation moves to `accepted` as `{ path, sha256, reason }`.
+`sha256` is null for a deletion, and an `accepted` field on a delegation that is not in `violation` is refused.
+A path `.` cannot be accepted, so the coordinator fixes the checkout or cancels.
+`"result": null` cancels a delegation in `violation`.
 
 ## Valid phases
 

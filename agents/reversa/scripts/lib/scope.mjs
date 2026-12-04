@@ -4,10 +4,14 @@
 
 export const MAX_GLOBS = 20;
 const OUTPUT = /^_reversa_/;
+const CONTROL = new Set(['.git', '.reversa', '.gitignore', '.gitattributes', '.gitmodules']);
 
 export function validGlob(glob) {
   if (typeof glob !== 'string' || glob.length === 0 || glob.length > 512 || /[\\:\p{Cc}]/u.test(glob)) return false;
-  return glob.split('/').every(s => s && s !== '.' && s !== '..' && (s === '**' || !s.includes('**')));
+  const segments = glob.split('/');
+  // More than three `**` segments could make matching exponential.
+  return segments.filter(s => s === '**').length <= 3
+    && segments.every(s => s && s !== '.' && s !== '..' && (s === '**' || !s.includes('**')));
 }
 
 export function validScope(scope) {
@@ -25,12 +29,13 @@ function matchSegments(glob, path) {
 
 export const matchGlob = (glob, path) => matchSegments(glob.split('/'), path.split('/'));
 
-// `.git` and `.reversa` at any depth, every top-level `_reversa_*` folder, and the configured output folders (R24).
+// `.git`, `.reversa`, and the Git control files `.gitignore`, `.gitattributes`, and `.gitmodules` at any depth,
+// every top-level `_reversa_*` folder, and the configured output folders (R24).
 // The test is case-folded, so a case-insensitive file system cannot reach a control folder by another spelling.
 export function reserved(path, outputs = []) {
   const folded = path.toLowerCase();
   const list = folded.split('/');
-  return list.some(s => s === '.git' || s === '.reversa') || OUTPUT.test(list[0])
+  return list.some(s => CONTROL.has(s)) || OUTPUT.test(list[0])
     || outputs.some(o => folded === o.toLowerCase() || folded.startsWith(`${o.toLowerCase()}/`));
 }
 

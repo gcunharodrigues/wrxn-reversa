@@ -1,13 +1,14 @@
 // Runs the legacy edit policy hook as a subprocess, the way a harness calls it.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HOOK = fileURLToPath(new URL('../templates/hooks/check-legacy-policy.mjs', import.meta.url));
 const root = mkdtempSync(join(tmpdir(), 'reversa-policy-'));
+const outside = mkdtempSync(join(tmpdir(), 'reversa-policy-outside-'));
 
 // Returns true when the hook lets the write through.
 // The target is created first unless `fresh` is set: the policy protects files that already exist.
@@ -91,8 +92,23 @@ try {
   assert.ok(write(hub, join(satellite, 'src/a.js')));
   assert.ok(!write(hub, join(satellite, 'lib/a.js')));
   // A file under no installation and outside the session folder stays outside the policy.
-  assert.ok(write(hub, join(root, 'elsewhere/a.js')));
+  assert.ok(write(hub, join(outside, 'elsewhere/a.js')));
   console.log('  ✓ legacy edit policy hook: nearest installation and satellite folders');
+
+  // The owner-only files are denied at any depth and in any letter case.
+  assert.ok(!write(hub, join(hub, 'src/.reversa/reversa-config.json'), { fresh: true }));
+  assert.ok(!write(hub, join(hub, 'a/b/.reversa/repositories.json'), { fresh: true }));
+  assert.ok(!write(hub, join(hub, '.Reversa/Reversa-Config.json'), { fresh: true }));
+  assert.ok(!write(hub, join(hub, '.REVERSA/repositories.JSON'), { fresh: true }));
+  // A `.reversa` folder without `state.json` is not an installation: the satellite's policy still applies below it.
+  mkdirSync(join(satellite, 'lib/.reversa'), { recursive: true });
+  writeFileSync(join(satellite, 'lib/.reversa/reversa-config.json'), JSON.stringify(open([])));
+  assert.ok(!write(hub, join(satellite, 'lib/a.js')));
+  // A link is resolved before the policy is chosen: a hub folder that points into the satellite gets the satellite's policy.
+  symlinkSync(join(satellite, 'lib'), join(hub, 'linked-lib'), 'dir');
+  assert.ok(!write(hub, join(hub, 'linked-lib/a.js')));
+  console.log('  ✓ legacy edit policy hook: owner-only files, installation roots, and links');
 } finally {
   rmSync(root, { recursive: true, force: true });
+  rmSync(outside, { recursive: true, force: true });
 }

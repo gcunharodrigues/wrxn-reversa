@@ -6,6 +6,7 @@ import { headCommit, relation, repositoryRoot } from './git-read.mjs';
 import { bytes, object, parseObject, refuse, safePath, stat } from './safe-fs.mjs';
 
 export const REGISTRY = '.reversa/repositories.json';
+const MANIFEST = '.reversa/_config/files-manifest.json';
 const ID = /^[a-z][a-z0-9-]{1,31}$/;
 export const validRepositoryId = id => id === 'hub' || (typeof id === 'string' && ID.test(id));
 
@@ -37,6 +38,14 @@ function installation(dir) {
   return data ? parseObject(data, 'invalid_state', '.reversa/state.json') : null;
 }
 
+// The paths that the installer wrote, from the manifest beside the installation record; a missing or broken manifest lists none.
+function manifest(dir) {
+  try {
+    const data = bytes(safePath(dir, MANIFEST));
+    return data ? Object.keys(parseObject(data, 'invalid_state')).map(key => key.replace(/\\/g, '/')).sort() : [];
+  } catch { return []; }
+}
+
 const folders = record => ['output_folder', 'forward_folder'].map(key => record?.[key])
   .filter(value => typeof value === 'string' && value && !isAbsolute(value) && !value.split(/[\\/]/).includes('..'))
   .map(value => value.replace(/\\/g, '/').replace(/^\.\/|\/+$/g, ''));
@@ -44,6 +53,8 @@ const folders = record => ['output_folder', 'forward_folder'].map(key => record?
 export function resolveCheckout(root, hubState, repository, requested) {
   if (!validRepositoryId(repository) || typeof requested !== 'string' || !isAbsolute(requested)) refuse('invalid_request');
   const registered = registeredPath(root, repository);
+  // Only a satellite installation takes delegations; any other registered checkout is unavailable.
+  if (repository !== 'hub' && installation(registered)?.role !== 'satellite') refuse('repository_unavailable', { repository });
   const dir = physical(requested);
   if (!dir || !stat(dir)?.isDirectory()) refuse('repository_unavailable', { repository, checkout: requested });
   if (dir === root) refuse('hub_checkout');
@@ -51,10 +62,11 @@ export function resolveCheckout(root, hubState, repository, requested) {
   if (repositoryRoot(registered) !== registered) refuse('not_git_repository', { checkout: registered });
   const kind = relation(registered, dir);
   if (!kind) refuse('foreign_checkout', { repository, checkout: dir });
-  const record = installation(dir) ?? installation(registered);
+  const home = installation(dir) ? dir : registered;
+  const record = installation(home);
   const version = record?.version;
   if (typeof hubState.version !== 'string' || version !== hubState.version) {
     refuse('version_mismatch', { repository, hub: hubState.version ?? null, checkout: version ?? null });
   }
-  return { repository, checkout: dir, kind, outputs: folders(record) };
+  return { repository, checkout: dir, kind, outputs: folders(record), manifest: manifest(home) };
 }

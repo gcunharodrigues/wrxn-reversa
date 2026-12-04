@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, realpathSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { commitFinish, commitStart, isScoped, live, MAX_IN_FLIGHT, prepareFinish, prepareStart, scopedLive, validScopedAttempt } from './lib/delegation.mjs';
+import { commitFinish, commitStart, isScoped, live, MAX_IN_FLIGHT, prepareFinish, prepareStart, scopedLive, unresolved,
+  validScopedAttempt } from './lib/delegation.mjs';
 import { parseReturn } from './lib/messages.mjs';
 import { bytes, checkout, digest, hash, hashOrMissing, hex, iso, json, object, parseObject, parts, refuse, replace, safePath,
   SessionError, singleLine, skillId, stat } from './lib/safe-fs.mjs';
@@ -18,8 +19,9 @@ const POSITION_STATUS = new Set(['ready', 'working', 'waiting_user', 'waiting_de
 const ATTEMPT_STATUS = new Set(['dispatched', 'partial', 'blocked', 'completed', 'cancelled']);
 const sameIdentity = (a, b) => a?.harness === b.harness && a?.session === b.session;
 const isIdentity = x => object(x) && singleLine(x.harness, 40) && singleLine(x.session, 128);
-// Any delegation in flight, and the file-list delegation in flight. Several scoped delegations can be in flight at once.
-const inFlight = active => active.delegations.find(attempt => attempt.status === 'dispatched');
+// Any delegation in flight or with an unresolved violation, and the file-list delegation in flight.
+// Several scoped delegations can be in flight at once.
+const inFlight = active => live(active)[0] ?? unresolved(active)[0];
 const fileListInFlight = active => active.delegations.find(attempt => !isScoped(attempt) && attempt.status === 'dispatched');
 
 function isPosition(p) {
@@ -38,11 +40,11 @@ function validAttempt(d) {
       && typeof entry.required === 'boolean' && hashOrMissing(entry.sourceHash) && hashOrMissing(entry.targetHash));
 }
 
-// One file-list delegation, or up to eight scoped ones marked by `delegation-format: 2` (spec section 7).
+// One file-list delegation, or up to eight unresolved scoped ones marked by `delegation-format: 2` (spec section 7).
 function validFlight(active, format) {
-  const flying = live(active);
-  const scoped = flying.filter(isScoped).length;
-  return scoped ? scoped === flying.length && scoped <= MAX_IN_FLIGHT && format === 2 : flying.length <= 1;
+  const fileList = live(active).filter(d => !isScoped(d)).length;
+  const scoped = unresolved(active).length;
+  return scoped ? !fileList && scoped <= MAX_IN_FLIGHT && format === 2 : fileList <= 1;
 }
 
 function readState(root, allowMissing) {
@@ -189,8 +191,8 @@ function transfer(state, req, identity) {
     active.status = 'ready';
   }
   active.owner = newOwner(identity);
-  // Scoped delegations stay in flight and move to the new owner, who waits for them, finishes them, or cancels them (R34).
-  for (const attempt of scopedLive(active)) attempt.generation = active.owner.generation;
+  // Scoped delegations in flight or in violation move to the new owner, who waits for them, finishes them, or cancels them (R34).
+  for (const attempt of unresolved(active)) attempt.generation = active.owner.generation;
   return active;
 }
 
@@ -365,7 +367,7 @@ function mutate(root, req, prepared) {
       }
     }
     if (active) active.owner.heartbeat_at = iso();
-    if (active && scopedLive(active).length) state['delegation-format'] = 2;
+    if (active && unresolved(active).length) state['delegation-format'] = 2;
     else delete state['delegation-format'];
     const saved = json(state);
     replace(safePath(root, STATE), saved);

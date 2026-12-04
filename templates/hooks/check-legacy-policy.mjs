@@ -11,12 +11,13 @@
 //
 // Instalação: ver README.md nesta pasta.
 
-import { readFileSync, existsSync } from 'node:fs';
-import { join, resolve, relative, isAbsolute, dirname } from 'node:path';
+import { readFileSync, existsSync, realpathSync } from 'node:fs';
+import { join, resolve, relative, isAbsolute, dirname, basename } from 'node:path';
 
 const CONFIG_REL = '.reversa/reversa-config.json';
-// Registro de repositórios do hub: só o dono o altera, pelo comando `repo`.
-const REGISTRY_REL = '.reversa/repositories.json';
+// A config e o registro de repositórios do hub (`.reversa/repositories.json`, alterado pelo comando `repo`) são do dono.
+// Valem em qualquer profundidade e grafia: um sistema de arquivos sem distinção de caixa os alcança por outra grafia.
+const OWNER_ONLY = /(^|\/)\.reversa\/(reversa-config|repositories)\.json$/;
 
 function deny(reason) {
   process.stdout.write(JSON.stringify({
@@ -43,12 +44,26 @@ function reversaFolders(projectRoot) {
   return ['.reversa', output, '_reversa_docs', forward, '_reversa_bugs', '_reversa_refactor'];
 }
 
-// Raiz da instalação mais próxima acima do arquivo: a primeira pasta com `.reversa/`.
+// Raiz da instalação mais próxima acima do arquivo: a primeira pasta com `.reversa/state.json`.
+// Uma pasta `.reversa` sem `state.json` não é instalação, e a busca continua acima.
 function nearestInstallation(abs) {
   for (let dir = dirname(abs); ; dir = dirname(dir)) {
-    if (existsSync(join(dir, '.reversa'))) return dir;
+    if (existsSync(join(dir, '.reversa', 'state.json'))) return dir;
     if (dirname(dir) === dir) return null;
   }
+}
+
+// Caminho físico: resolve os links simbólicos da pasta existente mais próxima acima do arquivo.
+// Assim um link não leva o arquivo para a política de outra instalação.
+function physical(abs) {
+  const rest = [basename(abs)];
+  let dir = dirname(abs);
+  while (!existsSync(dir) && dirname(dir) !== dir) {
+    rest.unshift(basename(dir));
+    dir = dirname(dir);
+  }
+  try { return join(realpathSync(dir), ...rest); }
+  catch { return abs; }
 }
 
 // Glob simples relativo à raiz: `*` (sem `/`), `?` (um char sem `/`), `**` (qualquer coisa).
@@ -87,19 +102,19 @@ function main() {
   const target = payload.tool_input?.file_path ?? payload.tool_input?.notebook_path;
   if (!target || typeof target !== 'string') process.exit(0);
 
-  const sessionRoot = resolve(payload.cwd ?? process.cwd());
-  const abs = isAbsolute(target) ? resolve(target) : resolve(sessionRoot, target);
+  const sessionRoot = physical(resolve(payload.cwd ?? process.cwd()));
+  const abs = physical(isAbsolute(target) ? resolve(target) : resolve(sessionRoot, target));
+
+  // A config e o registro só mudam pela mão do usuário (EC-07): agente nunca escreve neles, em nenhuma pasta
+  if (OWNER_ONLY.test(abs.replace(/\\/g, '/').toLowerCase())) {
+    deny(`A política do Reversa proíbe o agente de criar ou editar \`${target}\`. Alterações nesse arquivo são ato exclusivo do usuário.`);
+  }
   // Sem instalação acima do arquivo, vale a pasta da sessão, como antes.
   const projectRoot = nearestInstallation(abs) ?? sessionRoot;
   const rel = relative(projectRoot, abs).replace(/\\/g, '/');
 
   // Fora da raiz do projeto: fora da jurisdição desta política
   if (rel.startsWith('..') || isAbsolute(rel)) process.exit(0);
-
-  // A config e o registro só mudam pela mão do usuário (EC-07): agente nunca escreve neles
-  if (rel === CONFIG_REL || rel === REGISTRY_REL) {
-    deny(`A política do Reversa proíbe o agente de criar ou editar \`${rel}\`. Alterações nesse arquivo são ato exclusivo do usuário.`);
-  }
 
   // Pastas próprias do Reversa: sempre graváveis (RF-07), também quando ficam
   // abaixo da raiz (por exemplo `rebuild/_reversa_sdd/` numa reconstrução).
