@@ -65,6 +65,7 @@ This file persists the complete state of the analysis between sessions. Reversa 
 | `output_folder` | string | Output folder of the specs (default: `_reversa_sdd`) |
 | `doc_level_confirmed` | boolean | `false` in a new installation. Set `true` only after the answer to the menu. Old states with a valid level without this field preserve the level. |
 | `active` | object \| null | Position and ownership of the session. Absent in old installations. See the contract in `modo-de-execucao.md`. |
+| `resume_position` | optional object | Position saved by `release` with `preservePosition: true`, without ownership or delegation data. `inspect` returns `resumePosition`; a new `claim` removes the field. |
 | `redator_progress` | optional object | File plan and last verified progress of the Writer, kept by the orchestrator. |
 | `phase` | string \| null | Current phase. `null` = not started |
 | `completed` | string[] | Completed phases |

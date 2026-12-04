@@ -734,7 +734,7 @@ async function kitFindings() {
   assert.equal(spawnSync('git', ['init', '-q']).status, 0);
   const localIgnore = 'private-output/\n.agents/skills/*\n.claude/skills/*';
   writeFileSync('.gitignore', localIgnore);
-  const importOnly = '\r\n@./AGENTS.md\r\n';
+  const importOnly = '# Project instructions\r\n\r\n@./AGENTS.md\r\n';
   writeFileSync('CLAUDE.md', importOnly);
   selectedForInstall = ['claude-code', 'codex', 'omp'];
   await fixture();
@@ -751,9 +751,19 @@ async function kitFindings() {
   writeFileSync(VERSION, '1.10.0');
   const records = [STATE, VERSION, MANIFEST, SETUP, SUMMARY, 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md'];
   const before = snapshot(records);
+  for (const flag of ['--impeccable=invalid', '--impeccable=0.0.0']) {
+    const invalid = spawnSync(process.execPath, [CLI, 'update', flag], { encoding: 'utf8', timeout: 10000 });
+    assert.equal(invalid.status, 1, invalid.stdout + invalid.stderr);
+    assert.match(invalid.stdout, /Use one --impeccable=skip|Impeccable pin 0\.0\.0 does not match/);
+    assert.doesNotMatch(invalid.stdout, /interactive terminal|file\(s\) to write/);
+  }
   const noTty = spawnSync(process.execPath, [CLI, 'update'], { encoding: 'utf8', timeout: 10000 });
   assert.equal(noTty.status, 1, noTty.stdout + noTty.stderr);
   assert.equal(noTty.stderr, '');
+  assert.match(noTty.stdout, /Refresh \.reversa\/version/);
+  assert.match(noTty.stdout, /Migrate|Refresh GEMINI\.md/);
+  assert.match(noTty.stdout, /file\(s\) to write/);
+  assert.doesNotMatch(noTty.stdout, /Apply .* to this installation\?/);
   assert.match(noTty.stdout.trimEnd().split('\n').at(-1), /Update wrote nothing: confirmation requires an interactive terminal/);
   assert.deepEqual(snapshot(records), before);
 
@@ -799,6 +809,23 @@ async function kitFindings() {
   assert.equal(process.exitCode, 0);
   assert.ok(existsSync(omit));
   assert.notEqual(JSON.parse(text(component)).version, historicalVersion);
+
+  const duplicateOwnerText = `${importOnly}\r\nKeep the project's extra instructions.\r\n`;
+  const duplicate = `${duplicateOwnerText}<!-- reversa:begin v=1.10.0 sha256=${hashContent(oldRule)} -->\n${oldRule} locally edited\n<!-- reversa:end -->\n`;
+  writeFileSync('CLAUDE.md', duplicate);
+  const originalAgents = text('AGENTS.md');
+  writeFileSync('AGENTS.md', originalAgents.replace('## Roteamento', '## Edited routing'));
+  const concurrentAgents = `${originalAgents}\nConcurrent owner instructions.\n`;
+  ownOnUpdateConfirm = () => writeFileSync('AGENTS.md', concurrentAgents);
+  await update();
+  ownOnUpdateConfirm = undefined;
+  assert.equal(process.exitCode, 1);
+  assert.equal(text('AGENTS.md'), concurrentAgents);
+  assert.equal(removeRange(text('CLAUDE.md'), findBlock(text('CLAUDE.md'))), duplicateOwnerText);
+  assert.equal(findBlock(text('CLAUDE.md')).inner, text('.claude/rules/reversa.md'));
+  const archive = backups('.reversa/_backup').at(-1);
+  assert.equal(backed('.reversa/_backup', 'CLAUDE.md', archive), duplicate);
+  console.log(`Verified backup archive: ${archive}`);
 
   const ignored = ['.reversa/config.user.toml', '.reversa/session.lock/holder.json',
     '.reversa/_backup/old.tar.gz', '_reversa_backup/old.tar.gz', '.reversa/context/delegations/id.json', 'private-output/keep'];
@@ -913,6 +940,13 @@ if (scenario) {
         assert.match(stdout, /Impeccable: pinned \(v4\.7\.0 retained\)/);
         assert.match(stdout, /Impeccable: v[\d.]+ installed/);
         assert.match(stdout, /Update wrote nothing: no changes were needed/);
+        assert.match(stdout, /Updated Impeccable policy from skip to 4\.7\.0 \(Reversa stays at [\d.]+\)\./);
+        assert.doesNotMatch(stdout, /Updated Reversa from ([\d.]+) to \1\./);
+        assert.equal(stdout.split('CLAUDE.md duplicates the Reversa block in AGENTS.md.').length - 1, 1);
+        assert.match(stdout, /replace only the marked block with @AGENTS\.md/);
+        const reportedBackup = /Update incomplete: [^\n]+ Backup: (\.reversa\/_backup\/[^\n]+\.tar\.gz)\./.exec(stdout);
+        assert.ok(reportedBackup, stdout);
+        assert.ok(stdout.includes(`Verified backup archive: ${reportedBackup[1]}`));
       }
       if (name === 'update') {
         // The shared tree is selected by all three engines. Its missing file

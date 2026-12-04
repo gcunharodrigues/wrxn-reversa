@@ -65,6 +65,7 @@ Este arquivo persiste o estado completo da análise entre sessões. O Reversa l�
 | `output_folder` | string | Pasta de saída das specs (padrão: `_reversa_sdd`) |
 | `doc_level_confirmed` | booleano | `false` na instalação nova. Marque `true` só após a resposta ao menu. Estados antigos com nível válido sem este campo preservam o nível. |
 | `active` | objeto \| null | Posição e posse da sessão. Ausente em instalações antigas. Veja o contrato em `modo-de-execucao.md`. |
+| `resume_position` | objeto opcional | Posição salva por `release` com `preservePosition: true`, sem dados de posse ou delegações. `inspect` retorna `resumePosition`; um novo `claim` remove o campo. |
 | `redator_progress` | objeto opcional | Plano de arquivos e último progresso verificado do Writer, mantidos pelo orquestrador. |
 | `phase` | string \| null | Fase atual. `null` = não iniciado |
 | `completed` | string[] | Fases concluídas |

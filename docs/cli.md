@@ -86,17 +86,20 @@ Applies the skills and assets from the running package.
 Use `npx wrxn-reversa@latest update` to request the latest published bundle.
 The command shows the installed version and the version it applies.
 Run it in an interactive terminal and confirm the preview.
-Success ends with `Updated Reversa from <old> to <new>.`
+An upgrade ends with `Updated Reversa from <old> to <new>.`
+A same-version update reports a refresh or names the changed Impeccable policy.
 A no-op or refusal ends with `Update wrote nothing: <reason>` and exits nonzero.
 If a flow owns the checkout, ask its session to save progress and release it, then run the command again.
 It restores missing bundled files and replaces every Reversa file that differs from the bundle, tracked or not: skills, templates, hook scripts, native agent files, and an edited Reversa block in an instruction file.
 After the confirmation it asks whether to save a backup first; the copies go into one compressed archive, `.reversa/_backup/<timestamp>.tar.gz`.
+If the update fails after writing changes, the final message names the backup location or says no backup was saved.
 Use `update --keep-edits` to keep local versions instead.
 Project configuration in `.reversa/`, files the bundle does not ship, and your text outside the Reversa block stay in place.
 Running `install` in a project that already has Reversa does the same as `update`.
 An edited `.reversa/hooks.yml` is project configuration and stays.
 An instruction file that you chose to skip, and that has no Reversa block, stays untouched.
-An import-only `CLAUDE.md` that contains `@AGENTS.md` or `@./AGENTS.md` stays untouched.
+A `CLAUDE.md` that imports `AGENTS.md` and has no Reversa markers stays untouched, including its other instructions.
+If both files contain a marked Reversa block, update refreshes both and explains how to keep just one copy.
 The command reports each instruction target as updated, unchanged, or skipped.
 `AGENTS.md` is the shared marked block; `.agents/rules/reversa.md` is a separate shared card.
 Claude Code also gets `.claude/rules/reversa.md` and a compact block in `CLAUDE.md` unless that file imports `AGENTS.md`.

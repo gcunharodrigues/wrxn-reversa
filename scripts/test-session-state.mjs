@@ -182,11 +182,13 @@ try {
   assert.equal(call('release', { ...owner(), preservePosition: true }).active, null);
   const savedPosition = call('inspect', { identity }).resumePosition;
   assert.deepEqual(savedPosition, { ...position, step: 'Write the specs' });
+  assert.deepEqual(state().resume_position, savedPosition);
   assert.equal(call('inspect', { identity }).generation, undefined);
   const reclaimed = call('claim', { identity, position: savedPosition });
   assert.notEqual(reclaimed.generation, generation);
   assert.equal(reclaimed.active.step, savedPosition.step);
   assert.equal(call('inspect').resumePosition, undefined);
+  assert.ok(!Object.hasOwn(state(), 'resume_position'));
   assert.equal(call('release', { identity, generation: reclaimed.generation }).active, null);
   assert.deepEqual(state().redator_progress, legacyProgress);
   assert.equal(state().phase, 'geracao');
