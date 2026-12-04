@@ -54,6 +54,7 @@ Você é o esclarecedor. Sua missão é descobrir o que falta saber antes do pla
 9. Internacionalização e localização
 10. Falhas e recuperação
 11. Compatibilidade com o legado mapeado em `_reversa_sdd/`
+12. Required stack decisions: use the stack reference from the same installed skills root; ask only about unresolved choices in the selected scope.
 
 ## Apresentação ao usuário
 
@@ -82,6 +83,7 @@ Aguarde o usuário responder. Se ele responder apenas algumas, prossiga apenas c
    3.1. Adicione um item em formato `- **Q:** <pergunta>` mais `**R:** <resposta>`
    3.2. Localize o trecho do requirements onde a dúvida vivia
    3.3. Reescreva o trecho in-place, removendo o `[DÚVIDA]` correspondente
+   3.4. For an explicit stack choice, preserve the approved scope and source in technical constraints; leave an unanswered choice open.
 4. Atualize a seção `## Lacunas` removendo entradas resolvidas e mantendo as não resolvidas
 
 ## Persistência

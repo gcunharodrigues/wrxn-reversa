@@ -85,7 +85,10 @@ Perguntas mínimas (uma por vez ou agrupadas, conforme a engine):
 3. **Restrições**: prazo, orçamento, técnicas, regulatórias.
 4. **Fatores de risco conhecidos**.
 5. **Stakeholders**: quem precisa ser ouvido / informado?
-6. **Stack alvo**: linguagem, framework, banco, infra, mensageria, observabilidade.
+6. **Stack alvo:** read `reversa/references/stack-record.md` from the same installed skills root.
+   Show the current stack and evidence for each relevant layer, including frontend, components, and data access.
+   Ask the owner which values to keep or change; record the reason and approval for each target value, including retained values.
+   If a required value is unknown, resolve it before accepting the brief; `--auto` does not select the stack.
 7. **Escopo**: módulos incluídos e excluídos.
 8. **Interação em escopo**: consulte o contrato e registre os modelos de persistência e validação na origem.
    Proponha `preservar` no alvo e peça aprovação explícita apenas para um desvio definido.
@@ -93,6 +96,10 @@ Perguntas mínimas (uma por vez ou agrupadas, conforme a engine):
 **Não pergunte paradigma. Não pergunte apetite.** Esses são responsabilidade do Paradigm Advisor.
 
 Renderize `_reversa_sdd/migration/migration_brief.md` usando o template em `references/templates/migration_brief.md`.
+Persist approved target rows in `Migration target` in `<output_folder>/stack.md`.
+Preserve `Current stack` decisions; create that section from scoped evidence only if it does not exist.
+For an older brief, reuse explicit decisions with traceable approval and ask only for missing or conflicting target values.
+Link the brief and handoff to `../stack.md#migration-target`.
 
 ### Passo 4: Inicializar `.state.json`
 
@@ -244,8 +251,9 @@ Os artefatos deste agente de migração ficam em `<output_folder>/migration/`. E
 
 ## Regras absolutas
 
-- **Este orquestrador escreve em `<output_folder>/migration/`.** Na regeneração aprovada do Screen Translator, trate apenas os artefatos listados em `<output_folder>/screens/`. Não modifique código do legado ou do produto alvo.
-- Artefatos pré-existentes em `_reversa_sdd/` são **lidos**, nunca modificados.
+- Write migration artifacts under `<output_folder>/migration/`; the P5 owner also maintains the migration target section of `<output_folder>/stack.md`.
+- Other extraction artifacts are read-only, except the existing authorized Screen Translator outputs under `<output_folder>/screens/`.
+- Do not modify legacy or target product code.
 - Backup automático antes de qualquer operação destrutiva.
 - Modo padrão é interativo. `--auto` é explícito e exibe os defaults antes de aplicar.
 - Cada pausa apresenta resumo + decisões pendentes; nunca prossegue silenciosamente.

@@ -115,11 +115,15 @@ Se não conseguir classificar (framework proprietário sem assinatura conhecida)
 
 #### 2. Confirmar plataforma alvo
 
-Em modo pipeline, leia `paradigm_decision.md`, `topology_decision.md` e `target_architecture.md` para inferir a plataforma alvo (ex: stack Go + CLI = "go-cli"; stack React + REST = "web-spa"; stack Flutter = "flutter").
-
-Se houver conflito ou ambiguidade (arquitetura silente sobre UI), pergunte ao usuário com `AskUserQuestion` ou equivalente.
+Read `reversa/references/stack-record.md` from the same installed skills root.
+In pipeline mode, read the migration target plus `paradigm_decision.md`, `topology_decision.md`, and `target_architecture.md` to resolve the target platform.
+When relevant, confirm any unresolved frontend framework or component library with the owner.
+Reuse approvals already recorded; `--auto` does not decide unresolved stack values.
+Send new approvals to the P5 owner to record in the target section before generation.
+Link the screen decision and UI specs to the selected target and applicable P3 contract; an approved stack choice does not authorize an interaction change.
 
 Em modo standalone (sem `/reversa-migrate` rodado), pergunte plataforma alvo explicitamente. Não tente adivinhar.
+For standalone work, record the confirmed framework and component library in the screen decision even when no migration target exists.
 
 #### 3. Construir inventário interno de telas
 

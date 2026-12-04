@@ -200,6 +200,11 @@ Estágios possíveis de `stage`: `ideator`, `researcher`, `drafter`, `spec-sdd` 
 
 ## Executando o pipeline (modo guiado)
 
+Read `reversa/references/stack-record.md` from the same installed skills root in both modes.
+Use the Drafter's PRD and stack record in both handoffs.
+In guided mode, defer unresolved stack choices to Plan unless a specification already depends on one.
+Never resolve a required choice from an example, a blank answer, or `CONTINUAR`.
+
 Para cada agente do pipeline:
 
 1. Diga ao usuário: "Iniciando o **<nome do agente>**, ele vai <o que faz>."
@@ -254,10 +259,13 @@ Monte a entrevista com apenas as perguntas ainda não respondidas (o que já est
 2. **Brief (condicional):** se não veio como argumento, pergunte: "O que você quer construir? Descreva em uma frase ou parágrafo curto." Salve em `newproject-brief.md` como no fluxo normal.
 3. **Ideação (bloco único):** as 6 perguntas do Ideator agrupadas em um só turno: problema raiz, valor entregue, alternativas existentes, público-alvo, métrica de sucesso, premissas perigosas. Aceite "não sei" em qualquer uma, vira `🟡 [INDEFINIDO, validar com usuário]` no artefato.
 4. **Personas:** quantas personas (1 a 3, padrão 1) e, se mais de uma, o perfil de cada em uma frase. Contexto, nível técnico, objetivo final e jornada serão inferidos do brief e do bloco de ideação, sem novas perguntas.
-5. **Cobertura do PRD (bloco único, opcional):** restrições de stack ou infraestrutura, prazo ou orçamento, compliance, dependências externas, não-objetivos explícitos. Qualquer item pode ficar em branco.
+5. **Cobertura do PRD:** collect time, budget, compliance, external dependencies, and explicit non-goals.
+   For stack choices already necessary for the MVP, let the owner specify a value, approve a recommendation, or delegate a scoped decision.
+   Record each choice and its authority in Current stack before a phase relies on it.
+   An unanswered choice stays unresolved.
 6. **Lacunas durante a execução:**
 
-   > Se surgirem dúvidas no meio do caminho (requisito ambíguo, decisão técnica sem resposta), o que prefiro fazer?
+   > Se surgirem dúvidas não bloqueantes no meio do caminho, o que prefiro fazer?
    >
    > 1. **Não parar** (padrão): registro cada dúvida, marco 🟡 e sigo com a premissa mais segura. Você revisa depois.
    > 2. **Parar e perguntar**: pauso e pergunto no chat a cada dúvida.
@@ -286,12 +294,11 @@ A sequência de agentes é a mesma do modo guiado, com estes overrides (em confl
 Ao concluir o `reversa-spec-sdd`, NÃO pare no handoff. Atualize `stage` para `forward-requirements` e continue:
 
 1. **reversa-requirements** com argumento derivado da seção "Escopo (in)" do `prd.md`: a primeira feature é o MVP descrito no PRD. Overrides:
-   - Coleta de contexto greenfield: leia `prd.md`, `personas.md`, `ideation.md` e `sdd/*.md` no lugar de `architecture.md`, `domain.md`, `inventory.md` e `code-analysis.md`. As citações do requirements apontam para esses arquivos.
    - `[DÚVIDA]`: tente resolver pelas specs SDD.
    - Registre as dúvidas de interação restantes sem aplicar o limite de três.
-2. **reversa-clarify é pulado.** Só dúvidas fora de interação podem virar premissas 🟡 no `roadmap.md`.
-   Não use a resposta do orquestrador para liberar uma dúvida de interação.
-3. **reversa-plan** e **reversa-to-do** com o mesmo contexto greenfield (specs SDD e PRD no lugar dos artefatos de descoberta).
+2. **reversa-clarify é pulado.** Keep unresolved interaction and stack choices as blockers, not roadmap assumptions.
+   Do not use the orchestrator's `CONTINUAR` to resolve them.
+3. **reversa-plan** and **reversa-to-do** use the same greenfield inputs as the guided route.
 4. **reversa-coding** em cenário greenfield, que o próprio skill já suporta nativamente: a âncora é `<output_folder>/prd.md` mais pelo menos uma spec em `<output_folder>/sdd/` (no lugar de `architecture.md` + `domain.md`), e `legacy-impact.md`/`regression-watch.md` se adaptam conforme descrito no SKILL.md do coding. Reforço do modo expresso:
    - Escrita de código: o coding pode criar arquivos novos no projeto e editar arquivos criados por ele mesmo nesta execução (rastreados em `progress.jsonl`). Modificar arquivo pré-existente ao pipeline é parada legítima, nunca ação silenciosa.
 5. **audit e quality** continuam opcionais e fora do caminho expresso.
@@ -310,9 +317,15 @@ Ao final do coding com todas as ações `[X]`, atualize `stage` para `done` e ex
    Continue apenas trabalho independente; pause se não houver como avançar sem a decisão.
    O modo expresso não autoriza escolher um comportamento novo por padrão.
 
-Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão seguro, registre no relatório final e siga.
+7. **Stack not resolved:** reuse compatible existing technology first.
+   Use scoped delegation only when the owner granted it.
+   Otherwise record `[DÚVIDA]`, block only affected work, and continue independent authorized actions.
+
+For other nonblocking gaps, record the premise and continue.
 
 ### Relatório final expresso
+
+Report unresolved stack choices and delegated selections separately from assumptions.
 
 1. Artefatos de spec em `<output_folder>/` e artefatos da feature em `<forward_folder>/<NNN>-<short-name>/`, com caminhos.
 2. Tabela de specs SDD com scores e iterações.

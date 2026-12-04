@@ -159,9 +159,13 @@ A diretriz **non-destructive** vale aqui: em nenhuma das três opções a pasta 
 
 Política de re-execução: se `active-requirements.json` já apontar para uma feature anterior, **pergunte ao usuário** antes de sobrescrever. Opções: continuar a anterior, criar nova feature em paralelo, ou abandonar a anterior.
 
-## Coleta de contexto a partir da extração reversa
+## Context for the selected target
 
-Antes de escrever o requirements, leia, na ordem (pulando o que não existir):
+Read `reversa/references/stack-record.md` from the same installed skills root.
+Resolve the work target and applicable rows before writing requirements.
+For greenfield, read the PRD technical restrictions and affected SDD specs.
+For the migration target, read the brief, target architecture, and applicable screen specs and parity exceptions instead of legacy architecture.
+For current legacy work, read the applicable extraction sources below, skipping missing files:
 
 1. `_reversa_sdd/architecture.md` (panorama dos componentes)
 2. `_reversa_sdd/domain.md` (regras de negócio confirmadas)
@@ -171,7 +175,7 @@ Antes de escrever o requirements, leia, na ordem (pulando o que não existir):
 6. `.reversa/principles.md` (princípios do projeto, se existir)
 7. `<output_folder>/interaction-conventions.md` (padrões e exceções de interface, se existir)
 
-Identifique os arquivos relevantes. Cada citação dentro do requirements precisa apontar para essas fontes no formato `_reversa_sdd/<arquivo>#<seção>`.
+Cite each relevant source using its resolved path and heading.
 
 ## Construção do requirements.md
 
@@ -184,6 +188,9 @@ Identifique os arquivos relevantes. Cada citação dentro do requirements precis
    5.2. Registre toda dúvida de interação que bloqueie implementação, mesmo acima desse limite.
    5.3. Em `## Convenções de interação`, cite o `IC-*` aplicável ou a implementação equivalente quando não houver contrato.
    5.4. Para um desvio, registre a aprovação explícita com data, escopo, fonte, comportamento anterior e comportamento aprovado.
+   5.5. Record every blocking stack choice as `[DÚVIDA]`, even above the limit.
+   5.6. Cite explicit owner technology constraints in `## 6. Requisitos Não Funcionais` as `Restrição técnica declarada`.
+   5.7. Write `Stack target: current` or `Stack target: migration` in the header.
 6. Use a marcação 🟢 / 🟡 / 🔴 nos itens conforme a confidência da fonte original
 
 ## Auto-validação iterativa

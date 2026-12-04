@@ -26,6 +26,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 - **Plataforma origem detectada**: <slug> (ex: `cobol-ansi-tui`, `delphi-vcl`, `asp-classic`, `android-xml`)
 - **Confiança**: 🟢 CONFIRMADO | 🟡 INFERIDO | 🔴 LACUNA | ⚠️ AMBÍGUO
 - **Plataforma alvo**: <slug> (ex: `go-cli`, `web-spa`, `flutter`, `tauri`)
+- **Target frontend and component library:** cite the [migration target](../stack.md#migration-target) in pipeline mode; in standalone mode, record the owner's decision here.
 - **Telas inventariadas**: <N>
 - **Origem do inventário**: `_reversa_sdd/screens/inventory.json` + `_reversa_sdd/ui/inventory.md`
 - **Adapter aplicado**: `<adapters/origem__alvo>` (ver `references/adapter-pairs.md`)

@@ -16,6 +16,7 @@ REGRAS DE PREENCHIMENTO:
 > Data: `YYYY-MM-DD`
 > Pasta da extração reversa: `_reversa_sdd/`
 > Confidência: 🟢 CONFIRMADO, 🟡 INFERIDO, 🔴 LACUNA / DÚVIDA
+> Stack target: `<current or migration>`
 
 ## 1. Resumo executivo
 

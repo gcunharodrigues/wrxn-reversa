@@ -1,6 +1,9 @@
 # Reconstruction Plan — {{PROJECT_NAME}}
 
 **Stack:** {{STACK}}
+Stack target: current
+
+Source: [Current stack](stack.md#current-stack), if a record exists.
 **Gerado em:** {{DATE}}
 **Status:** {{TOTAL}} tarefas | {{DONE}} concluídas | {{PENDING}} pendentes
 
@@ -26,7 +29,7 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 ### Tarefa 01 — Schema do Banco de Dados
 **Status:** pending
 **Lê:** [ERD em `<output_folder>/erd-complete.md` ou `<output_folder>/architecture.md`; liste `<output_folder>/data-dictionary.md` se existir]
-**Constrói:** migrations, schema, modelos ORM (conforme stack detectada)
+**Constrói:** migrations, schema, and the data access layer from the selected stack, including raw SQL where applicable.
 **Pronto quando:** Todas as tabelas do ERD existem com tipos, constraints e foreign keys corretos
 **Alerta:** [se faltar evidência para o schema, indique a lacuna bloqueante; mantenha `pending`]
 

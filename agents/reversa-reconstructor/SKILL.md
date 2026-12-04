@@ -36,11 +36,11 @@ Se não existir, encerre:
 
 ### Passo 2 — Detectar migração e perguntar a fonte
 
-Verifique se `_reversa_sdd/migration/handoff.md` existe.
-
-**Se NÃO existir:** o projeto não tem migração concluída, vá direto para o Passo 3 com fonte `original` (comportamento padrão).
-
-**Se existir:** o projeto tem migração concluída e o usuário pode escolher reconstruir a partir das specs originais (sistema fiel ao legado) ou das specs da migração (sistema novo na stack alvo). Pergunte:
+Read `reversa/references/stack-record.md` from the same installed skills root.
+Check for a completed migration at `<output_folder>/migration/handoff.md` and for a recorded choice in the existing plan.
+Use the explicitly requested source first, then the source recorded in the plan on resume.
+If no migration is complete, only the original source is viable.
+If both sources are viable and neither is selected, ask:
 
 > "Encontrei specs de **migração** em `_reversa_sdd/migration/`. Você quer reconstruir a partir de:
 >
@@ -50,7 +50,8 @@ Verifique se `_reversa_sdd/migration/handoff.md` existe.
 >
 > Use o menu interativo da engine (no Claude Code, `AskUserQuestion`); em engines sem suporte, peça o número 1–3 ou texto livre."
 
-Aguarde a resposta. NÃO escolha por conta própria. Persista a escolha em memória da sessão para usar nos passos 3 e 4 e para gravar no plano. Se a opção 3 for ambígua, refaça a pergunta uma vez antes de decidir.
+Record `Stack target: current` for original and `Stack target: migration` for migration in the plan.
+Do not combine sections or infer an ambiguous choice.
 
 **Caso especial: migração em andamento (sem `handoff.md`).** Se existir `_reversa_sdd/migration/.state.json` mas não existir `handoff.md`, informe:
 > "Detectei uma migração **em andamento** (sem `handoff.md`). Para reconstruir a partir das specs da migração, finalize-a com `/reversa-migrate` antes. Vou prosseguir com as specs originais. Tudo bem?"
@@ -89,6 +90,7 @@ Leia APENAS estes arquivos (nesta ordem):
 6. `_reversa_sdd/traceability/code-spec-matrix.md` — se existir
 7. `<output_folder>/interaction-conventions.md`, `ui/inventory.md`, `ui/flow.md` e `screens.md` das units, se existirem.
 8. `<output_folder>/erd-complete.md` e `<output_folder>/data-dictionary.md`, se existirem e houver evidência de banco de dados.
+9. The current section of `<output_folder>/stack.md`, when present.
 
 Não leia o conteúdo dos arquivos das pastas de unit (`<unit>/requirements.md`, `design.md`, `tasks.md`), nem de `openapi/` ou `user-stories/` agora. Apenas liste as units existentes (subpastas de `_reversa_sdd/` que contenham os 3 arquivos canônicos) a partir do `code-spec-matrix.md` ou do `dependencies.md`.
 
@@ -121,6 +123,8 @@ A partir de `gaps.md` e `confidence-report.md`, identifique gaps 🔴 que bloque
 Gere `_reversa_sdd/reconstruction-plan.md` seguindo o template em `references/reconstruction-plan-template.md`.
 
 Inclua no cabeçalho do plano: `**Fonte:** original`.
+Read the Current stack and applicable dependency evidence before defining tasks.
+Link the plan to `stack.md#current-stack` when the record exists.
 
 Regras de geração:
 - Só crie a tarefa de banco se a extração indicar um banco de dados. Use `erd-complete.md` ou o ERD em `architecture.md`, complementado pelo `data-dictionary.md` quando existir. Liste os arquivos resolvidos que sustentam a tarefa em `Lê:`.
@@ -150,6 +154,7 @@ Leia APENAS estes arquivos (nesta ordem):
 
 1. `.reversa/state.json` — se existir: extrai `project`, `user_name`, `chat_language`
 2. `_reversa_sdd/migration/handoff.md` — ponto de entrada, lista artefatos disponíveis e itens REFERIDOS À CODIFICAÇÃO
+   Read the approved `migration_brief.md` and the migration section of `stack.md` with the handoff.
 3. `_reversa_sdd/migration/paradigm_decision.md` — decide o "como pensar" (paradigma alvo)
 4. `_reversa_sdd/migration/topology_decision.md` — decide o "como organizar a árvore" (preservar/modernizar/híbrido)
 5. `_reversa_sdd/migration/migration_strategy.md` — fases e ordem da migração (big bang, strangler, paralela, etc.)
@@ -207,7 +212,7 @@ Após gerar, apresente ao usuário:
 >
 > - Paradigma alvo: [paradigma]
 > - Topologia: [preservar/modernizar/híbrido]
-> - Stack: [stack do brief]
+> - Stack: [selected migration target]
 > - Estratégia: [big bang / strangler / paralela / outra]
 > [Se houver alertas pré-voo]: Há [N] itens REFERIDOS À CODIFICAÇÃO listados no plano.
 >
@@ -222,7 +227,10 @@ Ativado quando o usuário diz "INICIAR", "CONTINUAR", "execute a tarefa N" ou eq
 ### Passo 1 — Identificar a tarefa
 
 Leia `_reversa_sdd/reconstruction-plan.md` (cabeçalho + lista de tarefas) e localize:
-- Identifique a `**Fonte:**` declarada no cabeçalho (`original` ou `migração`). Use isso só para ajustar a base de paths (`_reversa_sdd/...` vs `_reversa_sdd/migration/...`); a execução em si segue a regra "leia apenas o que o campo `Lê:` da tarefa diz".
+- Confirm the plan's recorded target against `**Fonte:**`; older plans use original → current or migração → migration.
+- Read the applicable stack rows, the configured `dependencies.md` when present, and any linked roadmap before an affected task.
+- For migration UI tasks, read the brief, applicable screen decisions, and the parity exceptions in addition to the task's `Lê:` files.
+- Follow the stack reference before marking a task `in_progress`; leave only affected tasks pending if an authorization or decision is missing.
 - Se o usuário especificou número: a tarefa com esse número
 - Se disse "continuar" ou "iniciar": a primeira tarefa com status `pending`
 

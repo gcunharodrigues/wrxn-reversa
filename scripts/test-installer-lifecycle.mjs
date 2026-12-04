@@ -34,6 +34,7 @@ const OLD = `${SHARED}/reversa-add/old/obsolete.txt`;
 const OLD_EDITED = `${SHARED}/reversa-add/edited-obsolete.txt`;
 const RETIRED = `${SHARED}/reversa-retired-test/SKILL.md`;
 const FORWARD_ASSET = '.reversa/templates/roadmap-template.md';
+const STACK_REFERENCE = `${SHARED}/reversa/references/stack-record.md`;
 const LINK = `${CLAUDE}/reversa-add/linked`;
 const SKILL_LINK = `${CLAUDE}/reversa-scout`;
 const SAFE_OUTPUT = '_reversa_sdd/screen.md';
@@ -58,10 +59,14 @@ async function updateCases() {
   const original = state();
   delete original.package_name;
   original.version = '1.3.6';
+  original.output_folder = 'custom-specs';
   setState(original);
   writeFileSync(VERSION, '1.3.6');
-  const copies = snapshot([RESTORE, SAME_SKILL, SHARED_RESTORE]);
-  for (const path of [RESTORE, SAME_SKILL, SHARED_RESTORE, '.claude/rules/reversa.md']) unlinkSync(path);
+  const copies = snapshot([RESTORE, SAME_SKILL, SHARED_RESTORE, STACK_REFERENCE]);
+  for (const path of [RESTORE, SAME_SKILL, SHARED_RESTORE, STACK_REFERENCE, '.claude/rules/reversa.md']) unlinkSync(path);
+  const stackRecord = `${original.output_folder}/stack.md`;
+  mkdirSync(dirname(stackRecord));
+  writeFileSync(stackRecord, '# Project stack\n\nSQLite with raw SQL, approved by the owner.\n');
   writeFileSync(CUSTOM, 'Local skill edit\n');
   writeFileSync(LOST_HASH, 'Old installation lost this baseline\n');
   writeFileSync(OWN_NOTE, 'Local addition\n');
@@ -79,7 +84,7 @@ async function updateCases() {
   originalManifest[RETIRED] = hashFile(RETIRED);
   saveManifest(process.cwd(), originalManifest);
   writeFileSync(OLD_EDITED, 'Edited obsolete file\n');
-  const kept = [CUSTOM, LOST_HASH, OWN_NOTE, 'GEMINI.md', FORWARD_ASSET, OLD_EDITED];
+  const kept = [CUSTOM, LOST_HASH, OWN_NOTE, 'GEMINI.md', FORWARD_ASSET, OLD_EDITED, stackRecord];
   const before = snapshot(kept);
   if (CAN_LINK) {
     mkdirSync('outside');
@@ -91,7 +96,9 @@ async function updateCases() {
   for (let run = 0; run < 2; run++) {
     await update();
     assert.deepEqual(snapshot(kept), before);
-    assert.deepEqual(snapshot([RESTORE, SAME_SKILL, SHARED_RESTORE]), copies);
+    assert.deepEqual(snapshot([RESTORE, SAME_SKILL, SHARED_RESTORE, STACK_REFERENCE]), copies);
+    assert.equal(state().output_folder, original.output_folder);
+    assert.ok(!manifest().has(stackRecord));
     assert.equal(manifest().get(CUSTOM).hash, oldHash);
     assert.ok(!manifest().has(LOST_HASH) && !manifest().has(OWN_NOTE) && !manifest().has(FORWARD_ASSET));
     assert.ok(!existsSync(OLD) && !existsSync(dirname(OLD)) && !manifest().has(OLD));

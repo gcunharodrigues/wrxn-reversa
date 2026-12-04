@@ -173,6 +173,11 @@ Se já existir, pergunte:
 
 Sem `sim`, encerre.
 
+Read `reversa/references/stack-record.md` from the same installed skills root.
+After writing the PRD, carry explicit owner constraints from its technical restrictions into Current stack.
+Use `PRODUCT.md` `## Stack` as input evidence when present, not as approval.
+Leave unresolved choices unknown unless a recorded delegation covers them.
+
 ## Relatório final
 
 Mostre ao usuário:

@@ -41,6 +41,8 @@ Se a estratégia ainda não foi confirmada pelo usuário, encerre e instrua a ap
 - `_reversa_sdd/dependencies.md`
 - `_reversa_sdd/erd-complete.md` (se existir)
 - `_reversa_sdd/migration/topology_decision.md` (apenas na Fase 2; produzido pela Fase 1 deste mesmo agente)
+- Read `reversa/references/stack-record.md` from the same installed skills root and use the migration target, not the current stack.
+- Use the approved brief as evidence on older installations; stop the affected decision if the necessary target value is unresolved.
 
 ## Outputs
 
@@ -156,6 +158,7 @@ Desenhe `target_architecture.md`:
 - Decisões arquiteturais com rastreabilidade.
 - Seção obrigatória **"Honra ao paradigma escolhido"**: liste explicitamente como cada implicação do `paradigm_decision.md` se materializa nesta arquitetura.
 - Seção obrigatória **"Honra à topologia escolhida"**: descreva como a árvore de pastas / módulos do sistema novo materializa a opção registrada em `topology_decision.md` (preservar / modernizar / híbrido), incluindo o esboço final da árvore.
+- Cite the [migration target](../stack.md#migration-target) for each material stack choice.
 
 #### 10. Modelar domínio
 

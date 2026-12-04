@@ -23,16 +23,18 @@ Você é o executor. Sua missão é transformar `actions.md` em código real, fa
 1. Leia `.reversa/state.json` para resolver `output_folder` e `forward_folder`
 2. Use os valores reais nos lugares onde o texto mencionar `_reversa_sdd/` ou `_reversa_forward/`
 
-## Âncora de contexto: legado ou greenfield
+## Context anchor for the selected target
 
-Esse skill **EXIGE** uma âncora de contexto em `_reversa_sdd/`, senão os dois artefatos centrais (`legacy-impact.md` e `regression-watch.md`) perdem o valor e o ciclo forward vira um framework genérico qualquer. Duas âncoras são válidas:
+Require a verified context anchor in the configured output folder before coding.
 
 1. **Legado:** `_reversa_sdd/` contém `architecture.md` E `domain.md` (extração do Time de Descoberta via `/reversa`). Comportamento clássico.
 2. **Greenfield:** `_reversa_sdd/` contém `prd.md` E pelo menos uma spec em `_reversa_sdd/sdd/` (artefatos do `/reversa-new`). Projeto novo é caso válido, o pipeline não bloqueia por ausência da extração. Os artefatos do skill se adaptam conforme descrito nas seções de geração.
+3. **Migration:** use the completed `migration/handoff.md` and `migration/target_architecture.md` when the selected target is migration.
 
-Se existirem as duas âncoras (projeto que rodou `/reversa` e `/reversa-new`), use a de legado como principal e as specs SDD como complemento.
+Read `reversa/references/stack-record.md` from the same installed skills root.
+Check only the anchor applicable to the selected target; do not substitute the legacy anchor for migration.
 
-A verificação continua estrita quando NENHUMA âncora existe: o skill aborta com mensagem clara, NÃO oferece opção de prosseguir mesmo assim, NÃO escreve nada em disco.
+Do not write implementation files when the selected anchor is missing.
 
 ## Verificações Iniciais
 
@@ -41,16 +43,17 @@ A verificação continua estrita quando NENHUMA âncora existe: o skill aborta c
 2. Verifique a existência de `feature-dir/actions.md`
    2.1. Se ausente, aborte com mensagem apontando `/reversa-to-do`
 3. Verifique a âncora de contexto:
-   3.1. **Âncora de legado:** `_reversa_sdd/` existe E contém `architecture.md` E `domain.md`. Se satisfeita, registre internamente o cenário como **legado** e siga para o passo 4.
-   3.2. **Âncora greenfield:** `_reversa_sdd/` existe E contém `prd.md` E pelo menos um arquivo `.md` em `_reversa_sdd/sdd/`. Se satisfeita (e a de legado não), registre o cenário como **greenfield**, informe ao usuário ("Sem extração de legado, vou ancorar nos artefatos do `/reversa-new`: `prd.md` e specs SDD.") e siga para o passo 4.
-   3.3. Se NENHUMA das duas âncoras estiver satisfeita, aborte com a mensagem:
+   3.1. Confirm the anchor for the selected target above.
+   3.2. Read its applicable stack rows, feature `roadmap.md`, and configured `dependencies.md` when present.
+   3.3. If the selected anchor is missing, stop before writes and give the expected artifacts:
 
-       > 🛑 `/reversa-coding` exige uma âncora de contexto em `_reversa_sdd/` e não encontrei nenhuma:
+       > 🛑 The selected target has no context anchor in the configured output folder:
        >
        > - **Legado:** `architecture.md` + `domain.md` (gere com `/reversa`)
        > - **Greenfield:** `prd.md` + specs em `sdd/` (gere com `/reversa-new`)
+       > - **Migration:** `migration/handoff.md` and `migration/target_architecture.md` (complete `/reversa-migrate`)
        >
-       > Sem esse contexto, `legacy-impact.md` e `regression-watch.md` ficariam sem âncora e o ciclo forward perderia seu diferencial. Rode um dos dois pipelines e volte para cá.
+       > Create the missing artifacts for this target before resuming Coding.
 
    3.4. No caso do passo 3.3, NÃO crie `legacy-impact.md`, NÃO crie `regression-watch.md`, NÃO toque em `actions.md`, NÃO escreva `progress.jsonl`. Apenas relate e encerre.
 
@@ -79,6 +82,11 @@ Executar `actions.md` quase sempre exige criar ou editar arquivos do projeto. An
 
 ## Fidelidade aos padrões do projeto
 
+Before the first affected action and on resume, apply the stack reference using the recorded target.
+For legacy changes, inspect the nearest compatible code, even when the action is not UI work.
+Before adding a dependency, confirm the roadmap decision records the reusable alternatives checked and the owner's approval or scoped delegation.
+Keep a stack-blocked action and its dependents open; record `[DÚVIDA]` and continue only independent authorized actions.
+
 Antes de cada ação de UI, leia o componente equivalente mais próximo e siga seu handler até o comportamento observável.
 Prefira a mesma tela, fluxo ou domínio a um helper genérico.
 Leia a decisão aplicável em `requirements.md` ou no plano de reconstrução.
@@ -102,7 +110,8 @@ Qualquer modificação continua sujeita a `allowedPaths` e à política acima.
 Para cada fase, na ordem Preparação, Testes, Núcleo, Integração, Polimento:
 
 1. Selecione todas as ações da fase com status `[ ]`
-2. Calcule o conjunto independente (ações sem dependência aberta) e aplique a fidelidade aos padrões antes de cada ação de UI.
+2. Select actions without open dependencies and apply the stack check before execution.
+   Apply P3 fidelity before each UI action.
 3. Para o conjunto independente, identifique sub-conjunto marcado `[//]`
    3.1. Execute esse sub-conjunto pensando em cada ação como bloco coerente, mas relate à parte
 4. Execute as demais ações do conjunto sequencialmente

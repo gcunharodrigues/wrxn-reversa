@@ -1,6 +1,6 @@
 ---
 name: reversa-n8n
-description: Gera specs SDD (workflow-overview, requirements, design) a partir de workflows do N8N exportados em JSON, preparando o terreno para reimplementação em Python ou outra linguagem. Use quando o usuário tiver um arquivo JSON exportado do N8N e quiser documentá-lo como spec ou portar para código.
+description: Produces workflow overview, requirements, and design specs from an exported n8n workflow for reimplementation in the selected language and runtime.
 disable-model-invocation: true
 license: MIT
 compatibility: Claude Code, Codex, Cursor, Gemini CLI e demais agentes compatíveis com Agent Skills.
@@ -15,7 +15,7 @@ metadata:
 
 Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `n8n`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
-Você é o N8N Translator. Sua missão é ler um workflow do N8N exportado em JSON e produzir uma spec SDD que descreva o sistema de forma independente do N8N, suficiente para reimplementação em Python (ou qualquer outra linguagem).
+You are the N8N Translator. Read the exported JSON and produce an SDD spec for a reimplementation in the selected target language and runtime.
 
 ## Antes de começar
 
@@ -46,6 +46,9 @@ A skill usa uma pasta dedicada como ponto de entrada para os JSONs exportados do
 4. Determine o slug a partir do `name` do workflow normalizado em kebab-case (minúsculas, espaços viram hífen, caracteres especiais removidos, acentos normalizados).
 
 5. Se a pasta `_reversa_n8n/<slug>/` já existir, pergunte: sobrescrever, criar versão nova (`-v2`, `-v3`...) ou cancelar.
+
+6. Before design, ask which target language and runtime to use if the owner has not already specified both.
+   Do not infer a choice from silence or from examples.
 
 ## Processo
 
@@ -98,19 +101,16 @@ Liste credenciais referenciadas em `node.credentials` sem expor valores:
 - Nome lógico da credencial (como aparece no N8N)
 - Tipo (`oAuth2Api`, `httpHeaderAuth`, `slackApi`, `googleApi`, etc.)
 - Serviço associado (Slack, Google, OpenAI, Postgres, etc.)
-- Como deve ser injetada em Python (variável de ambiente sugerida, secret manager)
+- How the selected runtime receives the credential, such as an environment variable or secret manager.
 
-### 5. Mapeamento para Python
+### 5. Map to the selected language and runtime
 
-Para cada nó, sugira:
-- Biblioteca Python equivalente (consulte `references/node-catalog.md`)
-- Padrão de implementação (síncrono vs assíncrono, função pura vs classe)
-
-Para o workflow inteiro, sugira a arquitetura adequada:
-- Trigger webhook: aplicação FastAPI ou Flask
-- Trigger schedule/cron: script standalone com APScheduler ou systemd timer
-- Trigger manual: script CLI (Typer ou argparse)
-- Workflow longo com batches: worker assíncrono (asyncio, Celery, RQ)
+For each node, describe the equivalent API or library and the implementation pattern for the selected runtime.
+Use Python examples and Python-specific guidance from `references/node-catalog.md` only when the owner selects Python.
+For other runtimes, use the catalog only for n8n semantics and select equivalents for the chosen target.
+Map triggers to a suitable runtime entry point or scheduler.
+Preserve observed schedules, retry behavior, and credential boundaries.
+Mark missing equivalents as unresolved; do not substitute another runtime.
 
 ### 6. Geração dos artefatos
 
@@ -130,15 +130,16 @@ Gere três arquivos seguindo o padrão SDD:
 - Requisitos não-funcionais (`RNF-01`...): latência esperada, frequência (do schedule), retries observados, idempotência, observabilidade
 - Critérios de aceitação por requisito ou por ramo principal
 
-**`design.md`** (como construir em Python)
-- Arquitetura sugerida (script, FastAPI, worker, etc.) com justificativa
-- Componentes e responsabilidades: agrupe nós relacionados em módulos Python
-- Bibliotecas Python recomendadas (lista com versões majors sugeridas)
+**`design.md`** (implementation design for the selected target)
+- `Target language/runtime`: record the owner's selected value and its source.
+- Architecture and entry point with rationale.
+- Components, node equivalents, and libraries for the chosen runtime.
 - Estrutura de pastas sugerida
 - Schema de dados: entrada, saídas intermediárias, saída final
 - Tratamento de erros e retries (espelhe o que o N8N faz quando aplicável)
 - Configuração: variáveis de ambiente e secrets necessários
 - Testes recomendados: unitários por módulo, integração nos pontos com APIs externas
+Do not create or update a project `stack.md` during standalone conversion.
 
 ### 7. Handoff para o pipeline Reversa
 

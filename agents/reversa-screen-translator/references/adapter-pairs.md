@@ -67,7 +67,8 @@ Registre `spec.interaction` para formulários de qualquer adapter: `save_model`,
 Declare estados e mensagens na granularidade observada, como `saving`, `saved` e `error` por campo.
 Use `unknown` para o que não foi determinado; não escolha um modelo por padrão.
 
-Implementação alvo: framework livre (React, Vue, Svelte, SwiftUI, Compose, Tauri webview, etc.) salvo se `target_architecture.md` já fixou um framework específico.
+Use the approved target framework and component library in the stack record or standalone screen decision.
+Report an unresolved choice before generating a framework-specific spec.
 
 ### `route-component` (web modernizado a partir de server-rendered)
 

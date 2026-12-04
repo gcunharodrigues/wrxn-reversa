@@ -64,7 +64,7 @@ Use o menu interativo da engine (no Claude Code, `AskUserQuestion`). Em engines 
    3. **Até o to-do**: só planejamento, nenhuma linha de código.
 3. **Dúvidas nos requisitos (`[DÚVIDA]`):**
    1. **Não parar** (padrão): pule o clarify e registre dúvidas em `<forward_folder>/<feature>/questions.md`.
-      Só dúvidas fora de interação podem virar premissas no `roadmap.md`.
+      Do not turn unresolved interaction or stack decisions into roadmap assumptions.
    2. **Parar e perguntar**: o clarify roda normalmente e pausa a execução a cada dúvida.
 4. **Etapas opcionais:** rodar `/reversa-audit` e `/reversa-quality` antes do coding? Padrão: não.
 5. **Falha numa feature** (ação que falha, caminho fora de `allowedPaths`, aborto de fase):
@@ -76,7 +76,8 @@ Use o menu interativo da engine (no Claude Code, `AskUserQuestion`). Em engines 
 Tudo o que bloquearia a fila no meio do caminho é verificado agora, não na feature 7:
 
 1. **Organização das specs:** se `[specs] granularity` não estiver decidida, faça a pergunta do `reversa-forward` nesta entrevista.
-2. **Âncora de contexto** (se a fila chega ao coding): `<output_folder>/` precisa ter `architecture.md` + `domain.md` (legado) ou `prd.md` + specs em `sdd/` (greenfield). Sem nenhuma das duas, reduza o alvo para "até o to-do" e avise, ou pare se o usuário quiser código.
+2. **Context anchor:** before coding, require the selected target's anchor in the configured output folder, as defined by Coding.
+   If it is missing, offer to reduce the run to to-do; do not code without it.
 3. **Política de edição** (se a fila chega ao coding): leia `.reversa/reversa-config.json`.
    - Ausente, inválida ou `allowLegacyEdits: false`: mostre o estado atual e o snippet que o usuário deve salvar (`{"version": 1, "allowLegacyEdits": true, "allowedPaths": [...]}`). Ofereça duas saídas: o usuário edita a config e confirma, ou a fila roda "até o to-do". Não siga para o coding com a política bloqueada.
    - `allowedPaths` preenchido: avise que caminhos fora da lista vão bloquear a feature.
@@ -103,6 +104,8 @@ Para cada item da fila, na ordem:
 Uma feature existente nunca volta ao requirements: ela retoma do estágio em que está.
 
 Com as etapas opcionais ligadas, rode `reversa-audit` e depois `reversa-quality` logo após o to-do, antes da primeira rodada de coding da feature. A matriz do `reversa-forward` não roteia para elas, então a inserção é sua.
+Read `reversa/references/stack-record.md` from the same installed skills root.
+Check applicable rows and feature decisions before planning or coding and on resume.
 
 **Releia do disco antes de cada fase.** Numa fila longa o contexto é compactado sem aviso e as instruções lidas antes se perdem. Antes de cada fase, releia `.reversa/forward-autonomous.json`, a posição do dono e o `SKILL.md` instalado da fase.
 
@@ -113,7 +116,7 @@ Com as etapas opcionais ligadas, rode `reversa-audit` e depois `reversa-quality`
 | Todo skill termina com "Digite CONTINUAR" | O orquestrador responde: segue direto para a próxima fase ou feature |
 | `reversa-requirements`, política de re-execução (feature anterior em andamento) | Opção 2, criar em paralelo: a anterior vai para `paused-features`. Nunca abandona feature |
 | `reversa-clarify`, perguntas ao usuário | Modo "não parar": pulado. Modo "parar": roda normalmente |
-| `reversa-plan`, "prefere rodar o clarify antes?" | No modo "não parar", siga com premissas apenas para dúvidas fora de interação |
+| `reversa-plan`, clarify prompt | In no-stop mode, record only nonblocking questions outside interaction and stack as assumptions. |
 | `reversa-coding`, deleção de arquivo pré-existente | Não apaga. Registra o arquivo no relatório para o usuário decidir |
 | `reversa-coding`, caminho fora de `allowedPaths` ou ação que falha | Não escreve. A feature fica **bloqueada** com os globs que faltam; aplica a regra de falha da entrevista |
 | `reversa-sync`, ações ainda abertas | Opção 2, aguardar: não gera adendo parcial. A feature fica bloqueada |
@@ -136,7 +139,12 @@ Só interrompa a execução nestes casos:
    Continue só o trabalho independente permitido pela fila; pause se não puder avançar sem a decisão.
    Nenhum override de fase transforma essa dúvida em premissa ou aprovação.
 
-Qualquer outra vontade de perguntar não é parada legítima: escolha o padrão seguro, registre no relatório final e siga.
+7. **Unresolved stack:** reuse compatible existing technology first.
+   Apply an explicit scoped delegation only when it covers the required choice.
+   Otherwise record `[DÚVIDA]` in the feature artifacts and block the action and its dependents.
+   Run independent authorized actions and queue items; do not retry or mark the blocked feature done.
+
+Record other nonblocking gaps as assumptions and continue.
 
 ## Checkpoint
 
@@ -185,6 +193,7 @@ Ao terminar a fila, grave `status: done` e apresente:
 1. Por feature: estágio final, artefatos gerados e, para as que passaram pelo coding, os arquivos do projeto tocados (do `legacy-impact.md`).
 2. Features bloqueadas ou puladas, com o motivo e o que fazer para destravar.
 3. Premissas assumidas no lugar de `[DÚVIDA]`, apontando os `questions.md` que o usuário deve revisar.
+   List delegated stack selections and their authority separately from assumptions.
 4. Arquivos que o coding quis apagar e não apagou, ganchos opcionais não executados e demais avisos acumulados.
 5. Próximos passos: revisar o diff, rodar os testes do projeto e, quando a fila foi até o coding, rodar o sync depois.
 

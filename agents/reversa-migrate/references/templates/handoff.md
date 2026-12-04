@@ -17,6 +17,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 1. **`paradigm_decision.md`**, leitura inegociável. O paradigma alvo molda como toda a codificação deve acontecer.
 2. **`topology_decision.md`**, leitura inegociável. A topologia escolhida (preservar / modernizar / híbrido) define a árvore de pastas e a fronteira entre módulos.
 3. **`screen_modernization_decision.md`**, leitura inegociável quando o legado tem UI. O modo escolhido (literal / modernizado / híbrido) define como o codificador vai materializar as telas.
+4. Read the [migration target](../stack.md#migration-target) and the applicable interaction contract before implementing.
 
 ## Ordem de leitura recomendada
 
@@ -73,7 +74,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 1. **Ler `paradigm_decision.md` e internalizar**: o paradigma alvo é <do paradigm_decision>. Toda escolha de código deve honrar esse paradigma.
 2. **Ler `topology_decision.md` e internalizar**: a topologia escolhida é <preservar | modernizar | híbrido>. Use o esboço da árvore registrado nesse artefato como base para criar a estrutura de pastas do novo repositório.
 3. **Ler `screen_modernization_decision.md` e internalizar** (quando há UI): o modo de tradução de telas é <literal | modernizado | híbrido>. Em literal, materialize byte-a-byte (ou pixel-equivalente) o que está em `target_screens.md`; em modernizado, honre a hierarquia de componentes, tokens e os 4 estados (idle, loading, error, success).
-4. **Configurar o repositório novo** com a stack declarada em `migration_brief.md` e a topologia decidida.
+4. Configure the new repository from the selected migration target and approved topology.
 5. **Implementar bottom-up** seguindo `target_architecture.md` e `target_domain_model.md`:
    - infraestrutura → dados → domínio → aplicação → bordas.
 6. **Implementar as telas** consumindo `target_screens.md` como contrato literal. Em modo literal com golden files presentes em `_reversa_sdd/screens/golden/`, o resultado da implementação deve casar com o golden file dentro das `normalizationRules` declaradas no `manifest.yaml`.

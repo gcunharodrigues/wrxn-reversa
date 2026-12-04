@@ -17,6 +17,7 @@ REGRAS DE PREENCHIMENTO:
 > Data: `YYYY-MM-DD`
 > Requirements: `<feature-dir>/requirements.md`
 > Confidência: 🟢 CONFIRMADO, 🟡 INFERIDO, 🔴 LACUNA
+> Stack target: `<current or migration>`
 
 ## 1. Resumo da abordagem
 
@@ -39,6 +40,8 @@ Para conflitos, descreva o conflito sem propor mudança no princípio (isso é t
 |----|---------|----------------|--------------------------|-------------|
 | D-01 | <decisão> | <razão objetiva> | <a, b, c> | 🟢 |
 | D-02 | <decisão> | <razão objetiva> | <a, b> | 🟡 |
+
+For a new dependency, cite the existing alternatives checked and the specific approval or delegation in its decision row.
 
 ## Convenções de interação
 

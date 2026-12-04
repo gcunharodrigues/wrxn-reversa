@@ -29,13 +29,17 @@ Você é o arquiteto de evolução do Reversa. Sua missão é traduzir o `requir
    1.1. Se ausente, aborte com mensagem apontando para `/reversa-requirements`
 2. Carregue o `requirements.md` da `feature-dir`
    2.1. Se o documento ainda tiver marcadores `[DÚVIDA]`, avise o usuário e pergunte se ele prefere rodar `/reversa-clarify` antes
-   2.2. Se o usuário confirmar que quer prosseguir, só dúvidas fora de interação podem virar premissas explícitas no `roadmap.md`.
-   2.3. Dúvidas de interação nunca viram premissa; mantenha `[DÚVIDA]` e bloqueie apenas as ações dependentes até a resolução.
+   2.2. Only nonblocking questions outside interaction and stack decisions may become explicit roadmap assumptions.
+   2.3. Keep unresolved interaction and stack decisions as `[DÚVIDA]`; block only dependent actions.
 3. Aplique ganchos `before-plan` da forma padrão (mesma lógica do skill `reversa-requirements`)
 
 ## Coleta de contexto técnico
 
-Leia os artefatos da pipeline reversa nesta ordem, ignorando os que não existirem:
+Read `reversa/references/stack-record.md` from the same installed skills root.
+Resolve the target from the request and the work artifacts.
+Read the matching rows, then the PRD and affected SDD specs for greenfield or the brief, target architecture, and applicable parity artifacts for migration.
+Never plan migration technology from legacy dependencies alone.
+For current legacy work, read the applicable extraction sources below, skipping missing files:
 
 1. `_reversa_sdd/architecture.md` (componentes, dependências internas)
 2. `_reversa_sdd/c4-context.md` (fronteiras externas)
@@ -48,6 +52,10 @@ Leia os artefatos da pipeline reversa nesta ordem, ignorando os que não existir
 
 No roadmap, registre o padrão e a fonte para cada interação afetada.
 Copie apenas desvios aprovados para aquele escopo e vincule a aprovação ao `requirements.md`.
+Record applicable technology and evidence in `D-*` decisions, including why existing dependencies do or do not meet the need.
+Resolve necessary project-level choices by explicit selection, approved recommendation, or scoped delegation before relying on them.
+Write authorized project decisions to `stack.md`; keep feature-only choices in the roadmap.
+If no decision is available, record the blocker and leave unrelated planning available.
 
 Anote quais arquivos serão tocados pela mudança proposta. Essa lista vai virar parte do `legacy-impact.md` quando o `/reversa-coding` rodar mais tarde, então registre-a em rascunho mental.
 
@@ -62,6 +70,7 @@ Para cada princípio em `principles.md`:
 ## Geração dos artefatos
 
 Carregue o template em `.reversa/templates/roadmap-template.md` e gere os arquivos abaixo na `feature-dir`:
+Write the selected `Stack target: current` or `Stack target: migration` in the roadmap header.
 
 | Arquivo | Conteúdo esperado |
 |---------|-------------------|

@@ -15,6 +15,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## ⚠️ Leitura obrigatória primeiro
 
 1. **`paradigm_decision.md`**, leitura inegociável. O paradigma alvo molda como toda a codificação deve acontecer.
+2. Read the [migration target](../stack.md#migration-target) and the applicable interaction contract before implementing.
 
 ## Ordem de leitura recomendada
 
@@ -59,7 +60,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## Próximos passos para o agente de codificação
 
 1. **Ler `paradigm_decision.md` e internalizar**: o paradigma alvo é <do paradigm_decision>. Toda escolha de código deve honrar esse paradigma.
-2. **Configurar o repositório novo** com a stack declarada em `migration_brief.md`.
+2. Configure the new repository from the selected migration target.
 3. **Implementar bottom-up** seguindo `target_architecture.md` e `target_domain_model.md`:
    - infraestrutura → dados → domínio → aplicação → bordas.
 4. **Escrever os testes** a partir de `parity_specs.md` e `parity_tests/*.feature` desde o início.

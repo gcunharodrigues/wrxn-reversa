@@ -64,7 +64,7 @@ REGRAS DE PREENCHIMENTO:
 ### SoluçãoImplícita
 
 - [ ] Q-017 | SoluçãoImplícita | O requirements descreve o quê, não o como; quando a UI salva e valida é comportamento observável
-- [ ] Q-018 | SoluçãoImplícita | Não há nome de biblioteca, framework ou produto comercial no documento
+- [ ] Q-018 | SoluçãoImplícita | Name a technology only to express a cited owner-declared constraint; reject unsolicited solution choices.
 
 ### Princípios
 

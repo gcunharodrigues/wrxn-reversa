@@ -33,21 +33,19 @@ O padrão continua valendo na saída: você encerra sugerindo o próximo passo e
 1. Leia `.reversa/state.json` para resolver `output_folder`, `forward_folder` e `user_name`
 2. Use os valores reais nos lugares onde o texto mencionar `_reversa_sdd/` ou `_reversa_forward/`
 
-## Âncora de contexto: legado ou greenfield
+## Context anchor for the selected target
 
-Este skill EXIGE uma âncora em `_reversa_sdd/`, pelo mesmo motivo do `/reversa-coding`: sem ela, `legacy-impact.md` e `regression-watch.md` perdem o valor e o express vira um gerador de código genérico. Duas âncoras são válidas:
+Read `reversa/references/stack-record.md` from the same installed skills root.
+Resolve the target before planning or coding.
+Require `architecture.md` and `domain.md` for current legacy, or `prd.md` and an affected SDD spec for greenfield.
+Require `migration/handoff.md` and `migration/target_architecture.md` for migration.
+If the selected anchor is missing, stop without writes:
 
-1. **Legado:** `_reversa_sdd/` contém `architecture.md` E `domain.md`
-2. **Greenfield:** `_reversa_sdd/` contém `prd.md` E pelo menos uma spec em `_reversa_sdd/sdd/`
-
-Se as duas existirem, use a de legado como principal e as specs SDD como complemento.
-
-Se NENHUMA existir, aborte sem escrever nada:
-
-> 🛑 `/reversa-code-express` exige uma âncora de contexto em `_reversa_sdd/` e não encontrei nenhuma:
+> 🛑 The selected target has no context anchor in the configured output folder:
 >
 > - **Legado:** `architecture.md` + `domain.md` (gere com `/reversa`)
 > - **Greenfield:** `prd.md` + specs em `sdd/` (gere com `/reversa-new`)
+> - **Migration:** `migration/handoff.md` and `migration/target_architecture.md` (complete `/reversa-migrate`)
 >
 > O express é rápido porque a base já foi entendida uma vez. Sem isso, ele seria só um chute veloz.
 
@@ -81,7 +79,7 @@ Avalie ANTES de escrever qualquer coisa. Basta um item para recusar.
 **Não recuse por estes, eles são o caso normal do express:**
 
 - superfície pública nova: comando novo, endpoint novo, tela nova, evento novo
-- dependência nova
+- a new dependency only if no suitable existing one covers the requirement and the owner approves or delegates that specific choice
 - arquivo novo, pasta nova, plugin novo
 
 A fronteira é o **tamanho do delta**, não o ineditismo dele. Criar coisa nova numa base conhecida é barato. Mexer no que já está de pé, com gente consumindo, é que é caro.
@@ -119,6 +117,10 @@ O que faz o express ser rápido é o que ele NÃO lê. Não carregue o `_reversa
 5. `.reversa/principles.md`, se existir
 
 **Cenário greenfield:** `_reversa_sdd/prd.md` mais SOMENTE as specs de `_reversa_sdd/sdd/` que a feature encosta.
+
+**Migration target:** read the brief and target architecture for affected components, plus applicable screen specs and parity exceptions.
+For every target, read the applicable stack rows and configured `dependencies.md` when present.
+Read the nearest relevant legacy implementation before changing it.
 
 Se a entrega tocar UI, leia a seção `Fidelidade aos padrões do projeto` do `SKILL.md` irmão `reversa-coding` e aplique-a antes de implementar.
 Restrinja a leitura adicional ao contrato aplicável, à referência mais próxima e ao seu handler.
@@ -180,14 +182,15 @@ Os três que ele escreve são exatamente os que outros skills LEEM. Numere e nom
 
 Não carregue `.reversa/templates/requirements-template.md`, ele é do ciclo completo. Escreva direto, mantendo os números canônicos das seções que você preserva:
 
-1. Cabeçalho com identificador `<NNN>-<short-name>`, data, `Modo: express` e a pasta da extração
+1. Header with identifier, date, `Modo: express`, configured output folder, and selected `Stack target`.
 2. `## 1. Resumo executivo`, até cinco linhas, o que entrega e para quem, sem falar de implementação
 3. `## 2. Contexto a partir do legado`, tabela `Fonte | Trecho relevante | Confidência`, SOMENTE as fontes que você realmente leu, citadas como `_reversa_sdd/<arquivo>#<seção>`
 4. `## 4. Regras de negócio novas ou alteradas`, itens `RN-01`, `RN-02`, cada um com tipo (nova, alterada, removida) e confidência 🟢 🟡 🔴
 5. `## 7. Critérios de Aceitação`, derivados da terceira pergunta da entrevista, verificáveis
 6. `## Emendas`, vazia, reservada ao `/reversa-add`
 
-As seções 3, 5, 6, 8, 9, 10 e 11 do template canônico ficam de fora. Os números 4 e 7 são mantidos de propósito, são os mesmos números que essas seções têm no ciclo completo.
+Omit sections 3, 5, 8, 9, 10, and 11.
+Include `## 6. Requisitos Não Funcionais` before acceptance criteria only when it contains an owner-declared constraint and its source.
 
 A linha `Modo: express` no cabeçalho não é enfeite: é como uma leitura futura sabe que essa spec é fina de propósito, e não uma spec completa mal preenchida.
 
@@ -195,13 +198,12 @@ A linha `Modo: express` no cabeçalho não é enfeite: é como uma leitura futur
 
 Aqui está a razão pela qual o express escreve um roadmap, mesmo sendo express: a **detecção de estágio físico** do Reversa (usada por `/reversa-forward`, `/reversa-requirements` e `/reversa-resume`) classifica como estágio `requirements` toda pasta que tenha `requirements.md` e não tenha `roadmap.md`. Sem esse arquivo, uma feature express CONCLUÍDA seria lida como feature parada no começo, e o `/reversa-forward` mandaria o usuário para `/reversa-plan` de uma coisa já entregue.
 
-Então escreva um roadmap magro, duas seções, com os números canônicos:
+Write the roadmap before implementation; use only the sections needed below:
 
-1. Cabeçalho com identificador, data e `Modo: express`
-2. `## 1. Resumo da abordagem`, até cinco linhas, como a feature vai ser feita
-3. `## 5. Delta arquitetural`, tabela `Componente | Tipo | Arquivo alvo` com o que vai ser criado ou tocado
-
-Nada além disso. Sem princípios, sem premissas, sem riscos, sem plano de migração: se a feature precisasse dessas seções, ela não teria passado na trava de escopo.
+1. Header with identifier, date, `Modo: express`, and `Stack target: current` or `Stack target: migration`.
+2. `## 1. Resumo da abordagem`: explain the scoped approach in at most five lines.
+3. `## 3. Decisões técnicas`: record applicable `D-*` decisions; before adding a dependency, cite the alternatives checked and the specific approval or delegation.
+4. `## 5. Delta arquitetural`: list affected components and files.
 
 ### actions.md
 
@@ -222,6 +224,8 @@ O nome de fase canônico não é formalidade: se o express parar no meio, o `/re
 Execute `## Fase 1, Preparação` antes de `## Fase 3, Núcleo`, respeitando dependências e o marcador `[//]`.
 Não peça CONTINUAR para ações liberadas.
 Em caso de `[DÚVIDA]` de interação, mantenha a ação e suas dependentes abertas; relate a decisão necessária.
+Reread the selected stack rows, roadmap, and dependency evidence before the first affected action and on resume.
+If a required stack decision lacks authority, record `[DÚVIDA]` and keep dependent actions open.
 
 Para cada ação concluída:
 
@@ -250,7 +254,7 @@ Aplique `after-code-express` da forma padrão.
 
 ## Relatório final
 
-Esta é a única parada do skill.
+Report blocked decisions separately from completed work.
 
 1. Quantas ações executadas, quantas falharam
 2. Caminhos absolutos de `requirements.md`, `roadmap.md`, `actions.md`, `progress.jsonl`, `legacy-impact.md`, `regression-watch.md`

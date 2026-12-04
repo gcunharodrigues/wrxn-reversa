@@ -37,12 +37,10 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 | <nome> | <responsabilidade> |
 
 ## Stack alvo
-- **Linguagem**: <ex: Node.js 20>
-- **Framework**: <ex: Fastify>
-- **Banco**: <ex: PostgreSQL 16>
-- **Mensageria** (se houver): <ex: SQS, Kafka, none>
-- **Infra**: <ex: AWS Lambda, Kubernetes, on-premise>
-- **Outros componentes relevantes**: <cache, observabilidade, gateway>
+Use the [migration target](../stack.md#migration-target) as the decision record.
+
+| Layer and scope | Current value and source | Approved target | Reason to keep or change |
+|---|---|---|---|
 
 ## Interação e persistência
 

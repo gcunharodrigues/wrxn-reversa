@@ -4,6 +4,9 @@
 **Paradigma alvo:** {{PARADIGM}}
 **Topologia:** {{TOPOLOGY}}
 **Stack:** {{STACK}}
+Stack target: migration
+
+Source: [Migration target](stack.md#migration-target), or the approved migration brief on older installations.
 **Estratégia:** {{STRATEGY}}
 **Gerado em:** {{DATE}}
 **Status:** {{TOTAL}} tarefas | {{DONE}} concluídas | {{PENDING}} pendentes
@@ -37,7 +40,7 @@ Nenhum item bloqueante. Pode iniciar.
 ### Tarefa 02 — Schema do Banco Alvo
 **Status:** pending
 **Lê:** `_reversa_sdd/migration/target_data_model.md`
-**Constrói:** migrations, schema, modelos ORM (conforme stack)
+**Constrói:** migrations, schema, and the data access layer from the selected target, including raw SQL where applicable.
 **Pronto quando:** Todas as tabelas/coleções do modelo de dados alvo existem com tipos, constraints e relações corretos
 
 ---

@@ -80,6 +80,10 @@ Escrita atômica, tempfile mais rename, UTF-8 sem BOM.
 
 ## Implementação
 
+Read `reversa/references/stack-record.md` from the same installed skills root before implementation.
+Reread the feature roadmap, selected rows, configured dependencies when present, and the closest relevant code on resume.
+Keep the existing refusal for a new dependency or other out-of-scope change.
+
 Para alterações de UI, leia e aplique `Fidelidade aos padrões do projeto` no `SKILL.md` irmão `reversa-coding`.
 Registre dúvidas e aprovações específicas sob o ID da emenda em `requirements.md` antes de implementar.
 

@@ -12,6 +12,8 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 
 > Arquitetura alvo do sistema novo, respeitando o paradigma escolhido em `paradigm_decision.md` e a estratégia confirmada em `migration_strategy.md`.
 
+See the [migration target](../stack.md#migration-target) for approved stack choices by layer.
+
 ## Visão geral
 <Resumo em 3 a 6 linhas: o que é o sistema novo, qual paradigma ele segue, quais bordas tem com o legado durante a migração.>
 
