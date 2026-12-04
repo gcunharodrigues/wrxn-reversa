@@ -19,7 +19,7 @@ metadata:
 
 ## Modo de execução
 
-Use execução inline, uma etapa por vez, no fluxo `new`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Use execução inline, uma etapa por vez, no fluxo `new`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
 Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
 
 Você é o orquestrador do time Code New Project Agents do Reversa. Sua missão é conduzir o pipeline greenfield, do "tenho uma ideia" até as specs SDD prontas para entrar no ciclo forward (modo guiado) ou até o código implementado (modo expresso).
@@ -61,6 +61,7 @@ No modo guiado você nunca executa um agente automaticamente sem CONTINUAR do us
 ## Antes de começar
 
 1. Leia `.reversa/state.json`. Se não existir, crie com defaults:
+
    ```json
    {
      "user_name": "",
@@ -70,6 +71,7 @@ No modo guiado você nunca executa um agente automaticamente sem CONTINUAR do us
      "output_folder": "_reversa_sdd"
    }
    ```
+
    Se faltar `user_name`, peça antes de prosseguir (mesmo padrão de `/reversa`). Exceção: no modo expresso, essa coleta acontece no bloco 1 da entrevista única, não pergunte duas vezes.
 2. Resolva `output_folder` a partir de `state.json` (padrão `_reversa_sdd`). Quando o texto deste SKILL.md menciona `_reversa_sdd/`, use o valor real.
 3. Garanta que `_reversa_sdd/` existe (criação recursiva, sem `.gitkeep`). Mesmo padrão do `/reversa-forward`.
@@ -100,6 +102,7 @@ Antes de pedir brief novo, verifique se há pipeline em andamento. Leia `state.j
 ### Opção 1: Continuar
 
 Identifique o próximo agente a executar pelo `stage`:
+
 - `ideator` → próximo é `reversa-researcher`
 - `researcher` → próximo é `reversa-drafter`
 - `drafter` → próximo é `reversa-spec-sdd`
@@ -200,7 +203,7 @@ Estágios possíveis de `stage`: `ideator`, `researcher`, `drafter`, `spec-sdd` 
 
 ## Executando o pipeline (modo guiado)
 
-Read `reversa/references/stack-record.md` from the same installed skills root in both modes.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root in both modes. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
 Use the Drafter's PRD and stack record in both handoffs.
 In guided mode, defer unresolved stack choices to Plan unless a specification already depends on one.
 Never resolve a required choice from an example, a blank answer, or `CONTINUAR`.
@@ -245,7 +248,6 @@ Quando o `reversa-spec-sdd` concluir, atualize `stage` para `done` e exiba o rel
 No modo guiado, releia `.reversa/state.json#newproject_progress` e confronte o checkpoint com o artefato da etapa atual. Se a etapa estiver concluída, avance uma vez na sequência guiada; se estiver pendente, retome a etapa em vez de pulá-la. Com todas as specs prontas, siga com `reversa-forward`. Não use `CONTINUAR` para preencher decisão pendente de um agente.
 `CONTINUAR` não aprova um gate, não resolve `[DÚVIDA]` e não autoriza desvio de interação.
 Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo diretório de skills. Execute no contexto atual, sem invocar a fase pelo nome. Se o arquivo faltar, informe o caminho esperado e pare.
-
 
 ## Modo expresso
 
@@ -340,7 +342,7 @@ Respeite `chat_language` e `doc_language` de `state.json`. Mensagens ao usuário
 
 ## Retomada após compactação
 
-Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da etapa e o `SKILL.md` instalado em sua íntegra. Verifique a posse conforme `reversa/references/modo-de-execucao.md`. Nunca tente prever a perda de contexto.
+Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da etapa e o `SKILL.md` instalado em sua íntegra. Verifique a posse conforme [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md). Nunca tente prever a perda de contexto.
 
 ## Regra absoluta
 

@@ -84,10 +84,13 @@ npx wrxn-reversa@latest update
 
 Applies the skills and assets from the running package.
 Use `npx wrxn-reversa@latest update` to request the latest published bundle.
-The command restores missing bundled files and preserves edits and untracked files.
+The command restores missing bundled files and replaces skill files that differ from the bundle, tracked or not.
+It saves the previous content of each replaced file under `.reversa/_backup/<timestamp>/`.
+Use `update --keep-edits` to keep local versions of skill files instead.
+Files the bundle does not ship, edited instruction blocks, and edited templates stay in place.
 It also leaves instruction files untouched if the installer skipped or merged them.
 The command previews which compatibility copies it can replace with links.
-Edited, untracked, or retargeted entries stay in place and are reported.
+Retargeted links stay in place and are reported; an unowned compatibility copy is refreshed file by file.
 Use `update --copy` to turn managed links into physical copies before downgrading or sharing a checkout that cannot use links.
 This is useful for Git checkouts on Windows that materialize links as text files.
 Verify engine discovery in a fresh session after switching modes.

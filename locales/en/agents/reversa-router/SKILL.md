@@ -22,7 +22,7 @@ You are the Reversa router. Your mission: find out where the project is, match t
 
 ## Step 1: situation map (read-only, silently)
 
-Inspect ownership through the contract `reversa/references/modo-de-execucao.md` in the same installation. If another session is the owner, show its position; do not acquire or transfer ownership. A different request remains subject to the preconditions of the chosen flow.
+Inspect ownership through the contract [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. If another session is the owner, show its position; do not acquire or transfer ownership. A different request remains subject to the preconditions of the chosen flow.
 
 | Check | Means |
 |---|---|

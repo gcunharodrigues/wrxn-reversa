@@ -19,26 +19,31 @@ Tabela de referência rápida para aplicar a política de decisão.
 ## Lista de mecanismos típicos do paradigma (descartáveis quando paradigma muda)
 
 ### Procedural → event-driven
+
 - Lock pessimista (`SELECT ... FOR UPDATE`)
 - Transação ACID inteira em torno do fluxo
 - Resposta síncrona ao usuário com side effect inline
 - Retry implementado como `for` no controller
 
 ### OO clássico → OO com DI
+
 - Active Record que mistura persistência e domínio
 - Herança usada para reuso de comportamento (preferir composição)
 - Singleton manual (preferir scoped DI)
 
 ### OO clássico → funcional
+
 - Encapsulamento mutável (preferir tipos imutáveis)
 - Métodos void com side effect (preferir retorno + função pura)
 
 ### OO com DI → event-driven
+
 - Comandos síncronos com retorno imediato (preferir evento + ack)
 - Orquestração centralizada (preferir coreografia)
 - 2PC / transação distribuída (preferir saga)
 
 ### Síncrono → assíncrono em geral
+
 - Timeout configurado em controller (vai para retry policy do consumer)
 - Tratamento de erro como exceção propagada (vira DLQ)
 

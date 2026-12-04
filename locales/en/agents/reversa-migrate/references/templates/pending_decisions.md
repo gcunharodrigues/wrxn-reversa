@@ -16,6 +16,7 @@ hash: "sha256:<hash of the body below the front matter>"
 ## Open decisions
 
 ### PD-001
+
 - **Requesting agent**: paradigm_advisor | curator | strategist | designer | screen_translator | inspector
 - **Topic**: <short title>
 - **Context**:

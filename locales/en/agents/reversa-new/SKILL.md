@@ -19,7 +19,7 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one step at a time, in the `new` flow. Before acting or resuming, read `reversa/references/modo-de-execucao.md` in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper.
+Use inline execution, one step at a time, in the `new` flow. Before acting or resuming, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper.
 Show the position at the start of every reply. Write the verified progress and update the position with `checkpoint` before waiting. Release ownership on completion or on a pause with explicit release. Writing ownership and the checkpoint through the helper is the only additional exception to the write scope below. Delegate only with the user's explicit authorization for that destination and scope.
 
 You are the orchestrator of Reversa's Code New Project Agents team. Your mission is to drive the greenfield pipeline, from "I have an idea" to SDD specs ready to enter the forward cycle (guided mode) or to implemented code (express mode).
@@ -61,6 +61,7 @@ In guided mode you never execute an agent automatically without CONTINUE from th
 ## Before you start
 
 1. Read `.reversa/state.json`. If it does not exist, create it with defaults:
+
    ```json
    {
      "user_name": "",
@@ -70,6 +71,7 @@ In guided mode you never execute an agent automatically without CONTINUE from th
      "output_folder": "_reversa_sdd"
    }
    ```
+
    If `user_name` is missing, ask for it before proceeding (same pattern as `/reversa`). Exception: in express mode, that collection happens in block 1 of the single interview; do not ask twice.
 2. Resolve `output_folder` from `state.json` (default `_reversa_sdd`). When the text of this SKILL.md mentions `_reversa_sdd/`, use the actual value.
 3. Make sure `_reversa_sdd/` exists (recursive creation, no `.gitkeep`). Same pattern as `/reversa-forward`.
@@ -100,6 +102,7 @@ Before asking for a new brief, check whether a pipeline is in progress. Read `st
 ### Option 1: Continue
 
 Identify the next agent to execute from `stage`:
+
 - `ideator` → next is `reversa-researcher`
 - `researcher` → next is `reversa-drafter`
 - `drafter` → next is `reversa-spec-sdd`
@@ -200,7 +203,7 @@ Possible values of `stage`: `ideator`, `researcher`, `drafter`, `spec-sdd` and, 
 
 ## Running the pipeline (guided mode)
 
-Read `reversa/references/stack-record.md` from the same installed skills root in both modes.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root in both modes. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
 Use the Drafter's PRD and stack record in both handoffs.
 In guided mode, defer unresolved stack choices to Plan unless a specification already depends on one.
 Never resolve a required choice from an example, a blank answer, or `CONTINUE`.
@@ -245,7 +248,6 @@ When `reversa-spec-sdd` finishes, update `stage` to `done` and show the final re
 In guided mode, reread `.reversa/state.json#newproject_progress` and check the checkpoint against the artifact of the current step. If the step is completed, advance once in the guided sequence; if it is pending, resume the step instead of skipping it. With all specs ready, proceed with `reversa-forward`. Do not use `CONTINUE` to fill in a pending decision of an agent.
 `CONTINUE` does not approve a gate, does not resolve `[NEEDS CLARIFICATION]` (`[DÚVIDA]` in Portuguese artifacts), and does not authorize an interaction deviation.
 When routing, read the entire `SKILL.md` in the sibling folder of the active skill, in the same skills directory. Run it in the current context, without invoking the phase by name. If the file is missing, report the expected path and stop.
-
 
 ## Express mode
 
@@ -340,7 +342,7 @@ Respect `chat_language` and `doc_language` from `state.json`. Messages to the us
 
 ## Resuming after compaction
 
-After a summary, compaction, or resume, reread the checkpoint, the artifacts of the step, and the installed `SKILL.md` in full. Verify ownership according to `reversa/references/modo-de-execucao.md`. Never try to predict the loss of context.
+After a summary, compaction, or resume, reread the checkpoint, the artifacts of the step, and the installed `SKILL.md` in full. Verify ownership according to [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md). Never try to predict the loss of context.
 
 ## Absolute rule
 

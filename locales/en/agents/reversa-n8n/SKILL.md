@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `n8n`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `n8n`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the N8N Translator. Read the exported JSON and produce an SDD spec for a reimplementation in the selected target language and runtime.
 
@@ -27,10 +27,12 @@ The skill uses a dedicated folder as the entry point for the JSONs exported from
 
 2. List the `.json` files inside `n8n_json_workflows/`:
    - **If the folder is empty**: stop and inform the user with the message:
+
      ```
      Folder n8n_json_workflows/ created (or already empty).
      Put the JSON files exported from N8N in that folder and run again.
      ```
+
      Do not proceed until there is at least one file.
    - **If there is exactly one file**: use that file automatically, but confirm with the user before processing.
    - **If there are multiple files**: list all of them numbered and ask the user which one to process (accept a number, a file name, or `all` to process in sequence; `todos` also works).
@@ -55,6 +57,7 @@ The skill uses a dedicated folder as the entry point for the JSONs exported from
 ### 1. JSON parsing
 
 Extract and keep in memory:
+
 - `name`, `active`, `id`, `versionId`
 - `nodes[]`: for each node capture `id`, `name`, `type`, `typeVersion`, `parameters`, `credentials`, `position`, `disabled` (if any)
 - `connections{}`: directed graph between nodes (structure `connections[source][main][index] = [{node, type, index}]`)
@@ -63,6 +66,7 @@ Extract and keep in memory:
 ### 2. Identification of triggers and flow
 
 Common triggers (consult `references/node-catalog.md` for the complete list):
+
 - `n8n-nodes-base.webhook`
 - `n8n-nodes-base.scheduleTrigger`, `n8n-nodes-base.cron`
 - `n8n-nodes-base.manualTrigger`
@@ -71,6 +75,7 @@ Common triggers (consult `references/node-catalog.md` for the complete list):
 - Service triggers (`n8n-nodes-base.slackTrigger`, `n8n-nodes-base.googleSheetsTrigger`, etc.)
 
 Starting from the trigger, traverse `connections` and build:
+
 - Complete directed graph
 - Terminal nodes (no output)
 - Branches (`if`, `switch`)
@@ -81,6 +86,7 @@ Starting from the trigger, traverse `connections` and build:
 ### 3. Node-by-node semantic analysis
 
 For each node, describe in natural language:
+
 - Purpose in the business context (not only the technical type)
 - Expected inputs (from the previous node)
 - Outputs produced (for the next node)
@@ -98,6 +104,7 @@ Consult `references/node-catalog.md` when mapping node types to concepts.
 ### 4. Detection of credentials and secrets
 
 List the credentials referenced in `node.credentials` without exposing values:
+
 - Logical name of the credential (as it appears in N8N)
 - Type (`oAuth2Api`, `httpHeaderAuth`, `slackApi`, `googleApi`, etc.)
 - Associated service (Slack, Google, OpenAI, Postgres, etc.)
@@ -117,6 +124,7 @@ Mark missing equivalents as unresolved; do not substitute another runtime.
 Generate three files following the SDD standard:
 
 **`workflow-overview.md`** (analysis of the source)
+
 - Header with the workflow metadata (name, active, total nodes, total connections)
 - Mermaid `flowchart TD` diagram representing the graph
 - Table with all the nodes: `| ID | Name | Type | Purpose |`
@@ -124,6 +132,7 @@ Generate three files following the SDD standard:
 - Section `## Ambiguities` at the end, if any
 
 **`requirements.md`** (what the system must do)
+
 - Overview: what the workflow automates in the business (1 to 3 paragraphs)
 - Trigger: how the system is triggered (webhook, schedule, manual)
 - Numbered functional requirements (`RF-01`, `RF-02`...) derived from each branch of the flow. Use the format: "The system must [action] when [condition]."
@@ -131,6 +140,7 @@ Generate three files following the SDD standard:
 - Acceptance criteria per requirement or per main branch
 
 **`design.md`** (implementation design for the selected target)
+
 - `Target language/runtime`: record the owner's selected value and its source.
 - Architecture and entry point with rationale.
 - Components, node equivalents, and libraries for the chosen runtime.
@@ -167,6 +177,7 @@ If `.reversa/state.json` already has project data, preserve the other fields. Us
 #### 7.2 Creation of `.reversa/plan.md`
 
 If `.reversa/plan.md` does not exist yet, prepare the plan by the Discovery rules of the sibling skill. Write the plan through the owner's `write` helper. Fill in:
+
 - `{{PROJECT}}`: name of the N8N workflow
 - `{{DATE}}`: current date in ISO format
 
@@ -185,6 +196,7 @@ If `.reversa/plan.md` already exists, use the owner's `write` to add only the N8
 #### 7.3 Confirmation to the user
 
 After creating the files, show:
+
 ```
 ✅ Spec generated in _reversa_n8n/<slug>/
 ✅ Initial state created in .reversa/state.json
@@ -196,6 +208,7 @@ To continue with the complete pipeline (Scout, Archaeologist, etc.), type /rever
 ## Confidence scale
 
 Use these markers when stating something in the spec:
+
 - 🟢 CONFIRMED: derived directly from the JSON
 - 🟡 INFERRED: deduced from context (node name, parameters, embedded code)
 - 🔴 GAP: ambiguous or not detectable from the JSON
@@ -205,6 +218,7 @@ Apply mainly in `requirements.md` and `design.md`.
 ## Ambiguities
 
 If during the analysis you find any of these cases, stop and ask the user before going on:
+
 - Function node with obscure logic, unnamed variables, or undeclared external side effects
 - Credentials without a clear service label
 - Webhooks with an undocumented payload and no example in `pinData`
@@ -212,6 +226,7 @@ If during the analysis you find any of these cases, stop and ask the user before
 - Referenced sub-workflows that are not available
 
 Record each ambiguity in `workflow-overview.md` under `## Ambiguities`, with the format:
+
 ```
 - 🔴 [type] [short description]. Question for the user: [direct question].
 ```
@@ -239,11 +254,13 @@ The spec artifacts stay in `_reversa_n8n/<slug>/`. The state files for the main 
 ## Next step
 
 On completion, report to the user:
+
 - Files generated (relative paths)
 - Summary: number of nodes, number of external integrations, main architecture decision
 - Pending ambiguities (if any)
 
 Suggest to the user:
+
 1. Review the spec in `_reversa_n8n/<slug>/`
 2. Type `/reversa` to trigger the complete pipeline (Scout onward) over the N8N pre-analysis
 3. Or process another workflow directly, if there are more files in `n8n_json_workflows/`

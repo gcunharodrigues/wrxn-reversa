@@ -5,6 +5,7 @@
 **Sintoma:** Gráfico renderiza vazio ou com mensagem "No data to display".
 
 **Ação:** Configurar `noData` module ou verificar os dados antes de criar o gráfico:
+
 ```javascript
 // Incluir após o core: assets/vendor/highcharts-no-data-to-display.js
 lang: { noData: 'Nenhum dado disponível para exibir' },
@@ -30,6 +31,7 @@ Validar os arquivos contra `vendor-pins.yaml` antes de gerar; registrar `vendorM
 reportar a página como renderizada. Não baixar durante a geração nem recorrer a CDN.
 Verificar também a ordem: core, dependências, módulo de gráfico, accessibility, boost por último.
 Por exemplo:
+
 ```html
 <script src="assets/vendor/highcharts.js"></script>
 <script src="assets/vendor/highcharts-treemap.js"></script>
@@ -61,6 +63,7 @@ chart: {
 **Sintoma:** Gráfico travando ou demorando para renderizar com >10.000 pontos.
 
 **Ação:**
+
 1. Incluir `assets/vendor/highcharts-boost.js` por último
 2. Setar `boostThreshold: 5000` na série
 3. Desabilitar animações: `plotOptions: { series: { animation: false } }`
@@ -88,6 +91,7 @@ O módulo de accessibility alerta sobre problemas de contraste.
 
 **Ação:** O `scripts/parse_data.py` tenta detectar encoding automaticamente.
 Se falhar, forçar encoding:
+
 ```bash
 python scripts/parse_data.py dados.csv --encoding latin1
 ```
@@ -97,6 +101,7 @@ python scripts/parse_data.py dados.csv --encoding latin1
 **Sintoma:** Dados extraídos são de aba errada.
 
 **Ação:**
+
 ```bash
 python scripts/parse_data.py dados.xlsx --sheet "Planilha2"
 ```

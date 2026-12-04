@@ -52,6 +52,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 | ambiguity_log.md | orchestrator | consolidado |
 
 ## Bloqueadores para começar a implementação
+>
 > Itens que precisam de decisão humana antes do agente de codificação começar.
 
 - <AMB-XXX: descrição curta + onde decidir>
@@ -69,9 +70,11 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 7. **Para o cutover**, seguir `cutover_plan.md` e os critérios go/no-go.
 
 ## Itens auto-decididos (apenas se executado em --auto)
+>
 > Listar aqui itens cujo default foi aplicado sem confirmação humana. Recomenda-se revisar antes do cutover.
 
 - <ou: pipeline executado em modo interativo, nenhum item auto-decidido>
 
 ## Notas finais
+
 <Observações do orquestrador para o agente de codificação.>

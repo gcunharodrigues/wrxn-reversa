@@ -14,6 +14,7 @@ hash: "sha256:<hash of the body below the front matter>"
 > Each item traces to its source in `_reversa_sdd/` and respects `paradigm_decision.md`.
 
 ## Summary
+
 - Total rules analyzed: <N>
 - MIGRAR: <n>
 - DESCARTAR: <n> (detail in `discard_log.md`)
@@ -22,6 +23,7 @@ hash: "sha256:<hash of the body below the front matter>"
 ## MIGRAR rules
 
 ### BR-MIGRAR-001
+
 - **Source**: `_reversa_sdd/<unit>/{requirements,design}.md` § <section>
 - **Original confidence**: 🟢 | 🟡 | 🔴 | ⚠️
 - **Description**: <rule>
@@ -41,6 +43,7 @@ hash: "sha256:<hash of the body below the front matter>"
 ## DECISÃO HUMANA rules
 
 ### BR-HUMANA-001
+
 - **Source**: <ref>
 - **Type of ambiguity**: ⚠️ AMBIGUOUS | 🔴 GAP | stakeholder dependency
 - **Description**: <rule>
@@ -56,4 +59,5 @@ hash: "sha256:<hash of the body below the front matter>"
 |---|---|---|---|
 
 ## Notes
+
 <General remarks from the Curator. Items that will be consolidated in `ambiguity_log.md`.>

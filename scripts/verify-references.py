@@ -15,6 +15,8 @@ LINK = re.compile(r"\[[^\]]+\]\((<[^>]+>|[^\s)]+)(?:\s+\"[^\"]*\")?\)")
 INSTALLED = (".agents/skills/", ".claude/skills/", ".kiro/skills/")
 GENERATED = {"<output_folder>/": "output", "_reversa_sdd/": "output",
              "<forward_folder>/": "forward", "_reversa_forward/": "forward"}
+ENGINEERING_READERS = ("reversa-coding", "reversa-plan", "reversa-code-express", "reversa-add", "reversa-reconstructor",
+                       "reversa-new", "reversa-designer", "reversa-forward-autonomous")
 ORCHESTRATORS = {"reversa", "reversa-new", "reversa-migrate", "reversa-forward", "reversa-forward-autonomous"}
 GUIDED = {"reversa-new", "reversa-forward"}
 EXECUTION = re.compile(r"^## (?:Modo de execução|Controle da execução|Execution mode|Execution control|Execution)\s*$", re.M | re.I)
@@ -105,6 +107,12 @@ def check(root: Path) -> list[str]:
         if not (root / canonical).is_file() or not (root / catalog).is_file() or (
                 (root / canonical).read_bytes() != (root / catalog).read_bytes()):
             errors.append(f"{catalog}: expected an exact copy of {canonical}")
+    # Skills that plan or write code must send the agent to the shared engineering defaults.
+    defaults = "reversa/references/engineering-defaults.md"
+    for name in ENGINEERING_READERS:
+        skill = agents / name / "SKILL.md"
+        if skill.is_file() and defaults not in skill.read_text(encoding="utf-8"):
+            errors.append(f"agents/{name}/SKILL.md: expected a reference to {defaults}")
 
     @cache
     def source(path):

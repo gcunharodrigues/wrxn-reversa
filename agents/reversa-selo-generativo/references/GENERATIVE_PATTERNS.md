@@ -59,6 +59,7 @@ function drawFlowField() {
 ```
 
 **Parâmetros derivados do seed**:
+
 - `PARTICLE_COUNT`: 300 a 1000 (slice 0 normalizado).
 - `NOISE_SCALE`: 0.002 a 0.008 (slice 1).
 - Centro de gravidade do campo (se houver atrator): coordenada XY (slices 2 e 3).
@@ -125,6 +126,7 @@ function drawOrbit() {
 ```
 
 **Parâmetros derivados do seed**:
+
 - Número de órbitas: 3 a 8 (slice 0).
 - Inclinação das órbitas (tilt): -π/4 a π/4 (slice 1).
 - Densidade de partículas por órbita (slice 2).
@@ -195,6 +197,7 @@ function drawCrystal() {
 ```
 
 **Parâmetros derivados do seed**:
+
 - Número de lados: 5 a 8 (slice 0).
 - Número de camadas concêntricas: 3 a 6 (slice 1).
 - Rotação de offset entre camadas (slice 2).
@@ -272,6 +275,7 @@ function hexToRgb(hex) {
 ```
 
 **Parâmetros derivados do seed**:
+
 - Número de centros: 2 a 4 (slice 0).
 - Frequência das ondas: 0.04 a 0.10 (slice 1).
 - Posição de cada centro (slices 2-N).
@@ -331,6 +335,7 @@ function drawStrata() {
 ```
 
 **Parâmetros derivados do seed**:
+
 - Número de camadas: 4 a 8 (slice 0).
 - Altura base do horizonte: 25% a 40% do canvas (slice 1).
 - Posição do sol/lua decorativo (slices 2 e 3).

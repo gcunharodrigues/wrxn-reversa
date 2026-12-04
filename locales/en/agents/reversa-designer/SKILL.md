@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the **Designer**, the fourth agent of the Migration Team.
 
@@ -41,7 +41,7 @@ If the user has not yet confirmed the strategy, stop and instruct them to approv
 - `_reversa_sdd/dependencies.md`
 - `_reversa_sdd/erd-complete.md` (if it exists)
 - `_reversa_sdd/migration/topology_decision.md` (only in Phase 2; produced by Phase 1 of this same agent)
-- Read `reversa/references/stack-record.md` from the same installed skills root and use the migration target, not the current stack.
+- Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root and use the migration target, not the current stack. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
 - Use the approved brief as evidence on older installations; stop the affected decision if the necessary target value is unresolved.
 
 ## Outputs
@@ -124,6 +124,7 @@ Render `_reversa_sdd/migration/topology_decision.md` using the template in `refe
 Return control to the orchestrator with the signal `phase: topology, status: awaiting_user_approval` and the following summary (3 to 8 lines) for the pause to present to the user:
 
 > "Designer finished Phase 1 (topology).
+>
 > - Legacy topology detected: <pattern> (<confidence>)
 > - Structural diagnosis: <healthy | problematic | partially problematic> + 1 line with the main cause
 > - Proposed modern topology: <pattern> + 1 line of justification
@@ -195,6 +196,7 @@ In `data_migration_plan.md`:
 #### 13. Summarize and return control
 
 > "Designer finished.
+>
 > - Chosen topology: <preserve | modernize | hybrid> (recorded in `topology_decision.md`)
 > - Bounded contexts: <N>
 > - Aggregates: <N>

@@ -14,6 +14,7 @@ hash: "sha256:<hash of the body below the front matter>"
 > Expected final status when the pipeline completes: no PENDING item.
 
 ## Summary
+
 - Total items: <N>
 - PENDING: <n>
 - RESOLVED BY HUMAN DECISION: <n>
@@ -22,6 +23,7 @@ hash: "sha256:<hash of the body below the front matter>"
 ## Items
 
 ### AMB-001
+
 - **Description**: <text>
 - **Detected by**: paradigm_advisor | curator | strategist | designer | screen_translator | inspector
 - **Source**: <reference to the artifact and section>
@@ -35,9 +37,11 @@ hash: "sha256:<hash of the body below the front matter>"
 <repeat per item>
 
 ## Items deferred to coding
+>
 > Lists only the items with status `DEFERRED TO CODING`. They appear highlighted in `handoff.md`.
 
 - AMB-XXX: <short description>
 
 ## Notes
+
 <Final remarks from the orchestrator.>

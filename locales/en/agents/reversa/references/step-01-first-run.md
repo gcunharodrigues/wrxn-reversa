@@ -39,11 +39,13 @@ With `user_name` and `project` in hand (either from state.json or collected now)
 Check whether `.reversa/plan.md` already exists:
 
 **If the file already exists** (created by the installer):
+
 - Read the file
 - Present a summary of the plan to the user
 - Ask: "Is the plan approved, or do you want to adjust something before we start?"
 
 **If the file does not exist** (manual installation):
+
 1. Quickly analyze the root folder structure (exclude: `node_modules`, `.git`, `.reversa`, `_reversa_sdd`, `dist`, `build`, `coverage`, `__pycache__`)
 2. Identify the main modules and components
 3. Create `.reversa/plan.md` through the `write` helper with the tasks structured by phase (use the default plan template, adapting phase 2 with the real modules identified)
@@ -52,6 +54,7 @@ Check whether `.reversa/plan.md` already exists:
 ## 6. State update
 
 After the plan is approved, write to `.reversa/state.json` through the `write` helper:
+
 - `phase`: `"reconhecimento"`
 - Save any information collected in this step that is not yet in the file
 
@@ -61,4 +64,4 @@ See `references/checkpoint-guide.md` for the rules for writing to state.json.
 
 Ask: "[Name], can we start with the **Scout** — project mapping?"
 
-After confirmation, read `reversa-scout/SKILL.md` (sibling folder, in the same skills directory) in full and execute the instructions in the current context.
+After confirmation, read [`reversa-scout/SKILL.md`](../../reversa-scout/SKILL.md) (sibling folder, in the same skills directory) in full and execute the instructions in the current context.

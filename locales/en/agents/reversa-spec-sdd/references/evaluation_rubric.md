@@ -18,6 +18,7 @@ Evaluates whether all essential sections are present and filled in.
 | Explicit Non-Goals (section 4) | 5 | At least 2 non-goals listed |
 
 **Penalties:**
+
 - Mandatory section completely absent: -5 per section
 - Section with an unfilled placeholder (`[brackets]`): -2 per occurrence
 
@@ -34,6 +35,7 @@ Evaluates whether a QA can write tests from the spec without asking questions.
 | Success metrics with numeric values | 7 | Section 3 has at least 1 metric with a numeric target |
 
 **Penalties:**
+
 - Non-testable requirement ("the system must be easy to use"): -3 per occurrence
 - Happy path absent: -8
 
@@ -50,6 +52,7 @@ Evaluates whether the language is precise and unambiguous.
 | Clear subject in each requirement ("the system", "the user") | 6 | There are no requirements without an identified subject |
 
 **Penalties:**
+
 - Contradiction between requirements: -5 per contradiction
 - Technical term without a definition for a non-technical audience: -2 per occurrence
 
@@ -66,6 +69,7 @@ Evaluates whether the boundaries of the feature are clear.
 | Rollout / rollback plan present (section 13) | 3 | Strategy and how to revert defined |
 
 **Penalties:**
+
 - Vague non-goals ("future functionality"): -2 per occurrence
 - Critical dependency not mapped: -3
 
@@ -82,6 +86,7 @@ Evaluates whether the hard cases were anticipated.
 | Failure cases of external dependencies covered | 2 | At least 1 EC for timeout/unavailability |
 
 **Penalties:**
+
 - Zero edge cases: -10 (this section scores zero)
 - Edge case without defined behavior: -1 per occurrence
 

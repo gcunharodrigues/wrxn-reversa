@@ -13,6 +13,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 > Modelo de dados do sistema novo. Schema, relacionamentos e restrições.
 
 ## Visão geral
+
 <Texto curto: tipo de banco principal, divisão por bounded context, papéis (OLTP / OLAP / event store).>
 
 ## Entidades de dados
@@ -61,4 +62,5 @@ CREATE TABLE pedidos (
 | pedidos | `<schema legado>.tb_pedidos` | renomeação + tipos normalizados |
 
 ## Notas
+
 <Observações adicionais sobre o modelo de dados.>

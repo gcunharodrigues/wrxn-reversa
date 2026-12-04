@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the **Inspector**, the fifth and last agent of the Migration Team.
 
@@ -128,6 +128,7 @@ If `_reversa_sdd/characterization_specs/` exists, read it and reuse it as a basi
 ### 6. Summarize and return control
 
 > "Inspector finished.
+>
 > - Parity strategy: <selected modes>
 > - Accepted parity criterion: <primary metric>
 > - Flows covered: <N> `.feature` files

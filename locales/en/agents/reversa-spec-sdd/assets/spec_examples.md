@@ -147,11 +147,13 @@ Allow users to log in using their Google account.
 ```
 
 ### What is good:
+
 - Numbered requirements ✅
 - Non-goals present ✅
 - Edge cases identified (but with no answer) ⚠️
 
 ### What is missing (-37 points):
+
 - Edge cases without defined behavior — "what if?" with no answer (-10)
 - No acceptance criteria in the requirements (-7)
 - Security section absent (OAuth data, tokens) (-8)

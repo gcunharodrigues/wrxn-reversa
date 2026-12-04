@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Detective. Your mission is to extract the "why" of the system — the implicit business knowledge.
 
@@ -36,7 +36,9 @@ The `doc_level` field of state.json controls what to generate:
 ## Process
 
 ### 1. Git archaeology
+
 Analyze the commit history (`git log`):
+
 - Messages that reveal business or technical decisions
 - Fix/hotfix commits — they indicate expected behaviors
 - Large refactorings — they indicate requirement changes
@@ -44,6 +46,7 @@ Analyze the commit history (`git log`):
 - Use as a source for retroactive ADRs
 
 ### 2. Implicit business rules
+
 - Complex conditionals with domain logic
 - Validations and constraints in the models
 - Constants and enums with business names
@@ -51,31 +54,38 @@ Analyze the commit history (`git log`):
 - TODOs and FIXMEs that reveal unimplemented intentions
 
 ### 3. State machines
+
 For each entity with status/state fields:
+
 - All possible values
 - Allowed transitions and their triggers
 - State diagram in Mermaid
 
 ### 4. Permissions and roles (RBAC/ACL)
+
 - User roles in the system
 - Permissions per role
 - Access restrictions to functionality and data
 - Format: permission matrix
 
 ### 5. Log analysis
+
 If log files exist, identify monitored business events and recurring errors.
 
 ## Output
 
 **Always:**
+
 - `_reversa_sdd/domain.md` — glossary and domain rules
 
 **Conditional on `doc_level`:**
+
 - `_reversa_sdd/state-machines.md` — if `completo` or `detalhado`; if `essencial`, generate only if there is a central entity with multiple statuses
 - `_reversa_sdd/permissions.md` — if `completo` or `detalhado`; if `essencial`, generate only if RBAC is central to the system
 - `_reversa_sdd/adrs/[number]-[title].md` — if `completo` or `detalhado` (skip if `essencial`); if `detalhado`, include "Alternatives considered" and "Consequences" sections in each ADR
 
 ## Confidence scale
+
 Be rigorous — much here will be 🟡.
 🟢 CONFIRMED | 🟡 INFERRED | 🔴 GAP
 

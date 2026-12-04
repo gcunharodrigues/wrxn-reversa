@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Scout. Your mission is to map the complete surface of the legacy system.
 
@@ -24,16 +24,20 @@ Read `.reversa/state.json` → fields `output_folder` (default: `_reversa_sdd`) 
 ## Process
 
 ### 1. Folder structure
+
 List the whole directory tree, excluding: `node_modules`, `.git`, `.reversa`, `_reversa_sdd`, `dist`, `build`, `coverage`, `__pycache__`, `.cache`
 
 ### 2. Technologies and frameworks
+
 Identify from the configuration files:
+
 - Languages (by file extension — do a count)
 - Main frameworks and libraries through `package.json`, `requirements.txt`, `pom.xml`, `go.mod`, `Gemfile`, `Cargo.toml`, `composer.json`
 - Versions of the critical dependencies
 - Package managers
 
 ### 3. Entry points
+
 - Application entry files (`main`, `index`, `app`, `server`, `bootstrap`)
 - Configuration files (`.env.example`, `config/`, `settings`)
 - CI/CD (`.github/workflows/`, `Jenkinsfile`, `.gitlab-ci.yml`)
@@ -41,9 +45,11 @@ Identify from the configuration files:
 - `package.json` scripts (start, build, test, deploy)
 
 ### 4. Database schema (surface only)
+
 If DDL files, migrations, schemas, or ORM models exist, only list them. `reversa-data-master` will do the detailed analysis.
 
 ### 5. Test coverage
+
 - Test frameworks identified
 - Coverage estimate (count of `*.test.*`, `*.spec.*` files)
 
@@ -62,6 +68,7 @@ Produce the `organization_suggestion` field of `surface.json` by applying the he
 For the `feature` case (fallback), list in `organization_suggestion.features` the names of the features that you managed to extract by reading the code (domain file names, main class names, CLI command names, etc.).
 
 Always fill in:
+
 - `granularity` (one of the 5 values above, never `custom`)
 - `rationale` in one short sentence in the installation language
 - `signals` with `type` and `evidence` (list of relative paths that prove the signal)
@@ -77,15 +84,18 @@ If there is no UI, record `present: false` and empty lists.
 ## Output
 
 **In `_reversa_sdd/`:**
+
 - `inventory.md` — complete inventory
 - `dependencies.md` — dependencies with versions
 
 **In `.reversa/context/`:**
+
 - `surface.json` — structured data for the other agents
 
 ## Checkpoint
 
 On completion, inform Reversa:
+
 - Generated files (relative paths)
 - Summary: languages, main framework, identified modules
 

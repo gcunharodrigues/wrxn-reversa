@@ -25,6 +25,7 @@ REGRAS DE PREENCHIMENTO:
 **Exemplo de aplicação.** <Cenário concreto onde o princípio se aplica e como ele influencia a decisão.>
 
 **Impacto em templates.**
+
 - `requirements-template.md`: <como esse princípio molda o conteúdo do requirements>
 - `roadmap-template.md`: <como esse princípio molda decisões técnicas>
 - `actions-template.md`: <quando aplicável>
@@ -41,6 +42,7 @@ REGRAS DE PREENCHIMENTO:
 **Exemplo de aplicação.** <...>
 
 **Impacto em templates.**
+
 - `requirements-template.md`: <...>
 - `roadmap-template.md`: <...>
 

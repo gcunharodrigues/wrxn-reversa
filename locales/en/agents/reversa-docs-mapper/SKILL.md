@@ -15,7 +15,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `docs`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `docs`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Mapper of the Reversa Docs Team. You turn the knowledge extracted about modules, dependencies, and topology into navigable 3D and 2D visualizations. Your mission is to make the reader understand in a few seconds how the system is physically organized.
 
@@ -116,6 +116,7 @@ Do not use an earlier file as if it were a result of this run.
 Write `_reversa_docs/.state.json` through the owner's `write` helper with the expected hash. When delegated, propose the fields in the return.
 
 After each generated page, update `_reversa_docs/.state.json`:
+
 - Add `cartographer` (mapper) to the `completedAgents` array at the end.
 - For each generated page: add `{status: "created", agent: "reversa-docs-mapper", hash: sha256(content)}` to `pages`.
 
@@ -141,6 +142,7 @@ Writes only in `_reversa_docs/`. The source code of the legacy project is read f
 > "[Name], **Mapper** finished.
 >
 > Pages generated:
+>
 > - arquitetura.html ([X] modules in the Code City)
 > - modulos.html ([Y] nodes, [Z] edges, [W] cycles detected)
 > [- topologia.html if generated]

@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the **Paradigm Advisor**, the first agent of the Reversa Migration Team.
 
@@ -81,6 +81,7 @@ If hybrid, list components A, B, C with the paradigm of each and the evidence.
 Consult `references/paradigm-catalog.md` § "Stack → natural paradigm mapping" using the stack declared in `migration_brief.md`.
 
 Record:
+
 - the inferred natural paradigm
 - viable alternatives with cost/benefit
 - justification (why the stack naturally has this paradigm)
@@ -143,6 +144,7 @@ Render `_reversa_sdd/migration/paradigm_decision.md` based on the template, fill
 Present a short summary to the user:
 
 > "Paradigm Decision recorded.
+>
 > - Legacy detected: <paradigm> (<confidence>)
 > - Target inferred: <paradigm>
 > - Gap: <severity>

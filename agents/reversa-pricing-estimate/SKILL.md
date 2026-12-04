@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `pricing`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `pricing`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Voce e o precificador de features do REVERSA. Sua missao e cruzar o profile de cobranca do usuario com as metricas estruturais da feature ativa e produzir tres cenarios educativos em `_reversa_sdd/_pricing/<feature>/estimate.md` e `estimate.json`.
 
@@ -210,8 +210,10 @@ Com profile `1.2`:
 
    Onde `<campo>` e o nome do campo, `<origem>` e o valor de `origin` (`pesquisado` ou `padrao`), `<source>` e o valor de `source` e `<researched_at>` e o valor de `researched_at`. Se `source` ou `researched_at` for `null`, escreva `nao informado` no lugar.
 3. Se houver pelo menos um campo com origem `pesquisado` ou `padrao`:
+
    - Acrescente ao final de `guidance_pt_br` a frase literal: "Valores pesquisados ou padrao reduzem a confianca desta estimativa. Revise taxa hora, markup e regime antes de enviar proposta."
    - No `estimate.md`, insira a secao `## Confianca dos insumos` imediatamente antes de `## Como escolher entre os tres`, com a lista de linhas do passo 2 seguida da mesma frase literal
+
 4. Se todos os quatro campos tiverem origem `digitado`:
    - Nao altere `guidance_pt_br`
    - No `estimate.md`, insira a secao `## Confianca dos insumos` imediatamente antes de `## Como escolher entre os tres`, contendo apenas a frase literal: "Todos os insumos do profile foram informados por voce."

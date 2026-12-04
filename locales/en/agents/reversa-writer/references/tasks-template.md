@@ -3,6 +3,7 @@
 > Template of the `tasks.md` file. Focuses on a sequence of executable tasks to reimplement the unit from the legacy system, with traceability to the original code.
 
 ## Prerequisites
+
 - [ ] The unit's dependencies listed in `design.md` are available
 - [ ] Database schema/migrations compatible (if applicable)
 - [ ] Required environment variables / configs documented
@@ -32,8 +33,10 @@
 - [ ] TM-01, [Migration of data X, with a reference to the legacy schema]
 
 ## Suggested Order
+
 1. [Which tasks must be done first and why]
 2. [Blockers between tasks]
 
 ## Pending Gaps (🔴)
+
 [List here the decisions that depend on human validation before implementation]

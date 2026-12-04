@@ -147,11 +147,13 @@ Permitir que usuários façam login usando a conta Google deles.
 ```
 
 ### O que está bom:
+
 - Requisitos numerados ✅
 - Non-goals presentes ✅
 - Edge cases identificados (mas sem resposta) ⚠️
 
 ### O que está faltando (-37 pontos):
+
 - Edge cases sem comportamento definido — "e se?" sem resposta (-10)
 - Nenhum critério de aceite nos requisitos (-7)
 - Seção de segurança ausente (dados OAuth, tokens) (-8)

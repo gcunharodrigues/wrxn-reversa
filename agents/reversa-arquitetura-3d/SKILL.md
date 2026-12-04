@@ -81,7 +81,7 @@ Consultar `references/THREE_PATTERNS.md` para setup base (renderer, cena, câmer
 **Regras fundamentais**:
 
 1. **HTML offline**: embutir CSS e código da página; fora do Time Reversa Docs, os dados podem ficar inline em `<script id="data">`. No time Docs, usar `window.RV_DATA.modules` e `window.RV_DATA.deps` carregados pelo `assets/js/data.js` gerado pelo Publisher. Nunca fazer `fetch()` de arquivos locais ou requisições remotas.
-2. **Three.js local**: carregar `<script src="assets/vendor/three.min.js"></script>` (Three.js 0.147.0), preparado e validado pelo Publisher conforme `reversa-docs-publisher/references/vendor-pins.yaml`. Não usar fallback remoto.
+2. **Three.js local**: carregar `<script src="assets/vendor/three.min.js"></script>` (Three.js 0.147.0), preparado e validado pelo Publisher conforme [`reversa-docs-publisher/references/vendor-pins.yaml`](../reversa-docs-publisher/references/vendor-pins.yaml). Não usar fallback remoto.
 3. **OrbitControls local**: carregar em seguida `<script src="assets/vendor/OrbitControls.js"></script>` e usar `THREE.OrbitControls`. Os caminhos são relativos à página HTML; manter `assets/vendor/` junto ao output ao movê-lo. Fora do Publisher, preparar os mesmos arquivos antes de gerar.
 4. **Renderer**: WebGLRenderer com antialiasing, pixelRatio do device.
 5. **Iluminação**: HemisphereLight + DirectionalLight com sombras suaves. Para Code City, AmbientLight extra para preencher.

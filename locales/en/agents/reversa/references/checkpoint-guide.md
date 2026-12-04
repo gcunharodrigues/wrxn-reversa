@@ -12,6 +12,7 @@ Only the owner session persists the state through the helper described in `modo-
 ## What to save at each phase
 
 ### When starting a phase
+
 ```json
 {
   "phase": "reconhecimento"
@@ -19,6 +20,7 @@ Only the owner session persists the state through the helper described in `modo-
 ```
 
 ### When an agent completes
+
 ```json
 {
   "checkpoints": {
@@ -35,6 +37,7 @@ Only the owner session persists the state through the helper described in `modo-
 ```
 
 ### When a whole phase completes
+
 ```json
 {
   "phase": "escavacao",
@@ -46,6 +49,7 @@ Only the owner session persists the state through the helper described in `modo-
 ### When marking a partial Archaeologist task
 
 Receive the agent's proposal after each module. Verify the files, write the checkpoint, and only then go to the next one.
+
 ```json
 {
   "checkpoints": {
@@ -64,6 +68,7 @@ null → reconhecimento → escavacao → interpretacao → geracao → revisao
 ```
 
 When moving to another phase:
+
 - Remove the completed phase from `pending` and add it to `completed`
 - Update `phase` to the next phase
 

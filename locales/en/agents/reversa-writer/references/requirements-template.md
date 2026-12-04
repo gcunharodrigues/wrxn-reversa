@@ -3,13 +3,16 @@
 > Template of the `requirements.md` file. Focuses on WHAT the unit does, not on how.
 
 ## Overview
+
 [What it is, which problem it solves, 2 to 3 lines]
 
 ## Responsibilities
+
 - [Responsibility 1]
 - [Responsibility 2]
 
 ## Business Rules
+
 - [Rule 1] 🟢
 - [Rule 2] 🟡
 - [Unknown behavior] 🔴

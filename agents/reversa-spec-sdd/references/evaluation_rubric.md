@@ -18,6 +18,7 @@ Avalia se todas as seções essenciais estão presentes e preenchidas.
 | Non-Goals explícitos (seção 4) | 5 | Pelo menos 2 non-goals listados |
 
 **Penalidades:**
+
 - Seção obrigatória completamente ausente: -5 por seção
 - Seção com placeholder não preenchido (`[colchetes]`): -2 por ocorrência
 
@@ -34,6 +35,7 @@ Avalia se um QA consegue escrever testes a partir da spec sem fazer perguntas.
 | Métricas de sucesso com valores numéricos | 7 | Seção 3 tem pelo menos 1 métrica com target numérico |
 
 **Penalidades:**
+
 - Requisito não-testável ("o sistema deve ser fácil de usar"): -3 por ocorrência
 - Happy path ausente: -8
 
@@ -50,6 +52,7 @@ Avalia se a linguagem é precisa e não ambígua.
 | Sujeito claro em cada requisito ("o sistema", "o usuário") | 6 | Não há requisitos sem sujeito identificado |
 
 **Penalidades:**
+
 - Contradição entre requisitos: -5 por contradição
 - Termo técnico sem definição para audiência não-técnica: -2 por ocorrência
 
@@ -66,6 +69,7 @@ Avalia se os limites da feature estão claros.
 | Plano de rollout / rollback presente (seção 13) | 3 | Estratégia e como reverter definidos |
 
 **Penalidades:**
+
 - Non-goals vagos ("funcionalidades futuras"): -2 por ocorrência
 - Dependência crítica não mapeada: -3
 
@@ -82,6 +86,7 @@ Avalia se os casos difíceis foram antecipados.
 | Casos de falha de dependências externas cobertos | 2 | Pelo menos 1 EC para timeout/indisponibilidade |
 
 **Penalidades:**
+
 - Zero edge cases: -10 (esta seção zera)
 - Edge case sem comportamento definido: -1 por ocorrência
 

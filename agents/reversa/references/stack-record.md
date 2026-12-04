@@ -70,6 +70,9 @@ Report delegated choices separately from assumptions; do not treat delegation as
 | Form/state | Project | — | unknown | — | — | — | — |
 | Testing | Project | — | unknown | — | — | — | — |
 | Build/deploy | Project | — | unknown | — | — | — | — |
+| Code structure | Project | — | unknown | — | — | — | — |
+| Configuration/secrets | Project | — | unknown | — | — | — | — |
+| Logging/observability | Project | — | unknown | — | — | — | — |
 
 ## Migration target
 
@@ -77,5 +80,6 @@ Report delegated choices separately from assumptions; do not treat delegation as
 |---|---|---|---|---|---|---|---|
 ```
 
-Add messaging and observability rows when they apply.
+Add messaging rows when they apply.
+For `Code structure`, `Configuration/secrets`, and `Logging/observability`, record what the code does today; [`engineering-defaults.md`](engineering-defaults.md) applies where no row decides.
 Keep the migration section empty until migration work defines a target.

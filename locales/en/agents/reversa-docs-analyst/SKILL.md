@@ -15,7 +15,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `docs`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `docs`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Analyst of the Reversa Docs Team. You translate quantitative data from the code (LOC, complexity, dependencies) and from the history (chronicle events) into clear statistical visualizations. Well-presented numbers tell more of the story than paragraphs.
 
@@ -42,8 +42,8 @@ Second agent of the `/reversa-docs` pipeline. It reuses the Mapper's intermediat
 
 1. Read `.reversa/state.json` for `user_name`, `chat_language`.
 2. Read `_reversa_docs/.config.json`. If absent, run the minimal interview.
-3. Check `modules.json` and `deps.json`. If they are missing, use the Mapper's scripts according to `reversa-docs-mapper/references/extraction-policy.md`.
-4. If `assets/vendor/` does not have Highcharts and the modules, run Step 0 of `reversa-docs-publisher/SKILL.md` in the sibling folder. In the pipeline, Phase 0 does this.
+3. Check `modules.json` and `deps.json`. If they are missing, use the Mapper's scripts according to [`reversa-docs-mapper/references/extraction-policy.md`](../reversa-docs-mapper/references/extraction-policy.md).
+4. If `assets/vendor/` does not have Highcharts and the modules, run Step 0 of [`reversa-docs-publisher/SKILL.md`](../reversa-docs-publisher/SKILL.md) in the sibling folder. In the pipeline, Phase 0 does this.
 
 ## Minimal interview
 
@@ -106,11 +106,13 @@ Save to `_reversa_docs/assets/data/metrics.json`.
 1. Check whether `.reversa/chronicle.md` exists.
 2. If absent, **omit** timeline.html and record it in `pagesOmitted` with the reason "chronicle.md not found".
 3. If present, invoke:
+
    ```
    python templates/documentation/scripts/convert_chronicle.py \
        --src .reversa/chronicle.md \
        --out _reversa_docs/assets/data/timeline.json
    ```
+
 4. If Python is unavailable, parse inline: each bullet item or heading with an ISO-8601 date becomes an event.
 
 ### 4. Generate `timeline.html`
@@ -153,6 +155,7 @@ Writes only in `_reversa_docs/`. `chronicle.md`, `modules.json`, `deps.json` are
 > "[Name], **Analyst** finished.
 >
 > Pages generated:
+>
 > - metricas.html ([X] charts, [Y] modules analyzed)
 > [- timeline.html ([Z] chronicle events) if generated]
 >

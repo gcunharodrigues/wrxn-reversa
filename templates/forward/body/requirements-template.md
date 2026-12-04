@@ -6,6 +6,7 @@ REGRAS DE PREENCHIMENTO:
 - Mantenha a ordem das seções obrigatórias.
 - Não apague seções marcadas como obrigatórias, mesmo quando vazias (use "n/a" se necessário).
 - Comentários inline (entre <!-- -->) só devem ser removidos quando a seção correspondente estiver totalmente preenchida.
+
 - Use 🟢 / 🟡 / 🔴 conforme a confidência da fonte do _reversa_sdd/ que sustenta a afirmação.
 - Marque com [DÚVIDA] qualquer ponto onde a informação faltar; máximo de três marcadores no documento inicial.
 -->

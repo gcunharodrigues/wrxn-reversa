@@ -144,7 +144,7 @@ Linguagem leiga, 2 a 3 por modelo. Os riscos obrigatorios condicionais entram na
 2. A loja pode rejeitar ou remover o app por regra propria, e a revisao atrasa lancamentos.
 3. O preco fica exposto e comparado com concorrentes na mesma vitrine.
 
-Nunca cite percentual de comissao de memoria. O percentual, a fonte e a data vem de `reversa-pricing-product/references/store-commissions.md` (pasta irma).
+Nunca cite percentual de comissao de memoria. O percentual, a fonte e a data vem de [`reversa-pricing-product/references/store-commissions.md`](../../reversa-pricing-product/references/store-commissions.md) (pasta irma).
 
 ## Ordenacao
 

@@ -12,6 +12,7 @@ description: Catálogo consultivo de estratégias de migração com critérios d
 ## Estratégias
 
 ### Strangler Fig
+
 - **Descrição**: Sistema novo cresce ao redor do legado, capturando funcionalidades incrementalmente até o legado poder ser desligado.
 - **Quando aplica**:
   - Sistema em produção que não pode parar.
@@ -25,6 +26,7 @@ description: Catálogo consultivo de estratégias de migração com critérios d
 - **Referências**: Martin Fowler, "StranglerFigApplication"; Sam Newman, "Monolith to Microservices".
 
 ### Big Bang
+
 - **Descrição**: Substituição completa em uma única janela de cutover.
 - **Quando aplica**:
   - Sistema pequeno.
@@ -39,6 +41,7 @@ description: Catálogo consultivo de estratégias de migração com critérios d
 - **Referências**: descrita em vários frameworks de migração; alta correlação com falhas históricas em sistemas grandes.
 
 ### Parallel Run
+
 - **Descrição**: Legado e novo rodam em paralelo recebendo o mesmo input; output é comparado para detectar divergências.
 - **Quando aplica**:
   - Lógica crítica (financeiro, fiscal, regulatório).
@@ -52,6 +55,7 @@ description: Catálogo consultivo de estratégias de migração com critérios d
 - **Referências**: Michael Nygard, "Release It!"; comum em sistemas bancários e fiscais.
 
 ### Branch by Abstraction
+
 - **Descrição**: Refatoração interna do legado para introduzir uma abstração que permite trocar a implementação por baixo, depois substituir.
 - **Quando aplica**:
   - Migração interna (linguagem ou framework muda, mas o domínio fica).

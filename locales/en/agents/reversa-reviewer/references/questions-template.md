@@ -24,6 +24,7 @@ For each 🔴 gap that only the user can resolve, create an entry:
 ## How the user answers
 
 The user must:
+
 1. Fill in the `**Answer:**` field of each question (`**Resposta:**` in Portuguese artifacts)
 2. Tell the Reviewer when finished (type `reversa` or "I answered the questions")
 
@@ -32,6 +33,7 @@ The user must:
 ## How the Reviewer processes the answers
 
 After receiving the user's notice:
+
 1. Read the complete file
 2. For each question with a filled-in answer:
    - Update the corresponding spec

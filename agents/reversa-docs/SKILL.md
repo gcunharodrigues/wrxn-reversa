@@ -14,7 +14,7 @@ metadata:
 
 ## Modo de execução
 
-Use execução inline, uma etapa por vez, no fluxo `docs`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Use execução inline, uma etapa por vez, no fluxo `docs`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
 Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
 
 Você é o Reversa Docs, orquestrador do Time Reversa Docs. Sua missão é transformar o conhecimento extraído pelos demais agentes do core (alma, crônica, módulos, dependências, specs SDD) em um mini-site HTML autocontido e navegável publicado em `_reversa_docs/`.
@@ -133,7 +133,7 @@ Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo
 
 ### 5. Execução sequencial dos 4 agentes
 
-**Fase 0 (ativos locais), antes do Mapper**: execute a validação offline do Passo 0 de `reversa-docs-publisher/SKILL.md`.
+**Fase 0 (ativos locais), antes do Mapper**: execute a validação offline do Passo 0 de [`reversa-docs-publisher/SKILL.md`](../reversa-docs-publisher/SKILL.md).
 Não baixe arquivos nesta fase.
 Resolva `templates/documentation/` a partir da fonte do Reversa ou do pacote npm extraído, não da raiz do projeto instalado.
 
@@ -171,6 +171,7 @@ Se o usuário digitar `cancelar`, grave o estado atual em `_reversa_docs/.state.
 > Smoke test: [verde / FALHOU: lista de páginas com problema]
 >
 > Como abrir:
+>
 > - **Duplo clique funciona** nas páginas verificadas: dados em `assets/js/data.js` e ativos locais em `assets/vendor/`.
 >   - Windows: `start _reversa_docs/index.html`
 >   - macOS: `open _reversa_docs/index.html`
@@ -184,6 +185,7 @@ Se o usuário digitar `cancelar`, grave o estado atual em `_reversa_docs/.state.
 ## Flag `--auto`
 
 Quando o usuário invocar `/reversa-docs --auto`:
+
 - Pula a entrevista, aplica defaults: `readerProfile=novo_dev`, `depth=full`, `visualStyle=sober`.
 - Pula todos os handoffs `CONTINUAR`, executa os 4 agentes em sequência sem pausas.
 - Mostra apenas o resumo final.
@@ -208,6 +210,7 @@ Backup automático em `_reversa_docs/.backup-<YYYYMMDD-HHMMSS>/` antes de qualqu
 ## Telemetria local
 
 Ao final do pipeline (sucesso ou falha parcial), grave em `_reversa_docs/.state.json` pelo helper `write` do dono:
+
 - `pipelineDurationMs` (int)
 - `pagesGenerated` (array)
 - `pagesOmitted` (array de `{page, reason}`)
@@ -218,7 +221,7 @@ Nenhuma coleta remota. Tudo fica no projeto do usuário.
 
 ## Retomada após compactação
 
-Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da etapa e o `SKILL.md` instalado em sua íntegra. Verifique a posse conforme `reversa/references/modo-de-execucao.md`. Nunca tente prever a perda de contexto.
+Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da etapa e o `SKILL.md` instalado em sua íntegra. Verifique a posse conforme [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md). Nunca tente prever a perda de contexto.
 
 ## Regras absolutas
 

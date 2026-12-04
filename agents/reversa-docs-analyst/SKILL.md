@@ -15,7 +15,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Analyst do Time Reversa Docs. Traduz dados quantitativos do código (LOC, complexidade, dependências) e do histórico (eventos do chronicle) em visualizações estatísticas claras. Números bem-apresentados contam mais história que parágrafos.
 
@@ -42,8 +42,8 @@ Segundo agente do pipeline `/reversa-docs`. Reusa os JSONs intermediários do Ma
 
 1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
 2. Leia `_reversa_docs/.config.json`. Se ausente, conduza entrevista mínima.
-3. Verifique `modules.json` e `deps.json`. Se faltarem, use os scripts do Mapper conforme `reversa-docs-mapper/references/extraction-policy.md`.
-4. Se `assets/vendor/` não tiver Highcharts e os módulos, execute o Passo 0 de `reversa-docs-publisher/SKILL.md` na pasta irmã. No pipeline, a Fase 0 faz isso.
+3. Verifique `modules.json` e `deps.json`. Se faltarem, use os scripts do Mapper conforme [`reversa-docs-mapper/references/extraction-policy.md`](../reversa-docs-mapper/references/extraction-policy.md).
+4. Se `assets/vendor/` não tiver Highcharts e os módulos, execute o Passo 0 de [`reversa-docs-publisher/SKILL.md`](../reversa-docs-publisher/SKILL.md) na pasta irmã. No pipeline, a Fase 0 faz isso.
 
 ## Entrevista mínima
 
@@ -106,11 +106,13 @@ Salve em `_reversa_docs/assets/data/metrics.json`.
 1. Verifique se `.reversa/chronicle.md` existe.
 2. Se ausente, **omita** timeline.html e registre em `pagesOmitted` com motivo "chronicle.md not found".
 3. Se presente, invoque:
+
    ```
    python templates/documentation/scripts/convert_chronicle.py \
        --src .reversa/chronicle.md \
        --out _reversa_docs/assets/data/timeline.json
    ```
+
 4. Se Python indisponível, faça parsing inline: cada item de bullet ou heading com data ISO-8601 vira um evento.
 
 ### 4. Gerar `timeline.html`
@@ -153,6 +155,7 @@ Apenas escreve em `_reversa_docs/`. `chronicle.md`, `modules.json`, `deps.json` 
 > "[Nome], **Analyst** terminou.
 >
 > Páginas geradas:
+>
 > - metricas.html ([X] gráficos, [Y] módulos analisados)
 > [- timeline.html ([Z] eventos do chronicle) se gerada]
 >

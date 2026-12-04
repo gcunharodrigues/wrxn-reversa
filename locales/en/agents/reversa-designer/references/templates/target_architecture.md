@@ -15,6 +15,7 @@ hash: "sha256:<hash of the body below the front matter>"
 See the [migration target](../stack.md#migration-target) for approved stack choices by layer.
 
 ## Overview
+
 <Summary in 3 to 6 lines: what the new system is, which paradigm it follows, which edges it has with the legacy system during the migration.>
 
 ## Diagram (Mermaid)
@@ -37,6 +38,7 @@ flowchart LR
 ## Bounded contexts
 
 ### BC-01: <name>
+
 - **Responsibility**: <text>
 - **Justification for the grouping / separation**: <why this context was not decomposed 1-to-1 from the legacy system>
 - **Internal components**: <list>
@@ -48,6 +50,7 @@ flowchart LR
 ## Architectural decisions (summarized ADR style)
 
 ### AD-01: <title>
+
 - **Decision**: <text>
 - **Discarded alternatives**: <list>
 - **Justification**: <text, linking to paradigm, strategy, and appetite>
@@ -64,7 +67,9 @@ flowchart LR
   - <e.g. functional → immutable types, composition, absence of side effects in the domain>
 
 ## Edges with the legacy system during the migration
+
 - <e.g. during the Strangler Fig, the new API reroutes calls from legacy X until phase Y>
 
 ## Notes
+
 <Additional design remarks.>

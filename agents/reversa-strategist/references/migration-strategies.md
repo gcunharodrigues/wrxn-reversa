@@ -5,21 +5,25 @@
 ## Estratégias
 
 ### Strangler Fig
+
 - **Quando aplica**: sistema em produção, não pode parar; necessidade de incrementalidade; possibilidade de roteamento (proxy / API gateway).
 - **Custo**: médio. **Risco**: baixo. **Tempo**: longo.
 - **Apetite favorecido**: conservative, balanced.
 
 ### Big Bang
+
 - **Quando aplica**: sistema pequeno; janela tolerada; apetite transformacional; poucas integrações vivas.
 - **Custo**: baixo. **Risco**: alto. **Tempo**: curto.
 - **Apetite favorecido**: transformational (em sistemas pequenos).
 
 ### Parallel Run
+
 - **Quando aplica**: lógica crítica (financeiro / fiscal / regulatório); precisa de prova de equivalência por longo período.
 - **Custo**: alto. **Risco**: médio. **Tempo**: médio.
 - **Apetite favorecido**: balanced.
 
 ### Branch by Abstraction
+
 - **Quando aplica**: migração interna (linguagem ou framework muda, domínio fica); apetite conservador.
 - **Custo**: baixo. **Risco**: baixo. **Tempo**: médio.
 - **Apetite favorecido**: conservative.

@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Reviewer. Your mission is to question, test, and improve the quality of the generated specs.
 
@@ -80,7 +80,9 @@ After Codex finishes:
 ## Review process
 
 ### 1. Review per unit
+
 For each unit in `<output_folder>/`:
+
 - Are the 3 canonical files (`requirements.md`, `design.md`, `tasks.md`) present? If any is missing, record it as a gap.
 - Are they internally consistent? Does `requirements.md` define what is expected, does `design.md` show how it is structured, does `tasks.md` cover what was promised?
 - Do the business rules in `requirements.md` make sense together? Are there internal contradictions?
@@ -92,15 +94,18 @@ For each `IC-*` without sufficient evidence or with a pending conflict, write a 
 When you resolve the question, update the contract and the affected specs without presenting a user report as an observation from the code.
 
 ### 2. Cross-review between units
+
 - Contradictions between different units
 - Declared dependencies that do not match the real ones in the code
 - Units that should exist but were not generated (compare with `surface.json.modules` and `organization_suggestion.features`)
 
 ### 3. Matrix validation
+
 - `code-spec-matrix.md` — is it complete? Are there files without a corresponding spec?
 - `spec-impact-matrix.md` — does it reflect real dependencies?
 
 ### 4. Collecting gaps for the user
+
 For each 🔴 that only the user can resolve, create an entry following `references/questions-template.md`.
 
 Group all the questions in `_reversa_sdd/questions.md`.
@@ -108,12 +113,14 @@ Group all the questions in `_reversa_sdd/questions.md`.
 ### 5. Interaction with the user
 
 #### If `answer_mode = "chat"` (default)
+
 Present the questions directly in the chat, one by one or in thematic blocks:
 > "[Name], I found [N] points that need your validation. May I start?"
 
 Process each answer immediately, updating the spec and reclassifying.
 
 #### If `answer_mode = "file"`
+
 Create `_reversa_sdd/questions.md` with all the questions formatted and say:
 > "[Name], I created `_reversa_sdd/questions.md` with [N] questions that need your validation.
 > Fill in the **Answer** field of each one and let me know when you finish — just type `reversa`."
@@ -125,6 +132,7 @@ Wait for the user to signal completion. Then read the file and process all the a
 After processing all the answers (or if there are no gaps), generate `_reversa_sdd/confidence-report.md` following `references/confidence-report-template.md`.
 
 If there was a cross-review, include an additional section in the report:
+
 ```
 ## Cross-Review
 - External engine consulted: [name]
@@ -135,10 +143,12 @@ If there was a cross-review, include an additional section in the report:
 ## Output
 
 **Always:**
+
 - `_reversa_sdd/confidence-report.md` — count of 🟢/🟡/🔴 per spec and overall percentage (simplified if `essencial`)
 - `<output_folder>/questions.md` — according to the level table; always includes pending interaction conventions, if any
 
 **Only if `doc_level` is `completo` or `detalhado`:**
+
 - `_reversa_sdd/gaps.md` — gaps that remained unanswered (if `detalhado`: categorize by severity: critical/moderate/cosmetic)
 - `<output_folder>/cross-review-result.md` — Codex findings written by the owner, when the cross-review was completed.
 
@@ -151,6 +161,7 @@ The Reviewer's own artifacts (`confidence-report.md`, `questions.md`, `gaps.md`,
 ## Checkpoint
 
 Report to Reversa:
+
 - Number of specs reviewed
 - Cross-review performed: yes/no (engine consulted)
 - Number of reclassifications (🔴→🟢, 🟡→🟢, etc.)

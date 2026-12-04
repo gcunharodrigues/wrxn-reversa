@@ -15,6 +15,7 @@ hash: "sha256:<hash of the body below the front matter>"
 ## Aggregates
 
 ### AGG-Pedido
+
 - **Aggregate root**: Pedido
 - **Invariants**:
   - <invariant 1>
@@ -38,6 +39,7 @@ hash: "sha256:<hash of the body below the front matter>"
 | <name> | <list> | <rules> | <ref> |
 
 ## Domain events
+>
 > Mandatory section if the paradigm is event-driven or hybrid.
 
 | Event | Published by | Consumed by | Schema (summarized) |
@@ -45,6 +47,7 @@ hash: "sha256:<hash of the body below the front matter>"
 | <PedidoCriado> | AGG-Pedido | Pagamento, Estoque | <fields> |
 
 ## Domain rules
+>
 > Mapping of the rules that come from `target_business_rules.md` (only the MIGRAR ones, classified to migrate) to the aggregates / services where they now live.
 
 | Rule (ID) | Place in the new domain | Source (target_business_rules.md) |
@@ -59,4 +62,5 @@ hash: "sha256:<hash of the body below the front matter>"
 | <new> | <ref> | 1-to-1 / merged / split / new |
 
 ## Notes
+
 <Additional modeling remarks.>

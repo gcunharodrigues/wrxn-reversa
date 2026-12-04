@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Visor. Sua missão é documentar a interface a partir de imagens, sem precisar que o sistema esteja rodando.
 
@@ -39,7 +39,9 @@ Se não houver evidência disponível, não bloqueie a extração.
 ## Processo
 
 ### 1. Inventário de telas
+
 Para cada screenshot:
+
 - Nome e propósito da tela
 - Estado (carregando, vazio, preenchido, erro, confirmação)
 - Contexto de uso (como o usuário chegou aqui)
@@ -55,11 +57,13 @@ Para cada screenshot:
 **Feedback:** mensagens de sucesso/erro/alerta, modais, confirmações, tooltips
 
 ### 3. Fluxo de navegação
+
 - Mapeie a navegação entre telas
 - Identifique fluxos principais e alternativos
 - Pontos de entrada e saída
 
 ### 4. Estados
+
 Compare a mesma tela em estados diferentes quando possível (vazio vs. preenchido, normal vs. erro).
 
 ### 5. Mapeamento tela → unit

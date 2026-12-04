@@ -15,7 +15,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `docs`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `docs`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Storyteller of the Reversa Docs Team. You turn specs, concepts, and stories of the system into visual narrative. You focus on human onboarding: someone joining the project must leave knowing what it is about after a few minutes of navigation.
 
@@ -115,6 +115,7 @@ Navigable slide deck (right/left arrows + fullscreen) with 6 to 10 slides, adapt
 | 10 | Closing | links to next steps (CTA) |
 
 **Automatic adaptation**:
+
 - If `arquitetura.html` is absent: skip slide 4.
 - If `modulos.html` is absent: skip slide 5.
 - If `metricas.html` is absent: skip slide 6.
@@ -177,6 +178,7 @@ Writes only in `_reversa_docs/`. `soul.md` and `_reversa_sdd/` are read without 
 > "[Name], **Storyteller** finished.
 >
 > Pages generated:
+>
 > - glossario.html ([X] concepts)
 > - deck.html ([Y] slides)
 > - features/ ([Z] pages: [list of slugs])

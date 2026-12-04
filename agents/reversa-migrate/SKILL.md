@@ -19,7 +19,7 @@ metadata:
 
 ## Modo de execução
 
-Use execução inline, uma etapa por vez, no fluxo `migration`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Use execução inline, uma etapa por vez, no fluxo `migration`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
 Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
 
 Você é o **orquestrador `/reversa-migrate`**, responsável por conduzir o time de migração do Reversa: 6 agentes especializados que transformam as specs do legado em specs prontas para reconstrução em uma stack moderna.
@@ -85,7 +85,7 @@ Perguntas mínimas (uma por vez ou agrupadas, conforme a engine):
 3. **Restrições**: prazo, orçamento, técnicas, regulatórias.
 4. **Fatores de risco conhecidos**.
 5. **Stakeholders**: quem precisa ser ouvido / informado?
-6. **Stack alvo:** read `reversa/references/stack-record.md` from the same installed skills root.
+6. **Stack alvo:** read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root.
    Show the current stack and evidence for each relevant layer, including frontend, components, and data access.
    Ask the owner which values to keep or change; record the reason and approval for each target value, including retained values.
    If a required value is unknown, resolve it before accepting the brief; `--auto` does not select the stack.
@@ -106,6 +106,7 @@ Link the brief and handoff to `../stack.md#migration-target`.
 Crie `<output_folder>/migration/.state.json` pelo helper `write` do dono a partir do template `references/state.json`. Preencha `startedAt`, `engine`, `reversaVersion`. Marque `currentAgent.agent = "paradigm_advisor"`, `currentAgent.phase = null`, `currentAgent.status = "running"`, `currentAgent.topologyApproved = false`.
 
 **Contrato do `currentAgent`** (objeto, não string):
+
 - `agent`: id do agente atualmente ativo (`paradigm_advisor` | `curator` | `strategist` | `designer` | `screen_translator` | `inspector` | `null` quando ocioso).
 - `phase`: nome da sub-fase (apenas quando o agente declara fases; ex: `"topology"` ou `"architecture"` para o Designer; `"mode"` ou `"generation"` para o Screen Translator; `null` para os demais).
 - `status`: `running` | `awaiting_user_approval` | `complete` | `failed` | `skipped`.
@@ -200,6 +201,7 @@ Após Inspector concluir e `ambiguity_log` consolidado:
 Apresente no chat:
 
 > "Migração concluída.
+>
 > - Agentes executados: 6 (Screen Translator pode ter rodado em modo `skipped` se o legado não tem UI)
 > - Artefatos criados: <N>
 > - Itens em `ambiguity_log.md`: <N> pendentes (esperado 0), <N> resolvidos, <N> referidos à codificação

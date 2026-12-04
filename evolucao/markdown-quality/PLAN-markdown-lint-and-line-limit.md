@@ -52,3 +52,93 @@ Command: `find agents templates locales docs -name "*.md" | xargs awk 'length($0
 - A rewrap of a Portuguese source line changes the line count, so its `locales/en/` overlay must change in the same commit.
 - Table rows cannot be wrapped; a long row must be shortened or its details moved below the table.
 - Installed files are tracked by hash, so reformatted skills appear as `Refresh` in the next `update` preview.
+
+## Addendum 2026-12-04: reference integrity and stale installations
+
+### Finding
+
+In the project `/Users/guicr/orca/projects/master`, an agent followed `reversa-router` and could not read `reversa/references/modo-de-execucao.md`.
+The bundle is not at fault: `agents/reversa/references/modo-de-execucao.md` exists and `scripts/verify-references.py` passes.
+The installation is a mix of two bundles.
+
+| Evidence (read-only inspection) | Value |
+|---|---|
+| `.reversa/version` and `state.json` | `1.8.3`, `wrxn-reversa` |
+| `.agents/skills/reversa/` | Files dated Dec 1; no `scripts/`, no `modo-de-execucao.md`, no `stack-record.md` |
+| `.agents/skills/reversa-router/` | Files dated Dec 4 (current bundle) |
+| `files-manifest.json` | 35 entries; none under `skills/reversa/` |
+| Update preview with 1.9.0 | 11 `Add`, 416 `Keep` (327 untracked, 78 conflict, 9 modified, 2 edited block) |
+
+Cause: `install` over existing skill folders copies only the skills that are missing and records the new version.
+`update` then keeps every untracked file, by design, and adds only the files that do not exist.
+The result is a new router that points to a contract the old `reversa` skill does not have.
+
+### Work items
+
+1. Installer: detect a mixed bundle and report it.
+   `install` must not record a version while skill folders it does not own stay in place without a warning.
+2. Installer: give the owner an explicit way to replace untracked skill files, with a backup, for example `update --adopt`.
+   Decision needed: `AGENTS.md` says to preserve unowned files, so the replacement must be opt-in.
+3. Post-install check: after `install` and `update`, verify that every file reference of the installed skills resolves in the installed tree.
+   Reuse the installed-layout mode of `scripts/verify-references.py`.
+4. References as Markdown links: today 76 places name the contract as the code span `reversa/references/modo-de-execucao.md`.
+   That path is relative to the skills root, not to the file that cites it, so an agent can resolve it against the wrong folder.
+   Proposal: write cross-file references as relative Markdown links, for example `[execution contract](../reversa/references/modo-de-execucao.md)`.
+   A link resolves from the citing file, works in copies and in symlinked mirrors, and markdownlint or the reference verifier can check it.
+   Limit: a link does not make a harness load the target; the agent still has to open it.
+5. Flow order: where a skill chains to the next one, link the next `SKILL.md`, so the reading order is explicit in the file.
+6. Keep line parity: each link change in a Portuguese source needs the same change in `locales/en/`.
+
+## Status 2026-12-04, after the first implementation pass
+
+Work on branch `feat/update-refresh-md-quality`, not committed.
+
+### Read limits found by research
+
+| Harness | Limit that binds | Evidence |
+|---|---|---|
+| Gemini CLI | 2,000 characters per line, 2,000 lines per read | Source code constants |
+| Claude Code | 25,000 tokens per read, 256 KB per file, 2,000 lines by default | Documentation |
+| Codex CLI | About 40,000 bytes of tool output (10,000 tokens) | Source code |
+| Kiro CLI v3 | 30,000 characters per read | One third-party observation |
+| pi, oh-my-pi | 50 KB per read | Source code |
+| Agent Skills specification | `SKILL.md` body under 500 lines and about 5,000 tokens | Documentation |
+
+No harness has a 20,000-character read limit.
+That number matches the 5,000-token recommendation for a `SKILL.md` body, which is a context budget, not a read failure.
+
+### Limits adopted
+
+- A Markdown line has fewer than 2,000 characters.
+- A Markdown file that agents read has at most 25,000 bytes.
+- A `SKILL.md` has at most 500 lines.
+
+### Done
+
+| Item | Where |
+|---|---|
+| markdownlint configuration, clean on 369 files | `.markdownlint-cli2.jsonc`, `npm run lint:md` |
+| Size verifier | `scripts/verify-markdown.mjs`, in `npm run verify` |
+| Pre-commit hook | `.githooks/pre-commit`; enable with `git config core.hooksPath .githooks` |
+| Oversized skill split | `reversa-pricing-research`: persistence section moved to `references/persistence.md` |
+| Cross-skill references as relative links | 208 references in 152 files, both languages |
+| `update` and `install` replace skill files that differ from the bundle, with a backup | `lib/installer/writer.js`, `--keep-edits` to opt out |
+| Engineering defaults for code-writing skills | `agents/reversa/references/engineering-defaults.md`, enforced by `scripts/verify-references.py` |
+| Exit codes, TOML escaping, output-folder validation, hook glob for zero folders | `lib/`, `templates/hooks/check-legacy-policy.mjs`, `scripts/test-legacy-policy-hook.mjs` |
+
+markdownlint rules that would change literal strings or message layout are off: `MD005`, `MD007`, `MD027`, `MD030`, `MD037`, `MD038`.
+`docs/` and `evolucao/` are outside markdownlint; `docs/` is inside the line limit.
+
+### Still open
+
+1. Impeccable: 15 lines at or above 2,000 characters and 4 files above 25,000 bytes stay exempt until the owner picks option A, B, or C above.
+2. Links that state the reading order between consecutive skills of a flow (work item 5 of the addendum).
+3. A post-install check that every reference of the installed tree resolves.
+4. Installer: atomic writes of `state.json` and the manifest; warn on a corrupt manifest instead of treating it as empty.
+5. Installer: a reinstall asks for project name, user name, and languages again and then drops the answers.
+6. CI: test on Node 18.20.2, 20, and 22, on Ubuntu and Windows; `sync-impeccable.yml` interpolates a workflow input into a shell command and should pass it through `env`.
+7. Code structure: `install.js` repeats the team list five times; path constants repeat across six files; `Writer` holds four jobs in 650 lines.
+8. Language: `bin/reversa.js` prints help in Portuguese while every command prints English; hook messages are Portuguese on English installs.
+9. Tests: none for `status`, `export-diagrams`, `spec_scorer.py`, the Highcharts scripts, `vendor-assets.mjs`, `sync-impeccable.mjs`.
+10. JavaScript lint: no ESLint or `.editorconfig`.
+11. Engineering defaults: add a fixed row to the roadmap template and a seed principle only after the owner reviews the defaults.

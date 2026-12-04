@@ -5,6 +5,7 @@
 **Symptom:** The chart renders empty or with the message "No data to display".
 
 **Action:** Configure the `noData` module or check the data before creating the chart:
+
 ```javascript
 // Include after the core: assets/vendor/highcharts-no-data-to-display.js
 lang: { noData: 'No data available to display' },
@@ -30,6 +31,7 @@ Validate the files against `vendor-pins.yaml` before generating; record `vendorM
 report the page as rendered. Do not download during generation or resort to a CDN.
 Also check the order: core, dependencies, chart module, accessibility, boost last.
 For example:
+
 ```html
 <script src="assets/vendor/highcharts.js"></script>
 <script src="assets/vendor/highcharts-treemap.js"></script>
@@ -61,6 +63,7 @@ chart: {
 **Symptom:** The chart freezes or takes long to render with >10,000 points.
 
 **Action:**
+
 1. Include `assets/vendor/highcharts-boost.js` last
 2. Set `boostThreshold: 5000` on the series
 3. Disable animations: `plotOptions: { series: { animation: false } }`
@@ -88,6 +91,7 @@ The accessibility module warns about contrast problems.
 
 **Action:** `scripts/parse_data.py` tries to detect the encoding automatically.
 If it fails, force the encoding:
+
 ```bash
 python scripts/parse_data.py dados.csv --encoding latin1
 ```
@@ -97,6 +101,7 @@ python scripts/parse_data.py dados.csv --encoding latin1
 **Symptom:** The extracted data is from the wrong sheet.
 
 **Action:**
+
 ```bash
 python scripts/parse_data.py dados.xlsx --sheet "Sheet2"
 ```

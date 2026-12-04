@@ -25,6 +25,7 @@ FILLING RULES:
 **Example of application.** <Concrete scenario where the principle applies and how it influences the decision.>
 
 **Impact on templates.**
+
 - `requirements-template.md`: <how this principle shapes the content of the requirements>
 - `roadmap-template.md`: <how this principle shapes technical decisions>
 - `actions-template.md`: <when applicable>
@@ -41,6 +42,7 @@ FILLING RULES:
 **Example of application.** <...>
 
 **Impact on templates.**
+
 - `requirements-template.md`: <...>
 - `roadmap-template.md`: <...>
 

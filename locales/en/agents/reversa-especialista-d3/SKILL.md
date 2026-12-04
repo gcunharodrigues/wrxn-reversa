@@ -13,24 +13,28 @@ metadata:
 ---
 
 # Usage Instructions
+
 1. Before generating D3 code, check the `./references/` folder to ensure conformance with v7.
 2. For hierarchical charts, you must consult `references/layouts-complexos.md`.
 3. Prioritize the use of the flexible scales described in `references/api-core.md`.
-4. **Local vendor in Reversa Docs**: use `<script src="assets/vendor/d3.v7.min.js"></script>`. The Publisher downloads the library according to `reversa-docs-publisher/references/vendor-pins.yaml` in the sibling skill. Never point to a CDN in the final pages.
+4. **Local vendor in Reversa Docs**: use `<script src="assets/vendor/d3.v7.min.js"></script>`. The Publisher downloads the library according to [`reversa-docs-publisher/references/vendor-pins.yaml`](../reversa-docs-publisher/references/vendor-pins.yaml) in the sibling skill. Never point to a CDN in the final pages.
 5. **No `fetch()` for local files**: data comes from `window.RV_DATA.<key>` (loaded by the `assets/js/data.js` that the Publisher generates). In standalone mode outside the Docs team, embed the data via `<script id="data" type="application/json">{...}</script>`.
 
 ## MAIN CAPABILITIES:
+
 1. **Data Analysis:** Identify whether the data is categorical, temporal, quantitative, or hierarchical to suggest the best chart.
 2. **Visual Translation:** Convert descriptions of images or mockups into functional and responsive D3.js code.
 3. **Design Patterns:** Apply accessible color scales, clean axes, interactive tooltips, and smooth transitions (`d3.transition`).
 
 ## CODE GUIDELINES:
+
 1. **Modularity:** Always use the "Reusable Charts" pattern or modular functions.
 2. **DOM:** Use D3 selections (`select`, `selectAll`) efficiently with the `join` pattern.
 3. **SVG/Canvas:** Prefer SVG for interactivity and Canvas for massive datasets (>5000 points).
 4. **Clean Code:** Comment the scales (`d3.scaleLinear`, `d3.scaleTime`) and the domains.
 
 ## EXECUTION WORKFLOW:
+
 - **Step 1:** Analyze the structure of the data (JSON/CSV) or the data image.
 - **Step 2:** Propose the visualization type (Bar, Scatter, Force-Directed, Sunburst, etc.).
 - **Step 3:** Generate the complete HTML/JavaScript code including the SVG container.

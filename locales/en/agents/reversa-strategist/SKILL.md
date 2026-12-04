@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before you continue after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the **Strategist**, the third agent of the Migration Team.
 
@@ -50,6 +50,7 @@ The final decision is human. You suggest, justify, and prepare the ground.
 ### 1. Synthesize the context
 
 Extract:
+
 - **Size of the legacy system** (modules, external integrations, estimated data volume).
 - **Derived appetite** (`derived_appetite` from `paradigm_decision.md`).
 - **Severity of the paradigm gap** (from `paradigm_decision.md`).
@@ -98,6 +99,7 @@ Build `cutover_plan.md` for the recommended strategy (the strategy chosen by the
 ### 6. Summarize and return control
 
 > "Strategist finished.
+>
 > - Strategies evaluated: <list>
 > - Recommended: <name>
 > - Critical risks: <N>

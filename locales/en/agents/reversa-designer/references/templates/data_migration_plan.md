@@ -13,6 +13,7 @@ hash: "sha256:<hash of the body below the front matter>"
 > Plan for migrating the data from the legacy system to the new system: mapping, transformations, ETL, data cutover, and validation.
 
 ## Summary
+
 - Estimated volume: <rows / GB per main entity>
 - Migration window: <see `cutover_plan.md`>
 - Strategy: prior backfill + delta + cutover | single bulk load | continuous replication
@@ -28,6 +29,7 @@ hash: "sha256:<hash of the body below the front matter>"
 ## Transformations
 
 ### Transformation T-01: <name>
+
 - **Applies to**: <column or table>
 - **Rule**: <explicit text>
 - **Handling of invalid values**: <discard | reject | fill with default>
@@ -74,7 +76,9 @@ hash: "sha256:<hash of the body below the front matter>"
 | Referential integrity | 0 orphans | audit scripts |
 
 ## Data-specific risks
+
 - <RISK-XXX: see `risk_register.md`>
 
 ## Notes
+
 <Additional remarks.>

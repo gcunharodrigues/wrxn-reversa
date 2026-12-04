@@ -15,6 +15,7 @@ hash: "sha256:<hash of the body below the front matter>"
 ## Strategies evaluated
 
 ### Strategy A: <name>
+
 - **Description**: <short text>
 - **When it applies**: <criteria>
 - **Cost**: low | medium | high
@@ -26,9 +27,11 @@ hash: "sha256:<hash of the body below the front matter>"
   - Cons: <list>
 
 ### Strategy B: <name>
+
 <same structure>
 
 ### Strategy C: <name>
+
 <optional, if more than two are relevant>
 
 ## Comparison
@@ -42,13 +45,16 @@ hash: "sha256:<hash of the body below the front matter>"
 | Compatibility with the paradigm change | | | |
 
 ## Strategist recommendation
+
 - **Recommended strategy**: <A | B | C>
 - **Justification**: <text based on brief + paradigm + appetite>
 
 ## Specific warning signs
+
 - <e.g. large paradigm change + transformational appetite → consider Parallel Run for validation>
 
 ## Human decision
+
 - **Chosen strategy**: <A | B | C>
 - **Who decided**: <name>
 - **When**: <ISO-8601>

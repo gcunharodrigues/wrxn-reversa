@@ -14,6 +14,7 @@ hash: "sha256:<hash of the body below the front matter>"
 > This artifact is required reading first for any later agent and for the coding agent.
 
 ## Legacy paradigm detected
+
 - **Main paradigm**: <procedural | classic OO | OO with DI | functional | event-driven | actor model | dataflow | hybrid: ...>
 - **Confidence**: 🟢 CONFIRMED | 🟡 INFERRED | 🔴 GAP | ⚠️ AMBIGUOUS
 - **Evidence**:
@@ -24,16 +25,19 @@ hash: "sha256:<hash of the body below the front matter>"
   - <component B: paradigm Y, evidence>
 
 ## Declared target stack
+
 - Language: <from migration_brief.md>
 - Framework: <from migration_brief.md>
 - Infra: <from migration_brief.md>
 
 ## Inferred natural paradigm
+
 - **Paradigm**: <inferred through paradigm_catalog>
 - **Justification**: <why this stack has this natural paradigm>
 - **Viable alternatives**: <e.g. OO with DI is also viable on Node, at cost X>
 
 ## Gap identified
+
 - **Severity**: high | medium | low | none
 - **Concrete implications** (not in the abstract; with an example from the legacy system itself):
   - <implication 1, citing the affected legacy rule/flow>
@@ -42,6 +46,7 @@ hash: "sha256:<hash of the body below the front matter>"
   - <implication 4>
 
 ## Options presented to the user
+
 1. **Adopt the natural paradigm of the stack** (transformational)
    - Consequences: <list>
 2. **Force a paradigm similar to the legacy one** (conservative)
@@ -50,14 +55,17 @@ hash: "sha256:<hash of the body below the front matter>"
    - Consequences: <list>
 
 ## User decision
+
 - **Choice**: <1 | 2 | 3>
 - **User justification**: <free text>
 - **Decided at**: <ISO-8601>
 
 ## Derived appetite
+
 - `derived_appetite`: conservative | balanced | transformational
 
 ## Pending implications for the next agents
+
 | Agent | Implication | How to honor it |
 |---|---|---|
 | Curator | <implication> | <expected action> |
@@ -66,4 +74,5 @@ hash: "sha256:<hash of the body below the front matter>"
 | Inspector | <implication> | <expected action> |
 
 ## Notes
+
 <Any additional point that the coding agent needs to know about the target paradigm.>

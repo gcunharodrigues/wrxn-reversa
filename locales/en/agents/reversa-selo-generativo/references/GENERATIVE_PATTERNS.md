@@ -59,6 +59,7 @@ function drawFlowField() {
 ```
 
 **Parameters derived from the seed**:
+
 - `PARTICLE_COUNT`: 300 to 1000 (slice 0 normalized).
 - `NOISE_SCALE`: 0.002 to 0.008 (slice 1).
 - Center of gravity of the field (if there is an attractor): XY coordinate (slices 2 and 3).
@@ -125,6 +126,7 @@ function drawOrbit() {
 ```
 
 **Parameters derived from the seed**:
+
 - Number of orbits: 3 to 8 (slice 0).
 - Tilt of the orbits: -π/4 to π/4 (slice 1).
 - Particle density per orbit (slice 2).
@@ -195,6 +197,7 @@ function drawCrystal() {
 ```
 
 **Parameters derived from the seed**:
+
 - Number of sides: 5 to 8 (slice 0).
 - Number of concentric layers: 3 to 6 (slice 1).
 - Offset rotation between layers (slice 2).
@@ -272,6 +275,7 @@ function hexToRgb(hex) {
 ```
 
 **Parameters derived from the seed**:
+
 - Number of centers: 2 to 4 (slice 0).
 - Wave frequency: 0.04 to 0.10 (slice 1).
 - Position of each center (slices 2-N).
@@ -331,6 +335,7 @@ function drawStrata() {
 ```
 
 **Parameters derived from the seed**:
+
 - Number of layers: 4 to 8 (slice 0).
 - Base height of the horizon: 25% to 40% of the canvas (slice 1).
 - Position of the decorative sun/moon (slices 2 and 3).

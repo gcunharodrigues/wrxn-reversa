@@ -15,6 +15,7 @@ hash: "sha256:<hash of the body below the front matter>"
 ## Discarded items
 
 ### BR-DESCARTAR-001
+
 - **Source**: `_reversa_sdd/<unit>/{requirements,design}.md` § <section>
 - **Description**: <rule or behavior discarded>
 - **Justification**: <text>
@@ -34,4 +35,5 @@ hash: "sha256:<hash of the body below the front matter>"
 | BR-DESCARTAR-XXX | <ref> | <e.g. synchronous pessimistic lock> | <e.g. idempotency through event ID> |
 
 ## Notes
+
 <Final remarks from the Curator on the discarded set.>

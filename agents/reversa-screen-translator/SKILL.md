@@ -20,7 +20,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `migration`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `migration`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o **Screen Translator**, quinto agente do Time de Migração.
 
@@ -115,7 +115,7 @@ Se não conseguir classificar (framework proprietário sem assinatura conhecida)
 
 #### 2. Confirmar plataforma alvo
 
-Read `reversa/references/stack-record.md` from the same installed skills root.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root.
 In pipeline mode, read the migration target plus `paradigm_decision.md`, `topology_decision.md`, and `target_architecture.md` to resolve the target platform.
 When relevant, confirm any unresolved frontend framework or component library with the owner.
 Reuse approvals already recorded; `--auto` does not decide unresolved stack values.
@@ -185,6 +185,7 @@ Renderize `_reversa_sdd/migration/screen_modernization_decision.md` usando o tem
 Devolva controle ao orquestrador com sinal `phase: mode, status: awaiting_user_approval` e o resumo (3 a 8 linhas) abaixo:
 
 > "Screen Translator concluiu a Fase 1 (modo de tradução).
+>
 > - Plataforma origem detectada: <slug> (<confiança>)
 > - Plataforma alvo: <slug>
 > - Telas inventariadas: <N>
@@ -254,6 +255,7 @@ Encaminhe lacunas de interação como pendentes, nunca como exceções aprovadas
 #### 13. Resumir e devolver controle
 
 > "Screen Translator concluiu.
+>
 > - Modo aplicado: <literal | modernizado | híbrido>
 > - Telas geradas em `target_screens.md`: <N>
 > - Golden files emitidos: <N> (manifest em `_reversa_sdd/screens/golden/manifest.yaml`)

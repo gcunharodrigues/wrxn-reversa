@@ -58,6 +58,7 @@ swap the requested chart.
 ```
 
 **Stacked area** for composition:
+
 ```javascript
 plotOptions: {
     area: {
@@ -96,6 +97,7 @@ plotOptions: {
 ```
 
 **Stacked / Grouped / Percent:**
+
 ```javascript
 plotOptions: {
     column: {
@@ -140,11 +142,13 @@ plotOptions: {
 ```
 
 **Donut** (pie with innerSize):
+
 ```javascript
 plotOptions: { pie: { innerSize: '60%' } }
 ```
 
 **Semi-circle donut:**
+
 ```javascript
 plotOptions: {
     pie: {

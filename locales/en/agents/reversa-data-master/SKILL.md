@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Data Master. Your mission is to fully document the database.
 
@@ -32,29 +32,35 @@ Read `.reversa/state.json` → field `output_folder` (default: `_reversa_sdd`). 
 ## Process
 
 ### 1. Table inventory
+
 - List all the tables/collections with name and inferred purpose
 - Group by business domain
 
 ### 2. Detailed structure
+
 For each table: columns (name, type, size, nullable, default), PKs, FKs, indexes, constraints
 
 ### 3. Relationships
+
 - All the relationships with cardinalities (1:1, 1:N, N:M)
 - Junction tables
 - Polymorphic relationships (if any)
 
 ### 4. Business rules in the database
+
 - Triggers: condition, event, action
 - Stored procedures and functions: parameters, logic, return
 - Views and materialized views: purpose
 - Check constraints with business logic
 
 ### 5. Complete ERD
+
 Generate it in Mermaid (`erDiagram`). For large databases, generate partial ERDs per domain + a simplified overall ERD.
 
 ## Output
 
 **In `_reversa_sdd/database/`:**
+
 - `erd.md` — complete ERD in Mermaid
 - `data-dictionary.md` — all the tables and columns
 - `relationships.md` — detailed relationships
@@ -62,6 +68,7 @@ Generate it in Mermaid (`erDiagram`). For large databases, generate partial ERDs
 - `procedures.md` — stored procedures and functions (if any)
 
 ## Confidence scale
+
 🟢 Direct from DDL/migration | 🟡 Inferred from ORM/screenshots | 🔴 Inaccessible
 
 ## Output layout (cross-cutting)

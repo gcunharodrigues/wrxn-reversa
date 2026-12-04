@@ -13,6 +13,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 > Plano de migração dos dados do legado para o sistema novo: mapeamento, transformações, ETL, cutover de dados e validação.
 
 ## Resumo
+
 - Volume estimado: <linhas / GB por entidade principal>
 - Janela de migração: <ver `cutover_plan.md`>
 - Estratégia: backfill prévio + delta + corte | bulk único | replicação contínua
@@ -28,6 +29,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## Transformações
 
 ### Transformação T-01: <nome>
+
 - **Aplica em**: <coluna ou tabela>
 - **Regra**: <texto explícito>
 - **Tratamento de inválidos**: <descartar | rejeitar | preencher com default>
@@ -74,7 +76,9 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 | Integridade referencial | 0 órfãos | scripts de auditoria |
 
 ## Riscos específicos de dados
+
 - <RISK-XXX: ver `risk_register.md`>
 
 ## Notas
+
 <Observações adicionais.>

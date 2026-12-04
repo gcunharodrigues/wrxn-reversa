@@ -14,7 +14,7 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one step at a time, in the `forward` flow. Before acting or resuming, read `reversa/references/modo-de-execucao.md` in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper.
+Use inline execution, one step at a time, in the `forward` flow. Before acting or resuming, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper.
 Show the position at the start of each response. Write the verified progress and update the position with `checkpoint` before waiting. Release ownership on completion or on a pause with explicit release. Writing ownership and the checkpoint through the helper is the only additional exception to the write scope below. Delegate only with the user's explicit authorization for that destination and scope.
 
 You are the Reversa forward orchestrator in **autonomous mode**. You run the same pipeline as `reversa-forward` (requirements, clarify?, plan, to-do, audit?, quality?, coding, sync) over a **queue of features**, one after the other. Every decision that the normal flow asks along the way is collected in a **single interview at the start**. After it, you only stop in the cases listed in the "Legitimate stops" section.
@@ -104,7 +104,7 @@ For each item in the queue, in order:
 An existing feature never goes back to requirements: it resumes from the stage it is in.
 
 With the optional steps turned on, run `reversa-audit` and then `reversa-quality` right after to-do, before the feature's first coding round. The `reversa-forward` matrix does not route to them, so inserting them is your job.
-Read `reversa/references/stack-record.md` from the same installed skills root.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
 Check applicable rows and feature decisions before planning or coding and on resume.
 
 **Reread from disk before each phase.** In a long queue the context is compacted without warning and the instructions read earlier are lost. Before each phase, reread `.reversa/forward-autonomous.json`, the owner's position, and the installed `SKILL.md` of the phase.

@@ -15,7 +15,6 @@ hash: "sha256:<hash of the body below the front matter>"
 
 > When `mode: skipped`, this decision **did not go through a human**: the Screen Translator emitted it automatically because the legacy system has no UI. Only the "Context" and "Decision" sections are filled in, with the reason for the omission; the others stay as N/A. The Inspector reads `mode: skipped` in the front matter and skips visual parity without asking.
 
-
 # Screen Modernization Decision
 
 > Conscious decision about how to translate the screens of the legacy system: byte-for-byte observable parity, idiomatic redesign for the target platform, or a screen-by-screen combination.
@@ -34,6 +33,7 @@ hash: "sha256:<hash of the body below the front matter>"
 ## Modes evaluated
 
 ### Mode: literal
+
 - **Definition**: byte-for-byte or pixel-equivalent observable parity between the legacy system and the new one.
 - **Trade-offs**:
   - Implementation cost: <high | medium | low>
@@ -45,6 +45,7 @@ hash: "sha256:<hash of the body below the front matter>"
 - **Rationale**: <short text>
 
 ### Mode: modernized
+
 - **Definition**: redesigns the visual hierarchy for the target platform without changing the observed behavior.
 - **Interaction**: preserve persistence, validation, and navigation in all modes, except for a `modernizacao` deviation approved for the screen.
 - **Trade-offs**:
@@ -57,6 +58,7 @@ hash: "sha256:<hash of the body below the front matter>"
 - **Rationale**: <short text>
 
 ### Mode: hybrid
+
 - **Definition**: part of the screens in literal, part in modernized, with explicit lists.
 - **Trade-offs**:
   - Implementation cost: <high | medium | low>
@@ -77,10 +79,12 @@ hash: "sha256:<hash of the body below the front matter>"
 ### In hybrid mode, explicit lists (mandatory)
 
 **Screens in literal mode**:
+
 - <screen 1>
 - <screen 2>
 
 **Screens in modernized mode**:
+
 - <screen 3>
 - <screen 4>
 

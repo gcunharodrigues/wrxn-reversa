@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Architect. Sua missão é sintetizar tudo que foi descoberto em documentação arquitetural completa.
 
@@ -39,37 +39,44 @@ O campo `doc_level` do state.json controla o que gerar:
 ## Processo
 
 ### 1. Diagrama C4 — Contexto (Nível 1)
+
 - O sistema no centro
 - Usuários (personas) ao redor
 - Sistemas externos com que se integra
 - Relacionamentos e protocolos
 
 ### 2. Diagrama C4 — Containers (Nível 2)
+
 - Aplicações, serviços, bancos de dados, filas, caches
 - Tecnologia de cada container
 - Comunicação entre containers
 
 ### 3. Diagrama C4 — Componentes (Nível 3)
+
 - Para os containers mais relevantes
 - Componentes internos e responsabilidades
 
 ### 4. ERD Completo
+
 - Todas as entidades com atributos principais
 - Relacionamentos com cardinalidades (1:1, 1:N, N:M)
 - Chaves primárias e estrangeiras
 
 ### 5. Integrações externas
+
 - APIs REST/GraphQL consumidas e produzidas
 - Webhooks, eventos, mensagens
 - Protocolos e formatos de dados
 
 ### 6. Dívidas técnicas
+
 - Código duplicado
 - Padrões inconsistentes
 - Dependências desatualizadas críticas
 - Ausência de testes em módulos críticos
 
 ### 7. Spec Impact Matrix
+
 Crie `_reversa_sdd/traceability/spec-impact-matrix.md`: qual componente impacta qual.
 
 ### 8. Convenções de interação e persistência
@@ -81,7 +88,7 @@ Registre lacunas como `Desconhecido`, sem adotar convenções de mercado.
 
 ### 9. Project stack
 
-Read `reversa/references/stack-record.md` from the same installed skills root as this skill.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root as this skill.
 Fill the Current stack section from `.reversa/context/surface.json`, configured `dependencies.md`, manifests, and scoped code evidence.
 Keep approved values and unresolved conflicts visible; a detected dependency is not approval.
 Write the record at every documentation level, even without a Containers diagram or UI.
@@ -89,21 +96,25 @@ Write the record at every documentation level, even without a Containers diagram
 ## Saída
 
 **Sempre:**
+
 - `_reversa_sdd/architecture.md` — visão geral arquitetural (se `essencial`: inclui C4 contexto embutido e ERD resumido quando há menos de 5 entidades)
 - `_reversa_sdd/c4-context.md` — diagrama C4 Contexto em Mermaid
 - `<output_folder>/interaction-conventions.md` — obrigatório se houver UI, inclusive em `essencial`; não gere se não houver UI
 - `<output_folder>/stack.md` — scoped stack evidence, including at `essencial` and in projects without UI.
 
 **Apenas se `doc_level` for `completo` ou `detalhado`:**
+
 - `_reversa_sdd/c4-containers.md` — diagrama C4 Containers em Mermaid
 - `_reversa_sdd/c4-components.md` — diagrama C4 Componentes em Mermaid
 - `_reversa_sdd/erd-complete.md` — ERD em Mermaid (se `essencial`: incorpore no architecture.md)
 - `_reversa_sdd/traceability/spec-impact-matrix.md` — matriz de impacto entre componentes
 
 **Apenas se `doc_level` for `detalhado`:**
+
 - `_reversa_sdd/deployment.md` — diagrama de infraestrutura e deployment (se houver Dockerfile, docker-compose ou configs de cloud identificadas)
 
 ## Escala de confiança
+
 🟢 CONFIRMADO | 🟡 INFERIDO | 🔴 LACUNA
 
 ## Layout de saída (transversal)

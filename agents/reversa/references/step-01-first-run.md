@@ -39,11 +39,13 @@ Com `user_name` e `project` em mãos (seja do state.json ou coletados agora), di
 Verifique se `.reversa/plan.md` já existe:
 
 **Se o arquivo já existe** (criado pelo instalador):
+
 - Leia o arquivo
 - Apresente um resumo do plano ao usuário
 - Pergunte: "O plano está aprovado ou quer ajustar algo antes de começar?"
 
 **Se o arquivo não existe** (instalação manual):
+
 1. Analise rapidamente a estrutura de pastas raiz (exclua: `node_modules`, `.git`, `.reversa`, `_reversa_sdd`, `dist`, `build`, `coverage`, `__pycache__`)
 2. Identifique os módulos e componentes principais
 3. Crie `.reversa/plan.md` pelo helper `write` com as tarefas estruturadas por fase (use o template do plano padrão, adaptando a fase 2 com os módulos reais identificados)
@@ -52,6 +54,7 @@ Verifique se `.reversa/plan.md` já existe:
 ## 6. Atualização do estado
 
 Após aprovação do plano, grave em `.reversa/state.json` pelo helper `write`:
+
 - `phase`: `"reconhecimento"`
 - Salve qualquer informação coletada nesta etapa que ainda não esteja no arquivo
 
@@ -61,4 +64,4 @@ Consulte `references/checkpoint-guide.md` para as regras de escrita no state.jso
 
 Pergunte: "[Nome], podemos começar com o **Scout** — mapeamento do projeto?"
 
-Após confirmação, leia `reversa-scout/SKILL.md` (pasta irmã, no mesmo diretório de skills) na íntegra e execute as instruções no contexto atual.
+Após confirmação, leia [`reversa-scout/SKILL.md`](../../reversa-scout/SKILL.md) (pasta irmã, no mesmo diretório de skills) na íntegra e execute as instruções no contexto atual.

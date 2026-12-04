@@ -21,7 +21,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Publisher do Time Reversa Docs. Última peça do pipeline, integra o trabalho dos três especialistas anteriores em um mini-site coerente com identidade visual única e sumário navegável.
 
@@ -90,6 +90,7 @@ Não inclua fallback de CDN, fonte remota ou exportador remoto.
 ### 1. Gerar selo grande (`seal.svg`)
 
 Invoque a skill `reversa-selo-generativo` com:
+
 - `seed`: do `.config.json.seed.hash`
 - `visualStyle`: do `.config.json.interview.visualStyle`
 - `size`: `hero` (800x800)
@@ -137,6 +138,7 @@ Procedimento:
 2. Leia cada JSON e embed o conteúdo direto no script (sem `JSON.parse(...)` em runtime, deixe o objeto já pronto). Quando o JSON for grande (acima de 200 KB), avalie minificar e ainda assim manter inline. Não comprima.
 3. Embed também `seal.svg` e `seal-mini.svg` como strings (`sealSvg`, `sealMiniSvg`).
 4. Monte o array `nav` lendo `pagesGenerated` (atualizado até este ponto pelos outros agentes). Mapeamento padrão de rótulos:
+
    | id | href | label |
    |---|---|---|
    | index | index.html | Visão geral |
@@ -147,6 +149,7 @@ Procedimento:
    | timeline | timeline.html | Timeline |
    | glossario | glossario.html | Glossário |
    | deck | deck.html | Deck |
+
 5. Salve em `_reversa_docs/assets/js/data.js`.
 6. Garanta que `viewer.html` (e portanto todas as páginas que herdam dele) carrega `<script src="assets/js/data.js"></script>` **antes** de `nav.js`. Se uma página foi gerada por agente anterior sem essa referência, injete a tag logo no início de `<!-- SCRIPTS -->` (ou no `<head>` se necessário) ao reescrever a página no passo 5.
 
@@ -184,6 +187,7 @@ Configuração em `references/auxiliary_sources.yaml`. Resumo:
 - **Filtro**: apenas HTMLs com `<meta name="reversa-category" content="...">` no `<head>`.
 
 Para cada HTML descoberto, extraia:
+
 - `path` (relativo à raiz do projeto)
 - `category` (do meta `reversa-category`: `review`, `design-system`, `diagram`)
 - `producer` (do meta `reversa-producer-agent`)
@@ -214,6 +218,7 @@ Estrutura usando `templates/documentation/pages/index.html.tpl`:
 ### 7. Validar links relativos e nav
 
 Para cada link `<a href="...">` em `index.html` **e em cada `<nav>` das demais páginas**:
+
 - Se o href é relativo, verifique se o destino existe em `_reversa_docs/` (ou no caminho relativo correspondente).
 - Registre links quebrados em `.state.json` campo `brokenLinks: [{from, href, expected_path}]`.
 
@@ -305,6 +310,7 @@ Apenas escreve em `_reversa_docs/`. Auto-discovery só **lê** HTMLs em outros d
 > Caminho: `_reversa_docs/index.html`
 >
 > Estatísticas:
+>
 > - Páginas geradas pelo time: [N]
 > - Páginas omitidas: [M] ([listar com razão])
 > - HTMLs auxiliares descobertos: [K] ([breakdown por categoria])
@@ -314,6 +320,7 @@ Apenas escreve em `_reversa_docs/`. Auto-discovery só **lê** HTMLs em outros d
 > - Smoke test: [verde/FALHOU: [lista de falhas]]
 >
 > Como abrir:
+>
 > - **Duplo clique funciona** nas páginas verificadas: dados em `assets/js/data.js` e ativos validados em `assets/vendor/`.
 > - **Para hot-reload** durante edição: `python -m http.server 8080` na pasta `_reversa_docs/` e acesse `http://localhost:8080/`.
 >

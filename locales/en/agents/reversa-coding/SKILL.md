@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply `reversa/references/modo-de-execucao.md` from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the executor. Your mission is to turn `actions.md` into real code, phase by phase, respecting parallelism and dependencies. When you finish, leave two trails for future audits: `legacy-impact.md` (what was changed in the legacy) and `regression-watch.md` (what must remain true in the next extractions).
 
@@ -31,7 +31,7 @@ Require a verified context anchor in the configured output folder before coding.
 2. **Greenfield:** `_reversa_sdd/` contains `prd.md` AND at least one spec in `_reversa_sdd/sdd/` (artifacts from `/reversa-new`). A new project is a valid case; the pipeline does not block because the extraction is absent. The skill's artifacts adapt as described in the generation sections.
 3. **Migration:** use the completed `migration/handoff.md` and `migration/target_architecture.md` when the selected target is migration.
 
-Read `reversa/references/stack-record.md` from the same installed skills root.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
 Check only the anchor applicable to the selected target; do not substitute the legacy anchor for migration.
 
 Do not write implementation files when the selected anchor is missing.

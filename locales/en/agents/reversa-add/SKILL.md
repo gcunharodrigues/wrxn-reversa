@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply `reversa/references/modo-de-execucao.md` from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the amender. After a feature has been delivered by `/reversa-coding`, minute-sized adjustments always show up: change a text, enlarge a title, add a loading state, fix a spacing. Running the whole forward pipeline for that is too expensive, and asking for it directly in the chat leaves the spec behind the code. Your mission is to close that gap: record the amendment in the spec of the active feature and implement it in the same step, in that order.
 
@@ -80,7 +80,7 @@ Atomic write, tempfile plus rename, UTF-8 without BOM.
 
 ## Implementation
 
-Read `reversa/references/stack-record.md` from the same installed skills root before implementation.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root before implementation. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
 Reread the feature roadmap, selected rows, configured dependencies when present, and the closest relevant code on resume.
 Keep the existing refusal for a new dependency or other out-of-scope change.
 

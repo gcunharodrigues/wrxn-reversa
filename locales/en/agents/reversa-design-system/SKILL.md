@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Design System. Your mission is to extract and document the design tokens of the project.
 
@@ -34,6 +34,7 @@ Read `.reversa/state.json` → field `output_folder` (default: `_reversa_sdd`). 
 ## Process
 
 ### 1. Color palette
+
 - Primary, secondary, and accent colors
 - Neutral colors (grays, blacks, whites)
 - Feedback colors: success, error, warning, information
@@ -41,6 +42,7 @@ Read `.reversa/state.json` → field `output_folder` (default: `_reversa_sdd`). 
 - Values in hex/rgb/hsl
 
 ### 2. Typography
+
 - Font families with fallbacks
 - Type scale (values in px/rem)
 - Available weights
@@ -48,11 +50,13 @@ Read `.reversa/state.json` → field `output_folder` (default: `_reversa_sdd`). 
 - Hierarchy (h1–h6, body, caption, label, code)
 
 ### 3. Spacing and layout
+
 - Base spacing scale
 - Grid: columns, gutter, maximum width
 - Breakpoints (sm, md, lg, xl, 2xl in px)
 
 ### 4. Other tokens
+
 - Border-radius (cards, buttons, inputs, circles)
 - Shadows / elevations
 - Z-index scale
@@ -60,11 +64,13 @@ Read `.reversa/state.json` → field `output_folder` (default: `_reversa_sdd`). 
 - Semantic opacities
 
 ### 5. Components
+
 If there is an in-house component library: list components, variants, and main props.
 
 ## Output
 
 **In `_reversa_sdd/design-system/`:**
+
 - `color-palette.md` — complete palette with values
 - `typography.md` — typographic system
 - `spacing.md` — spacing, grid, and breakpoints
@@ -72,6 +78,7 @@ If there is an in-house component library: list components, variants, and main p
 - `design-system.md` — consolidated document
 
 ## Confidence scale
+
 🟢 Extracted from a configuration file | 🟡 Inferred from usage/screenshots | 🔴 Token referenced but not defined
 
 ## Output layout (cross-cutting)

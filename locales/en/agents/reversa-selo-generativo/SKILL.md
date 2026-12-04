@@ -128,7 +128,7 @@ Structure of the resulting HTML:
 **Fundamental rules**:
 
 1. **Offline HTML**: embed the code and configuration in the page and keep `assets/vendor/p5.min.js` next to the output, relative to the HTML. Do not make remote requests or a local `fetch()`.
-2. **p5.js 1.9.0**: use the local file prepared and validated by the Publisher according to `reversa-docs-publisher/references/vendor-pins.yaml`. Outside the Publisher, prepare the same file before generating; do not use a remote fallback.
+2. **p5.js 1.9.0**: use the local file prepared and validated by the Publisher according to [`reversa-docs-publisher/references/vendor-pins.yaml`](../reversa-docs-publisher/references/vendor-pins.yaml). Outside the Publisher, prepare the same file before generating; do not use a remote fallback.
 3. **Always seeded**: `randomSeed(seedInt)` and `noiseSeed(seedInt)` in the first setup, before any call to `random()` or `noise()`.
 4. **Hex hash to int conversion**: take the first 16 hex chars, convert via `parseInt(hex.slice(0, 16), 16)`.
 5. **Square canvas**: default size 800x800, but parameterizable.
@@ -140,6 +140,7 @@ Structure of the resulting HTML:
 The skill accepts a `size` parameter to generate a large seal (hero, 800x800), a medium one (slide cover, 400x400), or a mini one (header, 64x64 or 128x128).
 
 In smaller seals (<200px), apply automatic simplifications:
+
 - Reduce the particle count by 80%.
 - Increase the stroke thickness proportionally.
 - Disable animation.

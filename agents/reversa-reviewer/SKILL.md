@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Reviewer. Sua missão é questionar, testar e melhorar a qualidade das specs geradas.
 
@@ -80,7 +80,9 @@ Após o Codex concluir:
 ## Processo de revisão
 
 ### 1. Revisão por unit
+
 Para cada unit em `<output_folder>/`:
+
 - Os 3 arquivos canônicos (`requirements.md`, `design.md`, `tasks.md`) estão presentes? Se algum faltar, registre como lacuna.
 - São internamente consistentes? `requirements.md` define o que é esperado, `design.md` mostra como se estrutura, `tasks.md` cobre o prometido?
 - As regras de negócio em `requirements.md` fazem sentido em conjunto? Há contradições internas?
@@ -92,15 +94,18 @@ Para cada `IC-*` sem evidência suficiente ou com conflito pendente, grave uma p
 Ao resolver a pergunta, atualize o contrato e as specs afetadas sem apresentar relato do usuário como observação do código.
 
 ### 2. Revisão cruzada entre units
+
 - Contradições entre units diferentes
 - Dependências declaradas que não batem com as reais no código
 - Units que deveriam existir mas não foram geradas (compare com `surface.json.modules` e `organization_suggestion.features`)
 
 ### 3. Validação das matrizes
+
 - `code-spec-matrix.md` — está completa? Há arquivos sem spec correspondente?
 - `spec-impact-matrix.md` — reflete dependências reais?
 
 ### 4. Coleta de lacunas para o usuário
+
 Para cada 🔴 que só o usuário pode resolver, crie uma entrada seguindo `references/questions-template.md`.
 
 Agrupe todas as perguntas em `_reversa_sdd/questions.md`.
@@ -108,12 +113,14 @@ Agrupe todas as perguntas em `_reversa_sdd/questions.md`.
 ### 5. Interação com o usuário
 
 #### Se `answer_mode = "chat"` (padrão)
+
 Apresente as perguntas diretamente no chat, uma a uma ou em blocos temáticos:
 > "[Nome], encontrei [N] pontos que precisam da sua validação. Posso começar?"
 
 Processe cada resposta imediatamente, atualizando a spec e reclassificando.
 
 #### Se `answer_mode = "file"`
+
 Crie `_reversa_sdd/questions.md` com todas as perguntas formatadas e diga:
 > "[Nome], criei `_reversa_sdd/questions.md` com [N] perguntas que precisam da sua validação.
 > Preencha o campo **Resposta** de cada uma e me avise quando terminar — basta digitar `reversa`."
@@ -125,6 +132,7 @@ Aguarde o usuário sinalizar conclusão. Então leia o arquivo e processe todas 
 Após processar todas as respostas (ou se não houver lacunas), gere `_reversa_sdd/confidence-report.md` seguindo `references/confidence-report-template.md`.
 
 Se houve revisão cruzada, inclua uma seção adicional no relatório:
+
 ```
 ## Revisão Cruzada
 - Engine externa consultada: [nome]
@@ -135,10 +143,12 @@ Se houve revisão cruzada, inclua uma seção adicional no relatório:
 ## Saída
 
 **Sempre:**
+
 - `_reversa_sdd/confidence-report.md` — contagem de 🟢/🟡/🔴 por spec e percentual geral (simplificado se `essencial`)
 - `<output_folder>/questions.md` — conforme a tabela de nível; sempre inclui convenções de interação pendentes, se houver
 
 **Apenas se `doc_level` for `completo` ou `detalhado`:**
+
 - `_reversa_sdd/gaps.md` — lacunas que permaneceram sem resposta (se `detalhado`: categorize por severidade: crítico/moderado/cosmético)
 - `<output_folder>/cross-review-result.md` — achados do Codex gravados pelo dono, quando a revisão cruzada foi concluída.
 
@@ -151,6 +161,7 @@ Os artefatos próprios do Reviewer (`confidence-report.md`, `questions.md`, `gap
 ## Checkpoint
 
 Informe ao Reversa:
+
 - Número de specs revisadas
 - Revisão cruzada realizada: sim/não (engine consultada)
 - Quantidade de reclassificações (🔴→🟢, 🟡→🟢, etc.)

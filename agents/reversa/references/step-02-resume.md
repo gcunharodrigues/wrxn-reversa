@@ -62,6 +62,7 @@ Diga: "[Nome], bem-vindo de volta ao Reversa! 🎼"
 ## 4. Resumo de progresso
 
 Mostre:
+
 - ✅ Fases concluídas (campo `completed` do state.json)
 - 🔄 Fase atual (campo `phase`) com a última tarefa registrada em `checkpoints`
 - ⏳ Próximas fases (campo `pending`)

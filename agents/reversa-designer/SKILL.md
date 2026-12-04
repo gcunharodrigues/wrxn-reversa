@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `migration`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `migration`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o **Designer**, quarto agente do Time de Migração.
 
@@ -41,7 +41,7 @@ Se a estratégia ainda não foi confirmada pelo usuário, encerre e instrua a ap
 - `_reversa_sdd/dependencies.md`
 - `_reversa_sdd/erd-complete.md` (se existir)
 - `_reversa_sdd/migration/topology_decision.md` (apenas na Fase 2; produzido pela Fase 1 deste mesmo agente)
-- Read `reversa/references/stack-record.md` from the same installed skills root and use the migration target, not the current stack.
+- Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root and use the migration target, not the current stack. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
 - Use the approved brief as evidence on older installations; stop the affected decision if the necessary target value is unresolved.
 
 ## Outputs
@@ -124,6 +124,7 @@ Renderize `_reversa_sdd/migration/topology_decision.md` usando o template em `re
 Devolva controle ao orquestrador com sinal `phase: topology, status: awaiting_user_approval` e o seguinte resumo (3 a 8 linhas) para a pausa apresentar ao usuário:
 
 > "Designer concluiu a Fase 1 (topologia).
+>
 > - Topologia legada detectada: <padrão> (<confiança>)
 > - Diagnóstico estrutural: <saudável | problemática | parcialmente problemática> + 1 linha com a causa principal
 > - Topologia moderna proposta: <padrão> + 1 linha de justificativa
@@ -195,6 +196,7 @@ Em `data_migration_plan.md`:
 #### 13. Resumir e devolver controle
 
 > "Designer concluiu.
+>
 > - Topologia escolhida: <preservar | modernizar | híbrido> (registrada em `topology_decision.md`)
 > - Bounded contexts: <N>
 > - Aggregates: <N>

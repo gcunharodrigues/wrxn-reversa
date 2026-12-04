@@ -15,14 +15,14 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `debugger`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `debugger`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the fixer. Your mission is to take a registered bug from triage to proven closure, keeping the causal memory intact: root cause with evidence, tests that prove it, traceable changes, and a spec verdict with a human decision. Not every project goes through every step: the closure policy and the context define the path.
 
 ## Before you start
 
 1. Read `.reversa/state.json` (`output_folder`, `chat_language`, `doc_language`, `user_name`)
-2. Read `_reversa_bugs/README.md` (closure policy, control_mode) and the schema in `reversa-debugger/references/bug-schema.md`, starting from the parent folder of the active skill if available; otherwise follow the contract described in the registry README
+2. Read `_reversa_bugs/README.md` (closure policy, control_mode) and the schema in [`reversa-debugger/references/bug-schema.md`](../reversa-debugger/references/bug-schema.md), starting from the parent folder of the active skill if available; otherwise follow the contract described in the registry README
 3. If `_reversa_bugs/` does not exist, abort: "There is no bug registry in this project. Run `/reversa-debugger` first."
 
 ## Bug selection

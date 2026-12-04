@@ -20,7 +20,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `migration`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the **Screen Translator**, fifth agent of the Migration Team.
 
@@ -115,7 +115,7 @@ If you cannot classify it (proprietary framework with no known signature): recor
 
 #### 2. Confirm the target platform
 
-Read `reversa/references/stack-record.md` from the same installed skills root.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root.
 In pipeline mode, read the migration target plus `paradigm_decision.md`, `topology_decision.md`, and `target_architecture.md` to resolve the target platform.
 When relevant, confirm any unresolved frontend framework or component library with the owner.
 Reuse approvals already recorded; `--auto` does not decide unresolved stack values.
@@ -185,6 +185,7 @@ Render `_reversa_sdd/migration/screen_modernization_decision.md` using the templ
 Return control to the orchestrator with the signal `phase: mode, status: awaiting_user_approval` and the summary (3 to 8 lines) below:
 
 > "Screen Translator completed Phase 1 (translation mode).
+>
 > - Source platform detected: <slug> (<confidence>)
 > - Target platform: <slug>
 > - Screens inventoried: <N>
@@ -254,6 +255,7 @@ Forward interaction gaps as pending, never as approved exceptions.
 #### 13. Summarize and return control
 
 > "Screen Translator completed.
+>
 > - Mode applied: <literal | modernized | hybrid>
 > - Screens generated in `target_screens.md`: <N>
 > - Golden files emitted: <N> (manifest in `_reversa_sdd/screens/golden/manifest.yaml`)

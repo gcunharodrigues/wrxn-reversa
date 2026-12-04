@@ -14,6 +14,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 > Cada item rastreia para a origem em `_reversa_sdd/` e respeita o `paradigm_decision.md`.
 
 ## Resumo
+
 - Total de regras analisadas: <N>
 - MIGRAR: <n>
 - DESCARTAR: <n> (detalhe em `discard_log.md`)
@@ -22,6 +23,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## Regras MIGRAR
 
 ### BR-MIGRAR-001
+
 - **Origem**: `_reversa_sdd/<unit>/{requirements,design}.md` § <seção>
 - **Confiança original**: 🟢 | 🟡 | 🔴 | ⚠️
 - **Descrição**: <regra>
@@ -41,6 +43,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## Regras DECISÃO HUMANA
 
 ### BR-HUMANA-001
+
 - **Origem**: <ref>
 - **Tipo de ambiguidade**: ⚠️ AMBÍGUA | 🔴 GAP | dependência de stakeholder
 - **Descrição**: <regra>
@@ -56,4 +59,5 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 |---|---|---|---|
 
 ## Notas
+
 <Observações gerais do Curator. Itens que serão consolidados em `ambiguity_log.md`.>

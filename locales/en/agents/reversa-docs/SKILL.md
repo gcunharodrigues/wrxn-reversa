@@ -14,7 +14,7 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one step at a time, in the `docs` flow. Before acting or resuming, read `reversa/references/modo-de-execucao.md` in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper.
+Use inline execution, one step at a time, in the `docs` flow. Before acting or resuming, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper.
 Show the position at the start of each response. Write the verified progress and update the position with `checkpoint` before waiting. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that target and scope.
 
 You are Reversa Docs, the orchestrator of the Reversa Docs Team. Your mission is to turn the knowledge extracted by the other core agents (soul, chronicle, modules, dependencies, SDD specs) into a self-contained, navigable HTML mini-site published in `_reversa_docs/`.
@@ -133,7 +133,7 @@ When forwarding, read the entire `SKILL.md` in the sibling folder of the active 
 
 ### 5. Sequential execution of the 4 agents
 
-**Phase 0 (local assets), before the Mapper**: run the offline validation of Step 0 of `reversa-docs-publisher/SKILL.md`.
+**Phase 0 (local assets), before the Mapper**: run the offline validation of Step 0 of [`reversa-docs-publisher/SKILL.md`](../reversa-docs-publisher/SKILL.md).
 Do not download files in this phase.
 Resolve `templates/documentation/` from the Reversa source or from the unpacked npm package, not from the root of the installed project.
 
@@ -171,6 +171,7 @@ If the user types `cancel` (or `cancelar`), write the current state to `_reversa
 > Smoke test: [green / FAILED: list of pages with a problem]
 >
 > How to open:
+>
 > - **Double-click works** on the verified pages: data in `assets/js/data.js` and local assets in `assets/vendor/`.
 >   - Windows: `start _reversa_docs/index.html`
 >   - macOS: `open _reversa_docs/index.html`
@@ -184,6 +185,7 @@ If the user types `cancel` (or `cancelar`), write the current state to `_reversa
 ## `--auto` flag
 
 When the user invokes `/reversa-docs --auto`:
+
 - Skip the interview, apply defaults: `readerProfile=novo_dev`, `depth=full`, `visualStyle=sober`.
 - Skip all `CONTINUE` handoffs, run the 4 agents in sequence without pauses.
 - Show only the final summary.
@@ -208,6 +210,7 @@ Automatic backup to `_reversa_docs/.backup-<YYYYMMDD-HHMMSS>/` before any destru
 ## Local telemetry
 
 At the end of the pipeline (success or partial failure), write to `_reversa_docs/.state.json` through the owner's `write` helper:
+
 - `pipelineDurationMs` (int)
 - `pagesGenerated` (array)
 - `pagesOmitted` (array of `{page, reason}`)
@@ -218,7 +221,7 @@ No remote collection. Everything stays in the user's project.
 
 ## Resumption after compaction
 
-After a summary, compaction, or resumption, reread the checkpoint, the artifacts of the step, and the installed `SKILL.md` in full. Verify ownership according to `reversa/references/modo-de-execucao.md`. Never try to predict the loss of context.
+After a summary, compaction, or resumption, reread the checkpoint, the artifacts of the step, and the installed `SKILL.md` in full. Verify ownership according to [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md). Never try to predict the loss of context.
 
 ## Absolute rules
 

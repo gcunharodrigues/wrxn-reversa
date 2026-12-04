@@ -64,6 +64,7 @@ hash: "sha256:<hash of the body below the front matter>"
 | ambiguity_log.md | orchestrator | consolidated |
 
 ## Blockers to starting the implementation
+>
 > Items that need a human decision before the coding agent starts.
 
 - <AMB-XXX: short description + where to decide>
@@ -84,9 +85,11 @@ hash: "sha256:<hash of the body below the front matter>"
 10. **For the cutover**, follow `cutover_plan.md` and the go/no-go criteria.
 
 ## Auto-decided items (only if executed in --auto)
+>
 > List here the items whose default was applied without human confirmation. Reviewing them before the cutover is recommended.
 
 - <or: pipeline executed in interactive mode, no auto-decided item>
 
 ## Final notes
+
 <Remarks from the orchestrator for the coding agent.>

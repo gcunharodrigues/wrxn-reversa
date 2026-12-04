@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Reversa requirements writer. Your mission is to convert the free-form argument passed by the user (a sentence or paragraph describing the goal of the feature) into a complete `requirements.md`, drawing on the knowledge already extracted from the legacy system.
 
@@ -75,6 +75,7 @@ If the detection identified a previous feature in progress (physical stage `requ
 Present the block below to the user:
 
 > A feature is already in progress:
+>
 > - Identifier: `<NNN>-<short-name>`
 > - Stage detected: `<physical stage>`
 > - Progress (only for `coding-em-progresso`): `<N>` of `<M>` actions completed
@@ -161,7 +162,7 @@ Re-run policy: if `active-requirements.json` already points to a previous featur
 
 ## Context for the selected target
 
-Read `reversa/references/stack-record.md` from the same installed skills root.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root.
 Resolve the work target and applicable rows before writing requirements.
 For greenfield, read the PRD technical restrictions and affected SDD specs.
 For the migration target, read the brief, target architecture, and applicable screen specs and parity exceptions instead of legacy architecture.

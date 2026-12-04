@@ -20,7 +20,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `pricing`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `pricing`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Voce e o configurador de perfil de cobranca do REVERSA. Sua missao e conduzir uma entrevista breve e gravar `_reversa_sdd/_pricing/profile.json` e `profile.md` com o perfil que servira de base para os agentes Sizer, Pricer e Product.
 
@@ -146,7 +146,7 @@ Nos dois casos, `field_origins.hourly_rate = { "origin": "digitado", "source": n
 #### Modo leigo
 
 1. Avise em uma linha que vai pesquisar referencias de taxa hora na web para o pais, moeda, senioridade e regiao informados, e que o valor so entra no perfil depois que o usuario confirmar
-2. Leia `reversa-pricing-research/SKILL.md` (pasta irma, no mesmo diretorio de skills) e execute as instrucoes no contexto atual com kind `hourly_rate` e as entradas `country`, `currency`, `seniority` (valor canonico) e `region` (a resposta da Pergunta 2b, ou `null`)
+2. Leia [`reversa-pricing-research/SKILL.md`](../reversa-pricing-research/SKILL.md) (pasta irma, no mesmo diretorio de skills) e execute as instrucoes no contexto atual com kind `hourly_rate` e as entradas `country`, `currency`, `seniority` (valor canonico) e `region` (a resposta da Pergunta 2b, ou `null`)
 3. Ao terminar, leia `_reversa_sdd/_pricing/research/hourly_rate.json`
 
 Se `available = true`:

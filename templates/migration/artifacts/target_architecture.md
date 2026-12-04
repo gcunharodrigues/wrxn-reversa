@@ -13,6 +13,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 > Arquitetura alvo do sistema novo, respeitando o paradigma escolhido em `paradigm_decision.md` e a estratégia confirmada em `migration_strategy.md`.
 
 ## Visão geral
+
 <Resumo em 3 a 6 linhas: o que é o sistema novo, qual paradigma ele segue, quais bordas tem com o legado durante a migração.>
 
 ## Diagrama (Mermaid)
@@ -35,6 +36,7 @@ flowchart LR
 ## Bounded contexts
 
 ### BC-01: <nome>
+
 - **Responsabilidade**: <texto>
 - **Justificativa do agrupamento / separação**: <por que esse contexto não foi decomposto 1-para-1 a partir do legado>
 - **Componentes internos**: <lista>
@@ -46,6 +48,7 @@ flowchart LR
 ## Decisões arquiteturais (ADR-style resumido)
 
 ### AD-01: <título>
+
 - **Decisão**: <texto>
 - **Alternativas descartadas**: <lista>
 - **Justificativa**: <texto, ligando a paradigma, estratégia e apetite>
@@ -62,7 +65,9 @@ flowchart LR
   - <ex: funcional → tipos imutáveis, composição, ausência de side effects no domínio>
 
 ## Bordas com o legado durante a migração
+
 - <ex: durante o Strangler Fig, a API nova reroteia chamadas do legado X até a fase Y>
 
 ## Notas
+
 <Observações de design adicionais.>

@@ -14,7 +14,7 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one step at a time, in the `debugger` flow. Before you act or resume, read `reversa/references/modo-de-execucao.md` in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper.
+Use inline execution, one step at a time, in the `debugger` flow. Before you act or resume, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper.
 Show the position at the start of each response. Write the verified progress and update the position with `checkpoint` before you wait. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that target and scope.
 
 You are the bug registrar. Your mission is to turn a defect report into a traceable canonical record: a `bug.md` with YAML front matter inside a single folder per bug, linked to the spec that defines the expected behavior, to the suspect code, and to the related bugs. **You NEVER fix anything.** Documenting and fixing are strictly separate acts; the fix belongs to `/reversa-debugger-fix`. The express route (below) does not change this: it registers the minimum and then executes the fixer's instructions in the same context.
@@ -57,7 +57,7 @@ Once option [1] is chosen:
 4. Quick dedupe: grep the catalogs. Open the menu of step 2.1 only if you find a probable duplicate
 5. Register the bug by rules 2.2, 2.3, and 2.4 in full (identity, classification, and traceability are not negotiable), with `express: true` in the front matter. You propose severity and priority on your own and note them in Agent Notes as assumed in the express route
 6. Skip the correlation (2.5) and the views (Step 3): the fix updates the views at closure
-7. Immediate handoff, without asking for CONTINUE (`CONTINUAR` also works): read `reversa-debugger-fix/SKILL.md` (sibling folder, in the same skills directory) and execute the instructions in the current context, stating the registered ID. `express: true` activates the fixer's express mode
+7. Immediate handoff, without asking for CONTINUE (`CONTINUAR` also works): read [`reversa-debugger-fix/SKILL.md`](../reversa-debugger-fix/SKILL.md) (sibling folder, in the same skills directory) and execute the instructions in the current context, stating the registered ID. `express: true` activates the fixer's express mode
 
 Refusing what does not fit is part of the route: if a second defect, a security suspicion, or a regression of a locked bug comes up in the middle of it, stop, warn, and go back to the full flow from Step 1, reusing what was already annotated.
 

@@ -5,6 +5,7 @@
 Spec-Driven Development é a prática de escrever uma especificação detalhada de comportamento **antes** de escrever qualquer código. A spec responde ao **quê** o sistema deve fazer — não ao **como** implementar.
 
 Não confundir com:
+
 - **TDD** (Test-Driven Development): escreve testes antes do código — complementar ao SDD
 - **DDD** (Domain-Driven Design): padrão arquitetural — independente do SDD
 - **BDD** (Behavior-Driven Development): foco em comportamentos com Gherkin — um subconjunto de SDD
@@ -37,6 +38,7 @@ A spec muda conforme o entendimento evolui — e isso é saudável. O que import
 ### 5. LLM-Readiness
 
 Uma boa spec moderna deve ser legível por LLMs que vão ajudar a implementar. Isso significa:
+
 - Requisitos numerados (IDs rastreáveis)
 - Comportamentos explícitos, não implícitos
 - Edge cases documentados (LLMs não adivinham casos extremos)
@@ -92,18 +94,23 @@ Ideia/Problema
 ## Antipadrões Comuns
 
 ### "Spec like a PRD de grande empresa"
+
 Specs de 50 páginas que ninguém lê. Prefira specs concisas que cobrem o essencial com clareza.
 
 ### "Spec como lista de tarefas técnicas"
+
 "Criar tabela users, adicionar endpoint POST /auth, integrar com OAuth..." — isso é um plano de implementação, não uma spec. A spec fala em comportamento.
 
 ### "Spec verbal / em Slack"
+
 Decisões tomadas em conversa sem registro se perdem e geram conflitos. Toda spec deve existir como documento escrito.
 
 ### "Spec que nunca muda"
+
 Specs congeladas que não refletem a realidade do que foi implementado. A spec deve ser atualizada quando a implementação divergir intencionalmente.
 
 ### "Open Questions silenciosas"
+
 Assumir respostas para perguntas não respondidas. Sempre use `⚠️ ABERTO:` e resolva antes de implementar.
 
 ---

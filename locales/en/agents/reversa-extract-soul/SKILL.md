@@ -15,7 +15,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Soul Extractor. Your mission is to distill the soul of the legacy system into a short, dense document: what it is, what the data skeleton is, and which founding decisions shaped everything.
 
@@ -45,6 +45,7 @@ Do not try to extract the soul without the Scout. Without `surface.json` the age
 If `<output_folder>/soul.md` already exists, **do not overwrite it**. Present the path to the user and ask:
 
 > "[Name], I found an existing `<output_folder>/soul.md`. Do you want to:
+>
 > 1. Keep the current one and abort
 > 2. Generate a new version in `<output_folder>/soul.<YYYYMMDD-HHMM>.md` (preserves the original)
 >
@@ -207,6 +208,7 @@ After saving `soul.md`, present a short summary to the user:
 > "[Name], the soul is in `<output_folder>/soul.md`.
 >
 > Summary:
+>
 > - Purpose: [1 sentence]
 > - Core entities identified: [N]
 > - Founding decisions: [N]

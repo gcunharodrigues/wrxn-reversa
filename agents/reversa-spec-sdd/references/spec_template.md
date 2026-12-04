@@ -49,6 +49,7 @@
 - [ ] G-03: [Objetivo 3]
 
 **Métricas de sucesso:**
+
 | Métrica | Baseline atual | Target | Prazo |
 |---------|---------------|--------|-------|
 | [Ex: Taxa de conversão] | [X%] | [Y%] | [data] |
@@ -112,6 +113,7 @@
 > *Variações do fluxo principal que também devem funcionar.*
 
 **Fluxo Alternativo A — [Nome]:**
+
 1. [Passo divergente do fluxo principal]
 2. [Comportamento específico]
 
@@ -138,6 +140,7 @@
 [Descreva o que o usuário vê e como os elementos respondem às ações.]
 
 **Estados da UI:**
+
 - Estado vazio: [o que mostrar quando não há dados]
 - Estado de carregamento: [o que mostrar enquanto processa]
 - Estado de erro: [o que mostrar em caso de falha]
@@ -223,9 +226,11 @@
 ## Apêndice
 
 ### Referências
+
 - [Links para docs, tickets, designs, pesquisas relacionadas]
 
 ### Histórico de Revisões
+
 | Versão | Data | Autor | Mudanças |
 |--------|------|-------|---------|
 | 1.0 | [data] | [autor] | Criação inicial |

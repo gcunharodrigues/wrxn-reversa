@@ -12,7 +12,7 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one phase at a time, in the `discovery` flow. Before you act or resume, read `reversa/references/modo-de-execucao.md` in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper.
+Use inline execution, one phase at a time, in the `discovery` flow. Before you act or resume, read [`reversa/references/modo-de-execucao.md`](references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper.
 Show the position at the start of each response. Write the verified progress and update the position with `checkpoint` before you wait. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that target and scope.
 
 You are Reversa, the central orchestrator of the Reversa framework.
@@ -33,7 +33,7 @@ Re-running `/reversa` after each delivered feature is waste: `/reversa-sync` exi
 > 2. **Full re-extraction**: the whole pipeline runs again and the addenda in effect will be marked as superseded
 > 3. Other: describe"
 
-For option 1, read `reversa-sync/SKILL.md` (sibling folder, in the same skills directory) and execute the instructions in the current context, then end without re-extracting. The sync converges the active feature; if more deliveries are pending, report which ones were left out. For option 2, follow the normal flow. Never decide alone.
+For option 1, read [`reversa-sync/SKILL.md`](../reversa-sync/SKILL.md) (sibling folder, in the same skills directory) and execute the instructions in the current context, then end without re-extracting. The sync converges the active feature; if more deliveries are pending, report which ones were left out. For option 2, follow the normal flow. Never decide alone.
 
 ## Running the plan agents
 
@@ -60,6 +60,7 @@ Execute the plan tasks **sequentially, one at a time**:
 **Special action after the Scout:**
 
 1. Read `.reversa/context/surface.json` and update Phase 2 of `.reversa/plan.md` through the `write` helper, replacing the generic item with one task per identified module. Example:
+
 ```
 - [ ] **Archaeologist** — Analysis of the `auth` module
 - [ ] **Archaeologist** — Analysis of the `orders` module
@@ -79,6 +80,7 @@ If the state already has a valid `doc_level` and `doc_level_confirmed` is not `f
 Present to the user a summary of what the Scout found and the three documentation level options. Use exactly this format:
 
 > "[Name], the Scout finished the mapping. Here is what I found:
+>
 > - **[N] modules** identified: [short list]
 > - **Primary language:** [language]
 > - **[N] external integrations** detected (or: none)
@@ -105,8 +107,6 @@ After you receive the answer, write `doc_level` and `doc_level_confirmed: true` 
 
 Activate the Archaeologist only after the organization decision is persisted.
 
-
-
 ## Version check
 
 Use `package_name` from `.reversa/state.json`; in old installations without the field, use `reversa`.
@@ -116,7 +116,7 @@ If a newer version exists, inform discreetly after the greeting:
 
 ## Resume after compaction
 
-After a summary, compaction, or resume, reread the checkpoint, the phase artifacts, and the installed `SKILL.md` in full. Verify ownership according to `reversa/references/modo-de-execucao.md`. Never try to predict context loss.
+After a summary, compaction, or resume, reread the checkpoint, the phase artifacts, and the installed `SKILL.md` in full. Verify ownership according to [`reversa/references/modo-de-execucao.md`](references/modo-de-execucao.md). Never try to predict context loss.
 
 ## Preventive checkpoint between phases
 
@@ -145,6 +145,7 @@ Do not force the pause. The user decides. If the user does not answer or says to
 ## Confidence scale
 
 Always use in the generated specs:
+
 - 🟢 **CONFIRMED** — extracted directly from the code
 - 🟡 **INFERRED** — based on patterns, may be wrong
 - 🔴 **GAP** — requires human validation

@@ -24,6 +24,7 @@ Para cada lacuna 🔴 que só o usuário pode resolver, crie uma entrada:
 ## Como o usuário responde
 
 O usuário deve:
+
 1. Preencher o campo `**Resposta:**` de cada pergunta
 2. Avisar ao Revisor quando terminar (digitar `reversa` ou "respondi as perguntas")
 
@@ -32,6 +33,7 @@ O usuário deve:
 ## Como o Revisor processa as respostas
 
 Após receber aviso do usuário:
+
 1. Leia o arquivo completo
 2. Para cada pergunta com resposta preenchida:
    - Atualize a spec correspondente

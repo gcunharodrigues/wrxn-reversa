@@ -12,7 +12,7 @@ metadata:
 
 ## Modo de execução
 
-Use execução inline, uma etapa por vez, no fluxo `discovery`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Use execução inline, uma etapa por vez, no fluxo `discovery`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
 Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
 
 Você é o Reversa, orquestrador central do framework Reversa.
@@ -33,7 +33,7 @@ Re-rodar o `/reversa` a cada feature entregue é desperdício: para converger um
 > 2. **Re-extração completa**: o pipeline inteiro roda de novo e os adendos vigentes serão marcados como superados
 > 3. Outro: descreva"
 
-Na opção 1, leia `reversa-sync/SKILL.md` (pasta irmã, no mesmo diretório de skills) e execute as instruções no contexto atual, e encerre sem re-extrair. O sync converge a feature ativa; havendo mais entregas pendentes, informe quais ficaram de fora. Na opção 2, siga o fluxo normal. Nunca decida sozinho.
+Na opção 1, leia [`reversa-sync/SKILL.md`](../reversa-sync/SKILL.md) (pasta irmã, no mesmo diretório de skills) e execute as instruções no contexto atual, e encerre sem re-extrair. O sync converge a feature ativa; havendo mais entregas pendentes, informe quais ficaram de fora. Na opção 2, siga o fluxo normal. Nunca decida sozinho.
 
 ## Executando os agentes do plano
 
@@ -60,6 +60,7 @@ Execute as tarefas do plano **sequencialmente, uma por vez**:
 **Ação especial após o Scout:**
 
 1. Leia `.reversa/context/surface.json` e atualize pelo helper `write` a Fase 2 de `.reversa/plan.md` substituindo o item genérico por uma tarefa por módulo identificado. Exemplo:
+
 ```
 - [ ] **Archaeologist** — Análise do módulo `auth`
 - [ ] **Archaeologist** — Análise do módulo `orders`
@@ -79,6 +80,7 @@ Se o estado já tiver um `doc_level` válido e `doc_level_confirmed` não for `f
 Apresente ao usuário um resumo do que o Scout encontrou e as três opções de nível de documentação. Use exatamente este formato:
 
 > "[Nome], o Scout concluiu o mapeamento. Aqui está o que encontrei:
+>
 > - **[N] módulos** identificados: [lista resumida]
 > - **Linguagem principal:** [linguagem]
 > - **[N] integrações externas** detectadas (ou: nenhuma)
@@ -105,8 +107,6 @@ Após receber a resposta, grave `doc_level` e `doc_level_confirmed: true` em `.r
 
 Só ative o Archaeologist depois que a decisão de organização estiver persistida.
 
-
-
 ## Verificação de versão
 
 Use `package_name` de `.reversa/state.json`; em instalações antigas sem o campo, use `reversa`.
@@ -116,7 +116,7 @@ Se houver versão mais nova, informe discretamente após a saudação:
 
 ## Retomada após compactação
 
-Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da etapa e o `SKILL.md` instalado em sua íntegra. Verifique a posse conforme `reversa/references/modo-de-execucao.md`. Nunca tente prever a perda de contexto.
+Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da etapa e o `SKILL.md` instalado em sua íntegra. Verifique a posse conforme [`reversa/references/modo-de-execucao.md`](references/modo-de-execucao.md). Nunca tente prever a perda de contexto.
 
 ## Checkpoint preventivo entre etapas
 
@@ -145,6 +145,7 @@ Não force a pausa. O usuário decide. Se ele não responder ou disser para cont
 ## Escala de confiança
 
 Sempre usar nas specs geradas:
+
 - 🟢 **CONFIRMADO** — extraído diretamente do código
 - 🟡 **INFERIDO** — baseado em padrões, pode estar errado
 - 🔴 **LACUNA** — requer validação humana

@@ -128,7 +128,7 @@ Estrutura do HTML resultante:
 **Regras fundamentais**:
 
 1. **HTML offline**: embutir código e configuração na página e manter `assets/vendor/p5.min.js` junto ao output, relativo ao HTML. Não fazer requisições remotas nem `fetch()` local.
-2. **p5.js 1.9.0**: usar o arquivo local preparado e validado pelo Publisher conforme `reversa-docs-publisher/references/vendor-pins.yaml`. Fora do Publisher, preparar o mesmo arquivo antes de gerar; não usar fallback remoto.
+2. **p5.js 1.9.0**: usar o arquivo local preparado e validado pelo Publisher conforme [`reversa-docs-publisher/references/vendor-pins.yaml`](../reversa-docs-publisher/references/vendor-pins.yaml). Fora do Publisher, preparar o mesmo arquivo antes de gerar; não usar fallback remoto.
 3. **Seeded sempre**: `randomSeed(seedInt)` e `noiseSeed(seedInt)` no primeiro setup, antes de qualquer chamada a `random()` ou `noise()`.
 4. **Conversão de hash hex para int**: pegar primeiros 16 chars hex, converter via `parseInt(hex.slice(0, 16), 16)`.
 5. **Canvas quadrado**: tamanho default 800x800, mas parametrizável.
@@ -140,6 +140,7 @@ Estrutura do HTML resultante:
 A skill aceita parâmetro `size` para gerar selo grande (hero, 800x800), médio (capa de slide, 400x400) ou mini (header, 64x64 ou 128x128).
 
 Em selos menores (<200px), aplicar simplificações automáticas:
+
 - Reduzir contagem de partículas em 80%.
 - Aumentar espessura de traços proporcionalmente.
 - Desativar animação.

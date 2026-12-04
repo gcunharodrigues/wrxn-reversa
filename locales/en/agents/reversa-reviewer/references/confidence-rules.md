@@ -13,6 +13,7 @@ Use this scale on **every** statement in the specs. No exceptions.
 ## When to use each level
 
 ### 🟢 CONFIRMED
+
 - The behavior is explicit in the code (if/else, return, throw)
 - The value is a constant or enum defined in the code
 - The rule is in a descriptive comment next to the relevant code
@@ -22,6 +23,7 @@ Use this scale on **every** statement in the specs. No exceptions.
 - A cross-cutting convention can be confirmed by a shared implementation with observed consumers, or by three cited occurrences with reviewed exceptions.
 
 ### 🟡 INFERRED
+
 - The function/variable name suggests the behavior, but there is no explicit logic
 - The behavior is consistent with framework conventions (e.g. soft delete in Eloquent)
 - There are indications in the code but the complete logic is not visible in the analyzed scope
@@ -29,6 +31,7 @@ Use this scale on **every** statement in the specs. No exceptions.
 - Old comment or TODO that may not reflect the current state
 
 ### 🔴 GAP
+
 - The functionality is referenced but not implemented in the visible code
 - The logic depends on external configuration that is not accessible (environment variable, database, API)
 - The expected behavior contradicts what is in the code (possible bug or hidden logic)
@@ -40,22 +43,27 @@ Use this scale on **every** statement in the specs. No exceptions.
 ## Reclassification during review
 
 ### Upgrade: 🟡 → 🟢
+
 Conditions: finding direct evidence in the code that confirms the statement.
 Action: note the evidence (file + line) in the spec.
 
 ### Upgrade: 🔴 → 🟡
+
 Conditions: finding enough indications for a reasonable inference.
 Action: rephrase the statement as an inference, not a certainty.
 
 ### Upgrade: 🔴 → 🟢
+
 Conditions: the user confirms with concrete evidence (e.g. "yes, that is the rule").
 Action: update the spec and record the confirmation.
 
 ### Downgrade: 🟢 → 🟡
+
 Conditions: finding a contradiction between the spec and the real code.
 Action: flag the contradiction and reclassify.
 
 ### Downgrade: 🟡 → 🔴
+
 Conditions: finding evidence that the inference was wrong.
 Action: reclassify and create a question for the user if necessary.
 

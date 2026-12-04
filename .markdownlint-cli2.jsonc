@@ -1,0 +1,41 @@
+{
+  // Markdown lint for the bundled skills, their translations, and the installed templates.
+  // Run: npm run lint:md. Line and file size limits: scripts/verify-markdown.mjs.
+  "globs": ["agents/**/*.md", "locales/**/*.md", "templates/**/*.md", "AGENTS.md", "README.md"],
+  "ignores": [
+    // Vendored Impeccable bundle: changed only by scripts/sync-impeccable.mjs.
+    "agents/impeccable/**",
+    "templates/impeccable-agents/**",
+    "node_modules/**"
+  ],
+  "config": {
+    "default": true,
+    // Some harnesses cut a line at 2,000 characters when they read a file.
+    "MD013": { "line_length": 1999, "heading_line_length": 1999, "code_block_line_length": 1999 },
+    // Artifact templates repeat headings and hold several top-level titles on purpose.
+    "MD024": false,
+    "MD025": false,
+    // Skills and templates use inline HTML, HTML comments, and placeholders in angle brackets.
+    "MD033": false,
+    // Skill bodies start with prose after the front matter; templates start with a comment.
+    "MD041": false,
+    // Cosmetic or conflicting with the prompt style of the skills.
+    "MD026": false,
+    // Consecutive GitHub alerts are separate block quotes.
+    "MD028": false,
+    "MD029": false,
+    "MD034": false,
+    "MD036": false,
+    // Message templates that agents print keep their own indentation inside lists and block quotes.
+    "MD005": false,
+    "MD007": false,
+    "MD027": false,
+    "MD030": false,
+    // Code spans and formulas hold literal spaces and asterisks: the fix would change machine strings.
+    "MD037": false,
+    "MD038": false,
+    "MD040": false,
+    "MD046": false,
+    "MD060": false
+  }
+}

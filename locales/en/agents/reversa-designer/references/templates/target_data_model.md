@@ -13,6 +13,7 @@ hash: "sha256:<hash of the body below the front matter>"
 > Data model of the new system. Schema, relationships, and constraints.
 
 ## Overview
+
 <Short text: main database type, division per bounded context, roles (OLTP / OLAP / event store).>
 
 ## Data entities
@@ -61,4 +62,5 @@ CREATE TABLE pedidos (
 | pedidos | `<legacy schema>.tb_pedidos` | rename + normalized types |
 
 ## Notes
+
 <Additional remarks on the data model.>

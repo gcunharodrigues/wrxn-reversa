@@ -36,13 +36,16 @@ function reversaFolders(projectRoot) {
   return ['.reversa', output, '_reversa_docs', forward, '_reversa_bugs', '_reversa_refactor'];
 }
 
-// Glob simples relativo à raiz: `*` (sem `/`), `?` (um char sem `/`), `**` (qualquer coisa)
+// Glob simples relativo à raiz: `*` (sem `/`), `?` (um char sem `/`), `**` (qualquer coisa).
+// `**/` também casa zero pastas: `src/**/*.js` cobre `src/a.js`.
 function globToRegex(pattern) {
   const escaped = pattern
     .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+    .replace(/\*\*\//g, '\u0001')
     .replace(/\*\*/g, '\u0000')
     .replace(/\*/g, '[^/]*')
     .replace(/\?/g, '[^/]')
+    .replace(/\u0001/g, '(?:.*/)?')
     .replace(/\u0000/g, '.*');
   return new RegExp(`^${escaped}$`);
 }

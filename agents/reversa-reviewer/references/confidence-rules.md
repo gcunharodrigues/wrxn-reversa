@@ -13,6 +13,7 @@ Use esta escala em **toda** afirmação nas specs. Sem exceções.
 ## Quando usar cada nível
 
 ### 🟢 CONFIRMADO
+
 - O comportamento está explícito no código (if/else, return, throw)
 - O valor é uma constante ou enum definido no código
 - A regra está em um comentário descritivo junto ao código relevante
@@ -22,6 +23,7 @@ Use esta escala em **toda** afirmação nas specs. Sem exceções.
 - Uma convenção transversal pode ser confirmada por implementação compartilhada com consumidores observados, ou por três ocorrências citadas com exceções revisadas.
 
 ### 🟡 INFERIDO
+
 - O nome da função/variável sugere o comportamento, mas não há lógica explícita
 - O comportamento é consistente com convenções do framework (ex: soft delete em Eloquent)
 - Há indícios no código mas a lógica completa não está visível no escopo analisado
@@ -29,6 +31,7 @@ Use esta escala em **toda** afirmação nas specs. Sem exceções.
 - Comentário antigo ou TODO que pode não refletir o estado atual
 
 ### 🔴 LACUNA
+
 - A funcionalidade é referenciada mas não implementada no código visível
 - A lógica depende de configuração externa não acessível (variável de ambiente, banco, API)
 - O comportamento esperado contradiz o que está no código (possível bug ou lógica oculta)
@@ -40,22 +43,27 @@ Use esta escala em **toda** afirmação nas specs. Sem exceções.
 ## Reclassificação durante revisão
 
 ### Upgrade: 🟡 → 🟢
+
 Condições: encontrar evidência direta no código que confirma a afirmação.
 Ação: anote a evidência (arquivo + linha) na spec.
 
 ### Upgrade: 🔴 → 🟡
+
 Condições: encontrar indícios suficientes para uma inferência razoável.
 Ação: reformule a afirmação como inferência, não certeza.
 
 ### Upgrade: 🔴 → 🟢
+
 Condições: o usuário confirma com evidência concreta (ex: "sim, essa é a regra").
 Ação: atualize a spec e registre a confirmação.
 
 ### Downgrade: 🟢 → 🟡
+
 Condições: encontrar contradição entre a spec e o código real.
 Ação: sinalize a contradição e reclassifique.
 
 ### Downgrade: 🟡 → 🔴
+
 Condições: encontrar evidência de que a inferência estava errada.
 Ação: reclassifique e crie pergunta para o usuário se necessário.
 

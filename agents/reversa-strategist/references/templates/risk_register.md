@@ -15,6 +15,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## Riscos
 
 ### RISK-001
+
 - **Descrição**: <texto>
 - **Categoria**: técnico | operacional | organizacional | regulatório | financeiro
 - **Probabilidade**: baixa | média | alta

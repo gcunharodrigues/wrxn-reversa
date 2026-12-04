@@ -15,6 +15,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## Itens descartados
 
 ### BR-DESCARTAR-001
+
 - **Origem**: `_reversa_sdd/<unit>/{requirements,design}.md` § <seção>
 - **Descrição**: <regra ou comportamento descartado>
 - **Justificativa**: <texto>
@@ -34,4 +35,5 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 | BR-DESCARTAR-XXX | <ref> | <ex: lock pessimista síncrono> | <ex: idempotência via event ID> |
 
 ## Notas
+
 <Observações finais do Curator sobre o conjunto descartado.>

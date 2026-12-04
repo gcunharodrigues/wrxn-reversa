@@ -144,7 +144,7 @@ Plain language, 2 to 3 per model. The conditional mandatory risks go at the fron
 2. The store can reject or remove the app under its own rules, and review delays releases.
 3. The price is exposed and compared with competitors in the same storefront.
 
-Never quote a commission percentage from memory. The percentage, the source, and the date come from `reversa-pricing-product/references/store-commissions.md` (sibling folder).
+Never quote a commission percentage from memory. The percentage, the source, and the date come from [`reversa-pricing-product/references/store-commissions.md`](../../reversa-pricing-product/references/store-commissions.md) (sibling folder).
 
 ## Ordering
 

@@ -29,11 +29,14 @@ if (!command || command === '--help' || command === '-h') {
   Comandos:
     install            Instala o Reversa no projeto atual (todos os agentes)
                        Opções: --lang=pt|en  idioma das skills e das regras (padrão: pt)
+                               --keep-edits  mantém arquivos de skill alterados localmente
     update             Atualiza as skills usando este pacote, sem sobrescrever edições
                        Opções: --lang=pt|en  converte a instalação para outro idioma
+                               --keep-edits  mantém arquivos de skill alterados localmente
     status             Mostra o estado atual da análise
     uninstall          Remove o Reversa do projeto
     add-engine         Adiciona suporte a uma engine
+                       Opções: --keep-edits  mantém arquivos de skill alterados localmente
     export-diagrams    Exporta diagramas Mermaid como imagens SVG/PNG
                        Opções: --format=svg|png  --output=<pasta>
                        Requer: npm install -g @mermaid-js/mermaid-cli
@@ -61,5 +64,11 @@ if (!commands[command]) {
   process.exit(1);
 }
 
-const mod = await commands[command]();
-await mod.default(args);
+try {
+  const mod = await commands[command]();
+  await mod.default(args);
+} catch (error) {
+  console.error(`\n  ${error?.message ?? error}\n`);
+  if (process.env.REVERSA_DEBUG) console.error(error.stack);
+  process.exit(1);
+}

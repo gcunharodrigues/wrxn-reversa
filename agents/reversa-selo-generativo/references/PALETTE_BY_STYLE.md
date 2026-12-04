@@ -25,6 +25,7 @@ Estilo sóbrio, técnico, neutro. Foco em legibilidade e atemporalidade.
 ```
 
 Tradução visual:
+
 - Fundo: papel quebrado.
 - Foreground: azul-petróleo, cinza-pedra, terracota, verde-musgo, areia.
 - Accent: azul-meia-noite profundo.
@@ -47,6 +48,7 @@ Estilo cinematográfico, luxuoso, dark. Foco em contraste e brilho.
 ```
 
 Tradução visual:
+
 - Fundo: preto noite-azulada.
 - Foreground: dourado, vermelho-vinho, prata, azul-meia-noite, cinza-fumaça.
 - Accent: dourado claro (mais brilhante que o dourado base).
@@ -69,6 +71,7 @@ Estilo denso, saturado, alta densidade visual. Foco em distinção entre múltip
 ```
 
 Tradução visual:
+
 - Fundo: branco gelo.
 - Foreground: laranja, ciano, magenta, lima, índigo.
 - Accent: preto-azulado.
@@ -91,6 +94,7 @@ Estilo exploratório, etéreo, luminoso. Foco em 3D e contemplação.
 ```
 
 Tradução visual:
+
 - Fundo: preto-violeta profundo.
 - Foreground: rosa-aurora, ciano-glaciar, lilás-névoa, amarelo-suave, verde-aquoso.
 - Accent: branco luz.

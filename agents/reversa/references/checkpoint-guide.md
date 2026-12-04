@@ -12,6 +12,7 @@ Somente a sessão dona persiste o estado pelo helper descrito em `modo-de-execuc
 ## O que salvar a cada fase
 
 ### Ao iniciar uma fase
+
 ```json
 {
   "phase": "reconhecimento"
@@ -19,6 +20,7 @@ Somente a sessão dona persiste o estado pelo helper descrito em `modo-de-execuc
 ```
 
 ### Ao concluir um agente
+
 ```json
 {
   "checkpoints": {
@@ -35,6 +37,7 @@ Somente a sessão dona persiste o estado pelo helper descrito em `modo-de-execuc
 ```
 
 ### Ao concluir uma fase inteira
+
 ```json
 {
   "phase": "escavacao",
@@ -46,6 +49,7 @@ Somente a sessão dona persiste o estado pelo helper descrito em `modo-de-execuc
 ### Ao marcar uma tarefa parcial do Archaeologist
 
 Receba a proposta do agente após cada módulo. Verifique os arquivos, grave o checkpoint e só então passe ao próximo.
+
 ```json
 {
   "checkpoints": {
@@ -64,6 +68,7 @@ null → reconhecimento → escavacao → interpretacao → geracao → revisao
 ```
 
 Ao mover de fase:
+
 - Retire a fase concluída de `pending` e adicione a `completed`
 - Atualize `phase` para a próxima fase
 

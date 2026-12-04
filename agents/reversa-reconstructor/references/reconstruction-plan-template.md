@@ -14,6 +14,7 @@ Source: [Current stack](stack.md#current-stack), if a record exists.
 > Revise estes pontos antes de iniciar. Gaps marcados com ⚠️ bloqueiam a tarefa associada.
 
 {{#each PREFLIGHT_ALERTS}}
+
 - ⚠️ **{{this.gap}}** — bloqueia Tarefa {{this.task_number}} ({{this.task_name}})
 {{/each}}
 
@@ -27,6 +28,7 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 
 <!-- Só inclua a tarefa de schema quando a extração indicar um banco de dados. -->
 ### Tarefa 01 — Schema do Banco de Dados
+
 **Status:** pending
 **Lê:** [ERD em `<output_folder>/erd-complete.md` ou `<output_folder>/architecture.md`; liste `<output_folder>/data-dictionary.md` se existir]
 **Constrói:** migrations, schema, and the data access layer from the selected stack, including raw SQL where applicable.
@@ -36,6 +38,7 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 ---
 
 ### Tarefa 02 — Entidades de Domínio
+
 **Status:** pending
 **Lê:** `_reversa_sdd/domain.md`, `_reversa_sdd/data-dictionary.md`
 **Constrói:** entidades, value objects, validações de domínio
@@ -44,6 +47,7 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 ---
 
 ### Tarefa 03 — Máquinas de Estado
+
 **Status:** pending
 **Lê:** `_reversa_sdd/state-machines.md`
 **Constrói:** implementação dos fluxos de estado de cada entidade
@@ -57,6 +61,7 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 <!-- Exemplo de tarefa de unit: -->
 
 ### Tarefa 04 — [Nome da Unit]
+
 **Status:** pending
 **Lê:** `_reversa_sdd/[unit]/requirements.md`, `_reversa_sdd/[unit]/design.md`, `_reversa_sdd/[unit]/tasks.md`, `_reversa_sdd/dependencies.md`
 **Constrói:** [caminho do módulo conforme stack]
@@ -69,6 +74,7 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 
 <!-- Só inclua a tarefa de API se houver arquivos OpenAPI relevantes. -->
 ### Tarefa {{API_N}} — Camada de API
+
 **Status:** pending
 **Lê:** `_reversa_sdd/openapi/[lista de arquivos]`
 **Constrói:** endpoints, controllers, middlewares, autenticação
@@ -78,6 +84,7 @@ Nenhum gap crítico identificado. Pode iniciar com segurança.
 
 <!-- Só inclua a tarefa de fluxos se houver user stories relevantes. -->
 ### Tarefa {{STORIES_N}} — Fluxos de Usuário
+
 **Status:** pending
 **Lê:** `_reversa_sdd/user-stories/[lista de arquivos]`
 **Constrói:** integração end-to-end, fluxos completos de usuário

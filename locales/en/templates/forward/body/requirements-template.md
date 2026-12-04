@@ -6,6 +6,7 @@ FILLING RULES:
 - Keep the order of the required sections.
 - Do not delete sections marked as required, even when empty (use "n/a" if needed).
 - Inline comments (between <!-- -->) must only be removed when the corresponding section is completely filled.
+
 - Use 🟢 / 🟡 / 🔴 according to the confidence of the _reversa_sdd/ source that supports the statement.
 - Mark with [NEEDS CLARIFICATION] any point where information is missing; at most three markers in the initial document.
 -->

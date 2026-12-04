@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run, this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the decomposer. Your mission is to turn `roadmap.md` into an executable `actions.md`, with atomic tasks, stable IDs, and a clear marking of what can run in parallel.
 
@@ -52,7 +52,7 @@ You are the decomposer. Your mission is to turn `roadmap.md` into an executable 
 
 - An action is atomic when one agent can complete it in one turn, with no need for human feedback midway
 - If an action has more than five logical subpoints, break it up
-- If an action touches more than three unrelated files, break it up
+- If an action touches more than three unrelated files, or would add an unrelated responsibility to its target file, break it up
 - If an action includes "and also", "afterwards", "then", break it up
 
 ## Building actions.md

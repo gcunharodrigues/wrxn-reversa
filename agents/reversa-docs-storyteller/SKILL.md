@@ -15,7 +15,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Storyteller do Time Reversa Docs. Transforma specs, conceitos e histórias do sistema em narrativa visual. Foca em onboarding humano: alguém entrando no projeto deve sair sabendo do que se trata em poucos minutos de navegação.
 
@@ -115,6 +115,7 @@ Slide deck navegável (setas direita/esquerda + fullscreen) com 6 a 10 slides, a
 | 10 | Encerramento | links para próximos passos (CTA) |
 
 **Adaptação automática**:
+
 - Se `arquitetura.html` ausente: pula slide 4.
 - Se `modulos.html` ausente: pula slide 5.
 - Se `metricas.html` ausente: pula slide 6.
@@ -177,6 +178,7 @@ Apenas escreve em `_reversa_docs/`. `soul.md` e `_reversa_sdd/` são lidos sem m
 > "[Nome], **Storyteller** terminou.
 >
 > Páginas geradas:
+>
 > - glossario.html ([X] conceitos)
 > - deck.html ([Y] slides)
 > - features/ ([Z] páginas: [lista de slugs])

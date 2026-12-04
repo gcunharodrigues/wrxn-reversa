@@ -5,6 +5,7 @@
 **Versao dos calculos:** Esforco v2.0, Valor v2.0, Mercado v2.0
 
 **Pre-requisitos consumidos:**
+
 - Profile: `_reversa_sdd/_pricing/profile.json`
 - Size: `_reversa_sdd/_pricing/042-pagamento-pix/size.json` (classe `L`, score auxiliar `60`)
 

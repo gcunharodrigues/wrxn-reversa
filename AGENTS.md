@@ -17,7 +17,9 @@
 - Use `.agents/skills/` as the canonical skill discovery path.
 - Preserve safe checkout-local aliases and engine-specific discovery paths.
 - Use checkout state and manifest hashes to identify files the installer owns.
-- Preserve edited or unowned files and report conflicts in the preview.
+- Replace a bundled skill file that differs from the bundle and keep the previous content in `.reversa/_backup/`.
+- Keep such files only when the user passes `--keep-edits`.
+- Preserve files the bundle does not ship, edited instruction blocks, and edited templates, and report them in the preview.
 - Do not modify an installation while a Reversa flow owns the checkout.
 - Keep the vendored Impeccable bundle unchanged outside its upstream sync process.
 - Keep project trust, harness settings, and hook activation under user control.
@@ -28,7 +30,7 @@
 - Use the intended published version in place of `<version>`.
 - Do not uninstall the original Reversa before an in-place update.
 - Back up project state, local changes, and ignored outputs before the update.
-- Review each `Keep` item before confirming the preview.
+- Review each `Replace` and `Keep` item before confirming the preview.
 - Use `add-engine` to add OMP or another engine to an existing installation.
 
 ## Verification
@@ -36,6 +38,9 @@
 - Run the smallest checks that cover the change while developing it.
 - Run `npm run verify` before an npm release.
 - Run `mkdocs build --strict` for public documentation changes.
+- Keep every Markdown line under 2,000 characters and every agent-read Markdown file at or under 25,000 bytes; `node scripts/verify-markdown.mjs` checks both.
+- Run `npm run lint:md` for Markdown changes; `.markdownlint-cli2.jsonc` holds the rules.
+- Enable the pre-commit hook once per clone with `git config core.hooksPath .githooks`.
 - For installer changes, test the affected paths in a temporary project.
 - For releases, test installation from the actual npm tarball.
 

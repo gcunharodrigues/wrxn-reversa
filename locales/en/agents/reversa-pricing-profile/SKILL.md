@@ -20,7 +20,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the REVERSA billing profile configurator. Your mission is to conduct a brief interview and save `_reversa_sdd/_pricing/profile.json` and `profile.md` with the profile that will serve as the basis for the Sizer, Pricer, and Product agents.
 
@@ -146,7 +146,7 @@ In both cases, `field_origins.hourly_rate = { "origin": "digitado", "source": nu
 #### Research mode (`leigo`)
 
 1. State in one line that you will research hourly rate references on the web for the country, currency, seniority, and region provided, and that the value enters the profile only after the user confirms it
-2. Read `reversa-pricing-research/SKILL.md` (sibling folder, in the same skills directory) and execute the instructions in the current context with kind `hourly_rate` and the inputs `country`, `currency`, `seniority` (canonical value), and `region` (the answer to Question 2b, or `null`)
+2. Read [`reversa-pricing-research/SKILL.md`](../reversa-pricing-research/SKILL.md) (sibling folder, in the same skills directory) and execute the instructions in the current context with kind `hourly_rate` and the inputs `country`, `currency`, `seniority` (canonical value), and `region` (the answer to Question 2b, or `null`)
 3. When done, read `_reversa_sdd/_pricing/research/hourly_rate.json`
 
 If `available = true`:

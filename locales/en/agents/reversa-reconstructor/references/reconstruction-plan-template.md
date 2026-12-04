@@ -14,6 +14,7 @@ Source: [Current stack](stack.md#current-stack), if a record exists.
 > Review these points before starting. Gaps marked with ⚠️ block the associated task.
 
 {{#each PREFLIGHT_ALERTS}}
+
 - ⚠️ **{{this.gap}}** — blocks Task {{this.task_number}} ({{this.task_name}})
 {{/each}}
 
@@ -27,6 +28,7 @@ No critical gap identified. It is safe to start.
 
 <!-- Only include the schema task when the extraction indicates a database. -->
 ### Task 01 — Database Schema
+
 **Status:** pending
 **Reads:** [ERD in `<output_folder>/erd-complete.md` or `<output_folder>/architecture.md`; list `<output_folder>/data-dictionary.md` if it exists]
 **Builds:** migrations, schema, and the data access layer from the selected stack, including raw SQL where applicable.
@@ -36,6 +38,7 @@ No critical gap identified. It is safe to start.
 ---
 
 ### Task 02 — Domain Entities
+
 **Status:** pending
 **Reads:** `_reversa_sdd/domain.md`, `_reversa_sdd/data-dictionary.md`
 **Builds:** entities, value objects, domain validations
@@ -44,6 +47,7 @@ No critical gap identified. It is safe to start.
 ---
 
 ### Task 03 — State Machines
+
 **Status:** pending
 **Reads:** `_reversa_sdd/state-machines.md`
 **Builds:** implementation of the state flows of each entity
@@ -57,6 +61,7 @@ No critical gap identified. It is safe to start.
 <!-- Example of a unit task: -->
 
 ### Task 04 — [Unit Name]
+
 **Status:** pending
 **Reads:** `_reversa_sdd/[unit]/requirements.md`, `_reversa_sdd/[unit]/design.md`, `_reversa_sdd/[unit]/tasks.md`, `_reversa_sdd/dependencies.md`
 **Builds:** [module path according to the stack]
@@ -69,6 +74,7 @@ No critical gap identified. It is safe to start.
 
 <!-- Only include the API task if there are relevant OpenAPI files. -->
 ### Task {{API_N}} — API Layer
+
 **Status:** pending
 **Reads:** `_reversa_sdd/openapi/[list of files]`
 **Builds:** endpoints, controllers, middlewares, authentication
@@ -78,6 +84,7 @@ No critical gap identified. It is safe to start.
 
 <!-- Only include the flows task if there are relevant user stories. -->
 ### Task {{STORIES_N}} — User Flows
+
 **Status:** pending
 **Reads:** `_reversa_sdd/user-stories/[list of files]`
 **Builds:** end-to-end integration, complete user flows

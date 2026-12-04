@@ -13,14 +13,17 @@ hash: "sha256:<hash of the body below the front matter>"
 > Plan for the cutover from the legacy system to the new system, aligned with the strategy chosen in `migration_strategy.md`.
 
 ## Base strategy
+
 - **Confirmed strategy**: <reference to migration_strategy.md>
 
 ## Prerequisites
+
 - [ ] <prerequisite 1: e.g. behavioral parity ≥ X% for N days>
 - [ ] <prerequisite 2>
 - [ ] <prerequisite 3>
 
 ## Cutover window
+
 - **Target date**: <ISO-8601 or window>
 - **Estimated duration**: <hours>
 - **Affected environment**: <production / staging / other>
@@ -36,6 +39,7 @@ hash: "sha256:<hash of the body below the front matter>"
 | 4 | <e.g. smoke tests on the new system> | | | |
 
 ## Rollback plan
+
 - **Trigger criteria**: <when a rollback is decided>
 - **Steps**:
   1. <step>
@@ -44,6 +48,7 @@ hash: "sha256:<hash of the body below the front matter>"
 - **Rollback owner**: <name / role>
 
 ## Go / no-go criteria
+
 - **Go**:
   - <criterion 1>
   - <criterion 2>
@@ -52,9 +57,11 @@ hash: "sha256:<hash of the body below the front matter>"
   - <criterion 2>
 
 ## Post-cutover
+
 - [ ] Extended monitoring for <period>
 - [ ] Parity validation according to `parity_specs.md`
 - [ ] Decommission of the legacy system on <date>
 
 ## Notes
+
 <Additional remarks.>

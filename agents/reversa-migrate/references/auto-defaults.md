@@ -3,24 +3,29 @@
 Quando o usuário invoca `/reversa-migrate --auto`, o orquestrador pula pausas humanas e aplica estes defaults. Antes de iniciar, o aviso ao usuário lista cada um deles. Cada item auto-aplicado é registrado em `ambiguity_log.md` com tag `auto-decidido` para revisão posterior.
 
 ## Paradigm Advisor
+
 - Escolha **opção 1: adotar paradigma natural da stack alvo**.
 - `derived_appetite` = `transformational`.
 
 ## Curator
+
 - Itens DECISÃO HUMANA são marcados como pendentes em `ambiguity_log.md` e não bloqueiam o pipeline.
 - Itens 🟡 INFERIDOS → MIGRAR (com nota "validar no agente de codificação").
 - Itens 🔴 LACUNA e ⚠️ AMBÍGUOS → DESCARTAR com nota explícita "auto-descartado, requer revisão".
 
 ## Strategist
+
 - Adota a estratégia marcada como **recomendada**.
 - Riscos `crítico` que dependeriam de owner humano ficam com `owner = "a definir"` em `risk_register.md`.
 
 ## Designer
+
 - **Topologia (Fase 1)**: aceita a topologia moderna proposta (opção 2). Justificativa registrada em `topology_decision.md` é a do próprio Designer; no `ambiguity_log.md` fica a tag `auto-decidido` para revisão posterior. Rationale: `--auto` é para usuários que querem o caminho recomendado; refusing-to-decide pararia o pipeline e violaria o contrato de `--auto`.
 - **Arquitetura (Fase 2)**: aprova a primeira proposta sem iteração.
 - Bounded contexts, eventos e ADRs são aceitos como propostos.
 
 ## Screen Translator
+
 - **Modo (Fase 1)**: adota o modo recomendado pelo agente para o par origem→alvo detectado (literal para pares textuais; modernizado para mudanças de plataforma; híbrido só com lista explícita, portanto nunca em `--auto`).
 - **Interação**: preserve os gatilhos, a granularidade e a validação do legado, mesmo quando o visual mudar.
 - Registre evidência insuficiente em `ambiguity_log.md` como pendente; `--auto` não aprova desvios de interação.
@@ -31,10 +36,12 @@ Quando o usuário invoca `/reversa-migrate --auto`, o orquestrador pula pausas h
 - **Pré-requisitos Discovery ausentes** (`_reversa_sdd/design-system/` ou `_reversa_sdd/ui/inventory.md`): cria `tokens-derived.md` mínimo e constrói inventário só a partir do código fonte; alerta no `ambiguity_log.md`.
 
 ## Inspector
+
 - Usa critérios de paridade derivados diretamente do paradigma escolhido (ver `parity-coverage-matrix.md` no agente).
 - Não negocia critério "paridade aceita" com o usuário.
 
 ## Modificações manuais detectadas
+
 - Adota **opção (a)**: preservar a versão modificada manualmente e abortar regeneração desse artefato. Nunca destrói trabalho humano.
 
 ## Aviso obrigatório
@@ -42,6 +49,7 @@ Quando o usuário invoca `/reversa-migrate --auto`, o orquestrador pula pausas h
 Sempre antes de iniciar `--auto`, apresentar:
 
 > "⚠️ Modo `--auto` ativado. Os defaults abaixo serão aplicados sem pausa para confirmação:
+>
 > - Paradigm Advisor: adotar paradigma natural da stack (transformacional).
 > - Curator: itens ⚠️/🔴 serão DESCARTADOS com nota; 🟡 serão MIGRADOS com nota.
 > - Strategist: estratégia recomendada será adotada.

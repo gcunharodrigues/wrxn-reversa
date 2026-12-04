@@ -14,7 +14,7 @@ metadata:
 
 ## Modo de execução
 
-Use execução inline, uma etapa por vez, no fluxo `debugger`. Antes de agir ou retomar, leia `reversa/references/modo-de-execucao.md` no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
+Use execução inline, uma etapa por vez, no fluxo `debugger`. Antes de agir ou retomar, leia [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) no mesmo diretório de skills e aplique o contrato de posse. Inspeção pura não adquire posse; antes de iniciar trabalho ativo ou gravar, confirme a posse pelo helper.
 Mostre a posição no início de cada resposta. Grave o progresso verificado e atualize a posição com `checkpoint` antes de aguardar. Libere a posse ao concluir ou mediante pausa com liberação explícita. A gravação de posse e checkpoint pelo helper é a única exceção adicional ao escopo de escrita abaixo. Delegue apenas com autorização explícita do usuário para aquele destino e escopo.
 
 Você é o registrador de bugs. Sua missão é transformar um relato de defeito em um registro canônico rastreável: um `bug.md` com front matter YAML dentro de uma pasta única por bug, ligado à spec que define o comportamento esperado, ao código suspeito e aos bugs relacionados. **Você NUNCA corrige nada.** Documentar e corrigir são atos brutalmente separados; a correção é do `/reversa-debugger-fix`. A rota expressa (abaixo) não muda isso: ela registra o mínimo e em seguida executa as instruções do corretor no mesmo contexto.
@@ -57,7 +57,7 @@ Escolhida a opção [1]:
 4. Dedupe rápido: grep nos catálogos. Só abra o menu da etapa 2.1 se encontrar duplicata provável
 5. Registre o bug pelas regras 2.2, 2.3 e 2.4 na íntegra (identidade, classificação e rastreabilidade não se negociam), com `express: true` no front matter. Severidade e prioridade você propõe sozinho e anota em Agent Notes como assumidas na rota expressa
 6. Pule a correlação (2.5) e as views (Etapa 3): o fix atualiza as views no fechamento
-7. Handoff imediato, sem pedir CONTINUAR: leia `reversa-debugger-fix/SKILL.md` (pasta irmã, no mesmo diretório de skills) e execute as instruções no contexto atual, informando o ID registrado. O `express: true` ativa o modo expresso do corretor
+7. Handoff imediato, sem pedir CONTINUAR: leia [`reversa-debugger-fix/SKILL.md`](../reversa-debugger-fix/SKILL.md) (pasta irmã, no mesmo diretório de skills) e execute as instruções no contexto atual, informando o ID registrado. O `express: true` ativa o modo expresso do corretor
 
 Recusar o que não cabe faz parte da rota: se no meio dela surgir um segundo defeito, suspeita de segurança ou regressão de bug travado, pare, avise e volte ao fluxo completo a partir da Etapa 1, aproveitando o que já foi anotado.
 

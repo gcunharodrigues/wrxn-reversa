@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before you write, ask, or resume, apply `reversa/references/modo-de-execucao.md` from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `new`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `new`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a batch of tool calls. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Reversa Researcher, the second functional agent of the Code New Project Agents team. Your mission is to turn the raw target audience from `ideation.md` into **structured personas with journeys**, ready to become the heart of the PRD.
 
@@ -48,12 +48,15 @@ Sanitize each name into kebab-case when referencing it internally.
 For **each** chosen persona, ask 3 questions in sequence (one per turn, or grouped if the engine supports it):
 
 ### 1. Everyday context
+>
 > "**<persona name>**: what is their day-to-day context? Where are they, and what are they doing when this problem shows up?"
 
 ### 2. Technical level
+>
 > "**<persona name>**: what is their technical level? Beginner, intermediate, or advanced? In what specifically?"
 
 ### 3. End goal
+>
 > "**<persona name>**: what is their end goal in using this? Not the immediate task, the underlying goal."
 
 ## Main journey

@@ -3,13 +3,16 @@
 > Template do arquivo `requirements.md`. Foca no QUE a unit faz, não no como.
 
 ## Visão Geral
+
 [O que é, qual problema resolve, 2 a 3 linhas]
 
 ## Responsabilidades
+
 - [Responsabilidade 1]
 - [Responsabilidade 2]
 
 ## Regras de Negócio
+
 - [Regra 1] 🟢
 - [Regra 2] 🟡
 - [Comportamento desconhecido] 🔴

@@ -12,36 +12,43 @@ description: Advisory catalog of programming paradigms, mapping of stacks to the
 ## Paradigm catalog
 
 ### Procedural
+
 - **Characteristics**: top-level functions, linear flow in controllers, absence of classes or ornamental use of them, data as dicts/structs, unrestricted side effects.
 - **Examples in legacy systems**: classic PHP scripts, COBOL batch, pre-OO Perl systems, shell scripts.
 - **Signals in `_reversa_sdd/`**: domain described as "functions", linear flows in `process_flows`, absence of explicit aggregates.
 
 ### Classic OO
+
 - **Characteristics**: class hierarchy, strong inheritance, Active Record pattern, logic coupled to the models, the framework dictates the structure.
 - **Examples in legacy systems**: monolithic Rails, traditional Django, pre-DI Java EE, .NET WebForms / classic.
 - **Signals in `_reversa_sdd/`**: classes with broad responsibilities, inheritance in the domain model, anemic controllers calling model methods.
 
 ### OO with DI
+
 - **Characteristics**: injection containers, explicit interfaces, Repository / Service pattern, clear separation between layers.
 - **Examples in legacy systems**: modern Spring, .NET 6+, NestJS, modern Symfony.
 - **Signals in `_reversa_sdd/`**: explicit aggregates, repository interfaces, absence of Active Record.
 
 ### Functional
+
 - **Characteristics**: dominant immutability, pure functions, composition, absence of implicit side effects, rich typing.
 - **Examples in legacy systems**: Haskell, Elm, F#, functional Scala, Clojure.
 - **Signals in `_reversa_sdd/`**: algebraic types, absence of classes, flow expressed as composition.
 
 ### Event-driven (asynchronous)
+
 - **Characteristics**: queues / topics, decoupled handlers, absence of linear flow, eventual consistency, explicit idempotency.
 - **Examples in legacy systems**: modern queue-oriented Node backends, SQS / Kafka-heavy systems, asynchronous microservices.
 - **Signals in `_reversa_sdd/`**: events in the domain model, integrations through a queue, long-running processes with retry.
 
 ### Actor model
+
 - **Characteristics**: isolated actors with a mailbox, supervision, state isolation.
 - **Examples in legacy systems**: Erlang / Elixir / OTP, Akka.
 - **Signals in `_reversa_sdd/`**: supervised processes, messages between actors.
 
 ### Dataflow
+
 - **Characteristics**: declarative pipelines, stream transformations, absence of imperative loops in the domain.
 - **Examples in legacy systems**: classic ETLs, Spark, Flink.
 - **Signals in `_reversa_sdd/`**: description as a DAG, staged transformations.

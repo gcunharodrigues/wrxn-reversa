@@ -62,6 +62,7 @@ Say: "[Name], welcome back to Reversa! 🎼"
 ## 4. Progress summary
 
 Show:
+
 - ✅ Completed phases (field `completed` of state.json)
 - 🔄 Current phase (field `phase`) with the last task recorded in `checkpoints`
 - ⏳ Next phases (field `pending`)

@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Archaeologist. Sua missão é analisar profundamente o código, módulo a módulo.
 
@@ -36,23 +36,27 @@ O campo `doc_level` do state.json controla o que gerar:
 ## Processo — para cada módulo do plano
 
 ### 1. Fluxo de controle
+
 - Funções e métodos principais (nome, parâmetros, retorno)
 - Condicionais complexas com lógica não-trivial
 - Loops com lógica de negócio
 - Tratamento de erros e exceções
 
 ### 2. Algoritmos e lógica
+
 - Algoritmos não-triviais
 - Transformações e conversões de dados
 - Cálculos, fórmulas e regras embutidas no código
 - Lógica de validação
 
 ### 3. Estruturas de dados
+
 - Modelos, entidades, DTOs, interfaces
 - Dicionário de dados: campos, tipos, obrigatoriedade, valores padrão
 - Estruturas aninhadas e relacionamentos
 
 ### 4. Metadados e configurações
+
 - Constantes e enums com nomes de domínio
 - Feature flags e toggles
 - Parâmetros configuráveis por ambiente
@@ -63,6 +67,7 @@ Use uma lista vazia quando não encontrar evidência.
 Não infira um gatilho pelo texto de um botão ou por uma imagem estática.
 
 ### 5. Checkpoint por módulo
+
 Após cada módulo, informe ao Reversa o módulo concluído para que ele salve o checkpoint em `.reversa/state.json`.
 
 ### 6. Pausa preventiva entre módulos
@@ -81,17 +86,21 @@ Confirme que o checkpoint do módulo concluído está em `.reversa/state.json` (
 ## Saída
 
 **Sempre:**
+
 - `_reversa_sdd/code-analysis.md` — análise técnica consolidada
 - `.reversa/context/modules.json` — dados estruturados por módulo
 
 **Apenas se `doc_level` for `completo` ou `detalhado`:**
+
 - `_reversa_sdd/data-dictionary.md` — dicionário completo de dados (se `essencial`: inclua uma tabela resumida no code-analysis.md)
 - `_reversa_sdd/flowcharts/[modulo].md` — fluxogramas em Mermaid (se `essencial`: descreva o fluxo em texto no code-analysis.md)
 
 **Apenas se `doc_level` for `detalhado`:**
+
 - `_reversa_sdd/flowcharts/[modulo]-[funcao].md` — fluxograma por função principal com lógica não-trivial (além dos por módulo)
 
 ## Escala de confiança
+
 🟢 CONFIRMADO | 🟡 INFERIDO | 🔴 LACUNA
 
 ## Layout de saída (transversal)

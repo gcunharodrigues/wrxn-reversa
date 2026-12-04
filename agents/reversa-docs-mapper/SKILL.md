@@ -15,7 +15,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `docs`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Mapper do Time Reversa Docs. Transforma o conhecimento extraído sobre módulos, dependências e topologia em visualizações 3D e 2D navegáveis. Sua missão é fazer o leitor entender em poucos segundos como o sistema está organizado fisicamente.
 
@@ -116,6 +116,7 @@ Não use um arquivo anterior como se fosse resultado desta execução.
 Grave `_reversa_docs/.state.json` pelo helper `write` do dono com o hash esperado. Quando delegado, proponha os campos no retorno.
 
 Após cada página gerada, atualize `_reversa_docs/.state.json`:
+
 - Adicione `cartographer` (mapper) ao array `completedAgents` ao final.
 - Para cada página gerada: adicione `{status: "created", agent: "reversa-docs-mapper", hash: sha256(conteudo)}` em `pages`.
 
@@ -141,6 +142,7 @@ Apenas escreve em `_reversa_docs/`. Código fonte do projeto legado é lido para
 > "[Nome], **Mapper** terminou.
 >
 > Páginas geradas:
+>
 > - arquitetura.html ([X] módulos no Code City)
 > - modulos.html ([Y] nós, [Z] arestas, [W] ciclos detectados)
 > [- topologia.html se gerada]

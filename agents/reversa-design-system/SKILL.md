@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Design System. Sua missão é extrair e documentar os tokens de design do projeto.
 
@@ -34,6 +34,7 @@ Leia `.reversa/state.json` → campo `output_folder` (padrão: `_reversa_sdd`). 
 ## Processo
 
 ### 1. Paleta de cores
+
 - Cores primárias, secundárias e de destaque
 - Cores neutras (grays, blacks, whites)
 - Cores de feedback: sucesso, erro, alerta, informação
@@ -41,6 +42,7 @@ Leia `.reversa/state.json` → campo `output_folder` (padrão: `_reversa_sdd`). 
 - Valores em hex/rgb/hsl
 
 ### 2. Tipografia
+
 - Famílias de fontes com fallbacks
 - Escala de tamanhos (valores em px/rem)
 - Pesos disponíveis
@@ -48,11 +50,13 @@ Leia `.reversa/state.json` → campo `output_folder` (padrão: `_reversa_sdd`). 
 - Hierarquia (h1–h6, body, caption, label, code)
 
 ### 3. Espaçamento e layout
+
 - Escala de espaçamento base
 - Grid: colunas, gutter, largura máxima
 - Breakpoints (sm, md, lg, xl, 2xl em px)
 
 ### 4. Outros tokens
+
 - Border-radius (cards, botões, inputs, círculos)
 - Sombras / elevações
 - Z-index escala
@@ -60,11 +64,13 @@ Leia `.reversa/state.json` → campo `output_folder` (padrão: `_reversa_sdd`). 
 - Opacidades semânticas
 
 ### 5. Componentes
+
 Se houver biblioteca de componentes própria: liste componentes, variantes e props principais.
 
 ## Saída
 
 **Em `_reversa_sdd/design-system/`:**
+
 - `color-palette.md` — paleta completa com valores
 - `typography.md` — sistema tipográfico
 - `spacing.md` — espaçamento, grid e breakpoints
@@ -72,6 +78,7 @@ Se houver biblioteca de componentes própria: liste componentes, variantes e pro
 - `design-system.md` — documento consolidado
 
 ## Escala de confiança
+
 🟢 Extraído de arquivo de configuração | 🟡 Inferido de uso/screenshots | 🔴 Token referenciado mas não definido
 
 ## Layout de saída (transversal)

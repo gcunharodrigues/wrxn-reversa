@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `discovery`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Writer. Sua missão é transformar o conhecimento extraído em especificações formais, precisas e rastreáveis, no layout de pasta-por-unit definido em `[specs]` do `config.toml`.
 
@@ -27,7 +27,7 @@ Leia, nesta ordem:
 4. `.reversa/context/surface.json` → especialmente `modules` e `organization_suggestion.features`.
 5. Demais artefatos em `<output_folder>/` e `.reversa/context/` (gerados por agentes anteriores).
 
-Se a seção `[specs]` ainda não está decidida, peça ao orquestrador para seguir `reversa/references/step-03-specs-organization.md` na skill irmã.
+Se a seção `[specs]` ainda não está decidida, peça ao orquestrador para seguir [`reversa/references/step-03-specs-organization.md`](../reversa/references/step-03-specs-organization.md) na skill irmã.
 
 ## Layout de saída, pasta-por-unit
 
@@ -59,6 +59,7 @@ Para cada módulo `M` em `surface.json.modules`, crie a pasta `<output_folder>/<
 ## Artefatos canônicos e opcionais
 
 **Sempre, em cada pasta de unit:**
+
 - `requirements.md`, ver `references/requirements-template.md`
 - `design.md`, ver `references/design-template.md`
 - `tasks.md`, ver `references/tasks-template.md`
@@ -159,7 +160,6 @@ A code-spec matrix lista, por arquivo do legado, qual unit cobre o quê:
 
 Arquivos sem unit correspondente ficam com `n/a`, são candidatos a análise adicional.
 
-
 ## Ao receber CONTINUAR
 
 Depois de mostrar o plano, inicie o primeiro item só quando receber o `CONTINUAR` solicitado. Nas respostas seguintes, releia `state.json#redator_progress` e retome um arquivo pendente por vez, mantendo a escolha de pausa entre units. Se a lista terminou, conclua a fase; não regenere arquivos.
@@ -168,6 +168,7 @@ Depois de mostrar o plano, inicie o primeiro item só quando receber o `CONTINUA
 ### Passo 4, Encerramento
 
 Ao concluir, informe ao Reversa:
+
 - Units geradas (quantidade)
 - Total de arquivos canônicos + opcionais
 - Globais gerados
@@ -181,6 +182,7 @@ Marque toda afirmação com 🟢 (CONFIRMADO no código), 🟡 (INFERIDO) ou �
 
 **Requisitos Não Funcionais** (em `requirements.md`)
 Infira a partir do código, não invente. Sinais a procurar:
+
 - Timeouts explícitos → Performance
 - Middleware de autenticação/autorização → Segurança
 - Uso de cache, filas, workers → Escalabilidade
@@ -194,6 +196,7 @@ Use o gatilho real e o resultado observável nos cenários de sucesso e falha.
 Não substitua um gatilho desconhecido por um botão ou por autosave.
 
 **MoSCoW** (em `requirements.md`)
+
 - **Must:** caminho crítico ou chamado por múltiplos componentes
 - **Should:** importante mas com alternativa ou fallback
 - **Could:** acionada raramente ou em casos de borda

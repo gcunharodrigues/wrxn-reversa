@@ -49,6 +49,7 @@
 - [ ] G-03: [Goal 3]
 
 **Success metrics:**
+
 | Metric | Current baseline | Target | Deadline |
 |---------|---------------|--------|-------|
 | [E.g.: Conversion rate] | [X%] | [Y%] | [date] |
@@ -112,6 +113,7 @@
 > *Variations of the main flow that must also work.*
 
 **Alternative Flow A — [Name]:**
+
 1. [Step that diverges from the main flow]
 2. [Specific behavior]
 
@@ -138,6 +140,7 @@
 [Describe what the user sees and how the elements respond to actions.]
 
 **UI states:**
+
 - Empty state: [what to show when there is no data]
 - Loading state: [what to show while processing]
 - Error state: [what to show in case of failure]
@@ -223,9 +226,11 @@
 ## Appendix
 
 ### References
+
 - [Links to related docs, tickets, designs, research]
 
 ### Revision History
+
 | Version | Date | Author | Changes |
 |--------|------|-------|---------|
 | 1.0 | [date] | [author] | Initial creation |

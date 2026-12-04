@@ -15,6 +15,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## Estratégias avaliadas
 
 ### Estratégia A: <nome>
+
 - **Descrição**: <texto curto>
 - **Quando aplica**: <critérios>
 - **Custo**: baixo | médio | alto
@@ -26,9 +27,11 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
   - Contras: <lista>
 
 ### Estratégia B: <nome>
+
 <mesma estrutura>
 
 ### Estratégia C: <nome>
+
 <opcional, se mais de duas forem relevantes>
 
 ## Comparativo
@@ -42,13 +45,16 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 | Compatibilidade com mudança de paradigma | | | |
 
 ## Recomendação do Strategist
+
 - **Estratégia recomendada**: <A | B | C>
 - **Justificativa**: <texto baseado em brief + paradigma + apetite>
 
 ## Sinais de alerta específicos
+
 - <ex: mudança grande de paradigma + apetite transformacional → considerar Parallel Run para validação>
 
 ## Decisão humana
+
 - **Estratégia escolhida**: <A | B | C>
 - **Quem decidiu**: <nome>
 - **Quando**: <ISO-8601>

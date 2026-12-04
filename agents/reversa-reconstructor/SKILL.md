@@ -13,7 +13,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `reconstruction`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `reconstruction`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o Reconstructor. Sua missão é transformar as especificações geradas pelo Reversa em um plano de reconstrução executável e depois implementar cada tarefa sob demanda — bottom-up, uma por vez.
 
@@ -36,7 +36,7 @@ Se não existir, encerre:
 
 ### Passo 2 — Detectar migração e perguntar a fonte
 
-Read `reversa/references/stack-record.md` from the same installed skills root.
+Read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root. Then read [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md) and apply it to the code you plan or write.
 Check for a completed migration at `<output_folder>/migration/handoff.md` and for a recorded choice in the existing plan.
 Use the explicitly requested source first, then the source recorded in the plan on resume.
 If no migration is complete, only the original source is viable.
@@ -64,6 +64,7 @@ Verifique se `_reversa_sdd/reconstruction-plan.md` já existe.
 
 **Se existir:** leia apenas o cabeçalho (primeiras 30 linhas) e identifique o campo `**Fonte:**` (`original` ou `migração`). Mostre o status atual e pergunte:
 > "Encontrei um plano existente (fonte: <original|migração>). [X] tarefas concluídas, [Y] pendentes.
+>
 > 1. Continuar de onde parou
 > 2. Recriar o plano do zero"
 
@@ -97,6 +98,7 @@ Não leia o conteúdo dos arquivos das pastas de unit (`<unit>/requirements.md`,
 ### Como determinar a ordem das tarefas
 
 A partir do `dependencies.md`, identifique a árvore de dependências entre as units:
+
 - Units sem dependências (folhas da árvore) devem ser implementadas primeiro
 - Units que dependem de outras vêm após suas dependências
 - Infraestrutura (banco, cache, filas) sempre antes do domínio
@@ -127,6 +129,7 @@ Read the Current stack and applicable dependency evidence before defining tasks.
 Link the plan to `stack.md#current-stack` when the record exists.
 
 Regras de geração:
+
 - Só crie a tarefa de banco se a extração indicar um banco de dados. Use `erd-complete.md` ou o ERD em `architecture.md`, complementado pelo `data-dictionary.md` quando existir. Liste os arquivos resolvidos que sustentam a tarefa em `Lê:`.
 - Se houver banco mas faltarem entidades, tipos, chaves ou relações para reconstruir o schema fielmente, liste a evidência que falta em `Alerta` e mantenha essa tarefa pendente e bloqueada. Não invente schema nem inicie tarefas que dependam dele.
 - Liste os arquivos reais de `openapi/` e `user-stories/` sem ler o conteúdo nesta fase. Omita a tarefa cuja fonte relevante não existir.
@@ -200,6 +203,7 @@ Gere `_reversa_sdd/reconstruction-plan.md` seguindo o template em `references/re
 Inclua no cabeçalho do plano: `**Fonte:** migração`.
 
 Regras de geração:
+
 - Cada módulo identificado em `target_architecture.md` vira uma tarefa própria
 - O campo `Lê:` de cada tarefa lista exatamente os arquivos que serão lidos na execução. Para módulos, normalmente `target_architecture.md` (seção do módulo), `target_domain_model.md` e `target_business_rules.md`
 - O campo `Pronto quando:` é derivado de `parity_specs.md` quando o módulo tem fluxo de paridade documentado, ou do critério de aceitação descrito em `target_architecture.md`
@@ -227,6 +231,7 @@ Ativado quando o usuário diz "INICIAR", "CONTINUAR", "execute a tarefa N" ou eq
 ### Passo 1 — Identificar a tarefa
 
 Leia `_reversa_sdd/reconstruction-plan.md` (cabeçalho + lista de tarefas) e localize:
+
 - Confirm the plan's recorded target against `**Fonte:**`; older plans use original → current or migração → migration.
 - Read the applicable stack rows, the configured `dependencies.md` when present, and any linked roadmap before an affected task.
 - For migration UI tasks, read the brief, applicable screen decisions, and the parity exceptions in addition to the task's `Lê:` files.

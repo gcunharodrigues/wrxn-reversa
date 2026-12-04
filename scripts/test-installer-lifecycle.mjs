@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import inquirer from 'inquirer';
 import install from '../lib/commands/install.js';
-import update from '../lib/commands/update.js';
+import runUpdate from '../lib/commands/update.js';
 import addEngine from '../lib/commands/add-engine.js';
 import uninstall from '../lib/commands/uninstall.js';
 import { hashContent, hashFile, indexManifest, loadManifest, saveManifest } from '../lib/installer/manifest.js';
@@ -45,6 +45,9 @@ const setState = data => writeFileSync(STATE, JSON.stringify(data));
 const snapshot = files => files.map(text);
 const manifest = () => indexManifest(loadManifest(process.cwd()));
 const scenario = values.scenario;
+// These scenarios cover the preservation path of `update --keep-edits`.
+const KEEP_EDITS = new Set(['update', 'ownership']);
+const update = (args = []) => runUpdate(KEEP_EDITS.has(scenario) ? [...args, '--keep-edits'] : args);
 
 async function fixture() {
   writeFileSync('GEMINI.md', '# Reversa\nUser instructions.\n');
@@ -81,9 +84,9 @@ async function languageCases() {
   await update();
   english();
 
-  // A switch rewrites intact files and keeps an edited one.
+  // A switch rewrites intact files; --keep-edits keeps an edited one.
   writeFileSync(CUSTOM, 'Local skill edit\n');
-  await update(['--lang', 'pt']);
+  await update(['--lang', 'pt', '--keep-edits']);
   assert.equal(state().skills_language, 'pt');
   assert.equal(text(router), bundled('agents/reversa-router/SKILL.md'));
   assert.equal(text(`${CLAUDE}/reversa-router/SKILL.md`), text(router));
@@ -93,16 +96,48 @@ async function languageCases() {
   await assert.rejects(update(['--lang', 'fr']), /Invalid --lang value/);
   assert.equal(state().skills_language, 'pt');
 
+  // Without --keep-edits a bundled file that differs is replaced and backed up,
+  // an untracked one included; a file the bundle does not ship stays.
+  const untracked = `${SHARED}/reversa-plan/SKILL.md`;
+  const stale = loadManifest(process.cwd());
+  delete stale[manifest().get(untracked).key];
+  saveManifest(process.cwd(), stale);
+  writeFileSync(untracked, 'Skill from an older bundle\n');
+  writeFileSync(OWN_NOTE, 'Local addition\n');
   await update(['--lang=en']);
-  unlinkSync(CUSTOM);
+  english();
+  assert.equal(text(CUSTOM), bundled('locales/en/agents/reversa-forward-autonomous/SKILL.md'));
+  assert.equal(text(untracked), bundled('locales/en/agents/reversa-plan/SKILL.md'));
+  assert.equal(manifest().get(untracked).hash, hashFile(untracked));
+  assert.equal(text(OWN_NOTE), 'Local addition\n');
+  const [backup] = readdirSync('.reversa/_backup');
+  assert.equal(text(`.reversa/_backup/${backup}/${CUSTOM}`), 'Local skill edit\n');
+  assert.equal(text(`.reversa/_backup/${backup}/${untracked}`), 'Skill from an older bundle\n');
+
+  // A backup never goes through a symlink: the file stays as it is.
+  if (CAN_LINK) {
+    mkdirSync('outside-backups');
+    renameSync('.reversa/_backup', 'kept-backups');
+    symlinkSync(join(process.cwd(), 'outside-backups'), '.reversa/_backup', 'dir');
+    writeFileSync(untracked, 'Edit with no safe backup\n');
+    await update();
+    assert.equal(text(untracked), 'Edit with no safe backup\n');
+    assert.deepEqual(readdirSync('outside-backups'), []);
+    unlinkSync('.reversa/_backup');
+    renameSync('kept-backups', '.reversa/_backup');
+  }
+
+  // An install over a stale skill folder leaves no mixed bundle.
+  writeFileSync(untracked, 'Stale again\n');
+  unlinkSync(STACK_REFERENCE);
+  skillsLanguage = 'pt';
+  await install(['--copy', '--lang', 'pt']);
+  english();
+  assert.equal(text(untracked), bundled('locales/en/agents/reversa-plan/SKILL.md'));
   await update();
   english();
   assert.equal(text(CUSTOM), bundled('locales/en/agents/reversa-forward-autonomous/SKILL.md'));
 
-  // A reinstall keeps the recorded language; only `update --lang` converts.
-  skillsLanguage = 'pt';
-  await install(['--copy', '--lang', 'pt']);
-  english();
 }
 
 async function updateCases() {
@@ -611,7 +646,9 @@ if (scenario) {
         assert.match(stdout, /Migrate AGENTS\.md/);
         assert.match(stdout, /Migrate CLAUDE\.md/);
       } else if (name === 'language') {
-        assert.match(stdout, /Skills language: English → Português \(edited files stay as they are\)/);
+        assert.match(stdout, /Skills language: English → Português/);
+        assert.match(stdout, /Replace .*reversa-plan\/SKILL\.md \(differs from the bundle; backup kept\)/);
+        assert.match(stdout, /existing skill file\(s\) differed from the bundle and were replaced/);
         assert.match(stdout, /Skills stay in English\. Run npx wrxn-reversa update --lang pt/);
       } else if (name === 'ownership') {
         assert.equal(stdout.split('belongs to omp/active-session').length - 1, 5);

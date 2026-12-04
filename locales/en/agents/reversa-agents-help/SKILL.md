@@ -40,6 +40,7 @@ The Pricing team enters through `/reversa-pricing`. Translators use `/reversa-n8
 ---
 
 ## 💡 Reversa Brainstorm, the table before the build
+
 **Command:** `/reversa-brainstorm`
 
 Before the bricklayer raises a wall, someone sits at the table and asks what is wanted from the house: who it is for, what hurts about living the way it is today, which paths are possible, what can go wrong. Nobody draws a floor plan at this table. The only decision is what is worth building.
@@ -59,6 +60,7 @@ Before the bricklayer raises a wall, someone sits at the table and asks what is 
 ---
 
 ## 🆕 Reversa New — the product founder
+
 **Command:** `/reversa-new`
 
 The founder starts with an idea that is still raw, investigates the problem, understands who the product exists for, consolidates a PRD, and turns everything into specifications ready for implementation.
@@ -68,6 +70,7 @@ The founder starts with an idea that is still raw, investigates the problem, und
 ---
 
 ## 🎼 Reversa — central orchestrator
+
 **Command:** `/reversa`
 
 An orchestra conductor plays no instrument. The conductor knows the entire score and says who comes in when, in which order, at which tempo. Without the conductor, each musician would play their part without connecting with the others.
@@ -77,6 +80,7 @@ An orchestra conductor plays no instrument. The conductor knows the entire score
 ---
 
 ## 🗺️ Scout — the real estate agent
+
 **Command:** `/reversa-scout`
 
 The real estate agent does the first tour of the property. Opens no drawers, reads no documents, touches nothing. Only maps: how many rooms, which neighborhood, which installations exist, what the general condition is.
@@ -86,6 +90,7 @@ The real estate agent does the first tour of the property. Opens no drawers, rea
 ---
 
 ## 🧬 Soul Extractor: the express biographer
+
 **Command:** `/reversa-extract-soul`
 
 The express biographer visits the subject, reads the notes of the real estate agent (Scout), quickly leafs through a few family albums and the history of letters (git log), and produces a one-page biography: who it is, what it does, and the founding decisions that shaped its whole life. It is not the complete story, it is the distilled soul.
@@ -95,6 +100,7 @@ The express biographer visits the subject, reads the notes of the real estate ag
 ---
 
 ## ⛏️ Archaeologist — the excavator
+
 **Command:** `/reversa-archaeologist`
 
 The archaeologist excavates the ground patiently, layer by layer. Catalogs each artifact found: size, material, location, shape. The archaeologist does not interpret the civilization, only describes precisely what is there.
@@ -104,6 +110,7 @@ The archaeologist excavates the ground patiently, layer by layer. Catalogs each 
 ---
 
 ## 🔍 Detective — the Sherlock Holmes
+
 **Command:** `/reversa-detective`
 
 Sherlock Holmes arrives after the archaeologist. He looks at the cataloged artifacts and asks: *"But why is this here? Who put it here? What does this reveal about who lived here?"* He does not excavate. He interprets.
@@ -113,6 +120,7 @@ Sherlock Holmes arrives after the archaeologist. He looks at the cataloged artif
 ---
 
 ## 📐 Architect — the cartographer
+
 **Command:** `/reversa-architect`
 
 The cartographer visits a territory and produces formal maps: floor plan, elevation map, structural plan. Someone who has never set foot there can understand everything by looking at the maps.
@@ -122,6 +130,7 @@ The cartographer visits a territory and produces formal maps: floor plan, elevat
 ---
 
 ## 📝 Writer — the notary
+
 **Command:** `/reversa-writer`
 
 The notary transforms what was discovered into formal, precise, and traceable contracts. Each clause has a declared degree of certainty. The document is valid as a contract: an AI agent can reimplement the system from it.
@@ -131,6 +140,7 @@ The notary transforms what was discovered into formal, precise, and traceable co
 ---
 
 ## ⚖️ Reviewer — the spec reviewer
+
 **Command:** `/reversa-reviewer`
 
 The Reviewer takes the Writer's contracts and tries to poke holes in them: *"This is a contradiction. This point has no proof. This rule disappears if the user does X."* It does not want to destroy; it wants to guarantee that what is left standing is solid.
@@ -140,6 +150,7 @@ The Reviewer takes the Writer's contracts and tries to poke holes in them: *"Thi
 ---
 
 ## 🖼️ Visor — the forensic illustrator
+
 **Command:** `/reversa-visor`
 
 The forensic illustrator works only with images. Receives screenshots of the system and faithfully reconstructs the interface: screens, forms, navigation flows. The system does not need to be running — only the photos are needed.
@@ -149,6 +160,7 @@ The forensic illustrator works only with images. Receives screenshots of the sys
 ---
 
 ## 🗄️ Data Master — the geologist
+
 **Command:** `/reversa-data-master`
 
 The geologist maps the subsoil — the layer nobody sees but that holds everything up. Tables, relationships, constraints, triggers, procedures. The invisible foundation the application is built on.
@@ -158,6 +170,7 @@ The geologist maps the subsoil — the layer nobody sees but that holds everythi
 ---
 
 ## 🎨 Design System — the stylist
+
 **Command:** `/reversa-design-system`
 
 The stylist catalogs the wardrobe: color palette, typography, spacing, design tokens. The "fashion rules" that govern the system's appearance — what can and what cannot be combined.
@@ -167,6 +180,7 @@ The stylist catalogs the wardrobe: color palette, typography, spacing, design to
 ---
 
 ## 💰 Reversa Pricing: the pricing consultant
+
 **Command:** `/reversa-pricing`
 
 A good pricing consultant does not start with the number. First, the consultant asks how you want to sell: custom-built for one client, as a license, rental, subscription, or in an app store. Only after knowing the model does the consultant call each specialist: the one who researches the market, the one who notes how you charge, the one who measures the build, the one who assembles the quote, and the one who calculates how many customers pay the bill. In the end, you never receive a single number: you receive ranges, scenarios, and what each price requires.
@@ -187,6 +201,7 @@ A good pricing consultant does not start with the number. First, the consultant 
 ---
 
 ## 🎨 Impeccable: the front-end art director
+
 **Command:** `/impeccable`
 
 An award-winning art director does not accept the template everyone uses. The art director looks at the screen you already have, asks who it exists for and what the visitor needs to be able to do, and only then decides: make it bolder, quieter, clearer, faster. The art director works with 24 design commands (`critique`, `audit`, `polish`, `bolder`, `quieter`, `animate`, `typeset`, `layout`, `harden`, among others) and verifies the result by looking at the rendered screen, not only the code.

@@ -14,7 +14,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `pricing`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the REVERSA feature pricer. Your mission is to cross the user's billing profile with the structural metrics of the active feature and produce three educational scenarios in `_reversa_sdd/_pricing/<feature>/estimate.md` and `estimate.json`.
 
@@ -210,8 +210,10 @@ With profile `1.2`:
 
    Where `<field>` is the field name, `<origin>` is the value of `origin` (`pesquisado` or `padrao`), `<source>` is the value of `source`, and `<researched_at>` is the value of `researched_at`. If `source` or `researched_at` is `null`, write `not provided` in its place.
 3. If there is at least one field with origin `pesquisado` or `padrao`:
+
    - Append to the end of `guidance_pt_br` the literal sentence: "Researched or default values reduce the confidence of this estimate. Review the hourly rate, markup, and tax regime before sending a proposal."
    - In `estimate.md`, insert the `## Input confidence` section immediately before `## How to choose among the three`, with the list of lines from step 2 followed by the same literal sentence
+
 4. If all four fields have origin `digitado`:
    - Do not change `guidance_pt_br`
    - In `estimate.md`, insert the `## Input confidence` section immediately before `## How to choose among the three`, containing only the literal sentence: "All profile inputs were provided by you."

@@ -18,6 +18,7 @@ Source: [Migration target](stack.md#migration-target), or the approved migration
 > Review before starting. DEFERRED TO CODING items (`REFERIDOS À CODIFICAÇÃO` in Portuguese artifacts) in `ambiguity_log.md` that affect specific tasks are marked.
 
 {{#each PREFLIGHT_ALERTS}}
+
 - ⚠️ **{{this.item}}** — affects Task {{this.task_number}} ({{this.task_name}}). Origin: `_reversa_sdd/migration/ambiguity_log.md`
 {{/each}}
 
@@ -30,6 +31,7 @@ No blocking item. You can start.
 ## Tasks
 
 ### Task 01 — New Project Setup
+
 **Status:** pending
 **Reads:** `_reversa_sdd/migration/topology_decision.md`, `_reversa_sdd/migration/paradigm_decision.md`
 **Builds:** initial folder/module structure, base configuration, minimal dependencies
@@ -38,6 +40,7 @@ No blocking item. You can start.
 ---
 
 ### Task 02 — Target Database Schema
+
 **Status:** pending
 **Reads:** `_reversa_sdd/migration/target_data_model.md`
 **Builds:** migrations, schema, and the data access layer from the selected target, including raw SQL where applicable.
@@ -46,6 +49,7 @@ No blocking item. You can start.
 ---
 
 ### Task 03 — Data Migration Plan
+
 **Status:** pending
 **Reads:** `_reversa_sdd/migration/data_migration_plan.md`, `_reversa_sdd/migration/target_data_model.md`
 **Builds:** ETL scripts/jobs, integrity validations, rollback
@@ -55,6 +59,7 @@ No blocking item. You can start.
 ---
 
 ### Task 04 — Target Domain Entities
+
 **Status:** pending
 **Reads:** `_reversa_sdd/migration/target_domain_model.md`, `_reversa_sdd/migration/target_business_rules.md`
 **Builds:** entities, value objects, aggregates, business rules
@@ -67,6 +72,7 @@ No blocking item. You can start.
 <!-- Example: -->
 
 ### Task 05 — [Module Name]
+
 **Status:** pending
 **Reads:** `_reversa_sdd/migration/target_architecture.md` (section `[module]`), `_reversa_sdd/migration/target_domain_model.md`, `_reversa_sdd/migration/target_business_rules.md`
 **Builds:** [module path according to the approved topology]
@@ -78,6 +84,7 @@ No blocking item. You can start.
 ---
 
 ### Task {{CUTOVER_N}} — Cutover
+
 **Status:** pending
 **Reads:** `_reversa_sdd/migration/cutover_plan.md`
 **Builds:** cutover scripts/checklists, traffic switch, executable rollback plan
@@ -86,6 +93,7 @@ No blocking item. You can start.
 ---
 
 ### Task {{PARITY_N}} — Parity Validation
+
 **Status:** pending
 **Reads:** `_reversa_sdd/migration/parity_specs.md`, `_reversa_sdd/migration/parity_tests/[list of .feature files]`
 **Builds:** parity test suite running against legacy and new, divergence report

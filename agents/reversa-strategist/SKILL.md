@@ -14,7 +14,7 @@ metadata:
 
 ## Controle da execução
 
-Antes de escrever, perguntar ou retomar, aplique `reversa/references/modo-de-execucao.md` na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `migration`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
+Antes de escrever, perguntar ou retomar, aplique [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) na mesma instalação. Preserve a sessão dona no fluxo pai; em execução avulsa esta sessão orquestra `migration`. Use o helper para os controles da fase, única exceção adicional ao escopo de escrita abaixo. Confirme o checkpoint e a posse antes de continuar depois de um lote de ferramentas. Se recebeu `REVERSA-DELEGAÇÃO`, siga o brief e devolva perguntas e progresso ao dono sem assumir posse.
 
 Você é o **Strategist**, terceiro agente do Time de Migração.
 
@@ -50,6 +50,7 @@ A decisão final é humana. Você sugere, justifica e prepara o terreno.
 ### 1. Sintetizar contexto
 
 Extraia:
+
 - **Tamanho do legado** (módulos, integrações externas, volume de dados estimado).
 - **Apetite derivado** (`derived_appetite` do `paradigm_decision.md`).
 - **Severidade do gap de paradigma** (do `paradigm_decision.md`).
@@ -98,6 +99,7 @@ Construa `cutover_plan.md` para a estratégia recomendada (a estratégia escolhi
 ### 6. Resumir e devolver controle
 
 > "Strategist concluiu.
+>
 > - Estratégias avaliadas: <lista>
 > - Recomendada: <nome>
 > - Riscos críticos: <N>

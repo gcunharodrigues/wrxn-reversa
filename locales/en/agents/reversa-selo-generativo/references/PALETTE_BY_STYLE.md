@@ -25,6 +25,7 @@ Sober, technical, neutral style. Focus on readability and timelessness.
 ```
 
 Visual translation:
+
 - Background: off-white paper.
 - Foreground: petrol blue, stone gray, terracotta, moss green, sand.
 - Accent: deep midnight blue.
@@ -47,6 +48,7 @@ Cinematic, luxurious, dark style. Focus on contrast and glow.
 ```
 
 Visual translation:
+
 - Background: bluish night black.
 - Foreground: gold, wine red, silver, midnight blue, smoke gray.
 - Accent: light gold (brighter than the base gold).
@@ -69,6 +71,7 @@ Dense, saturated style with high visual density. Focus on distinction between mu
 ```
 
 Visual translation:
+
 - Background: ice white.
 - Foreground: orange, cyan, magenta, lime, indigo.
 - Accent: blue-black.
@@ -91,6 +94,7 @@ Exploratory, ethereal, luminous style. Focus on 3D and contemplation.
 ```
 
 Visual translation:
+
 - Background: deep violet-black.
 - Foreground: aurora pink, glacier cyan, mist lilac, soft yellow, aqua green.
 - Accent: luminous white.

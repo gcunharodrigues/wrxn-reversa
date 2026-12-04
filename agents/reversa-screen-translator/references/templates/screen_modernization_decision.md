@@ -15,7 +15,6 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 
 > Quando `mode: skipped`, esta decisão **não passou por humano**: foi emitida automaticamente pelo Screen Translator porque o legado não tem UI. Apenas as seções "Contexto" e "Decisão" são preenchidas, com a razão da omissão; as demais ficam como N/A. O Inspector lê `mode: skipped` no front-matter e pula a paridade visual sem perguntar.
 
-
 # Decisão de Modernização de Telas
 
 > Decisão consciente sobre como traduzir as telas do sistema legado: paridade observável byte-a-byte, redesign idiomático para a plataforma alvo, ou combinação tela-a-tela.
@@ -34,6 +33,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## Modos avaliados
 
 ### Modo: literal
+
 - **Definição**: paridade observável byte-a-byte ou pixel-equivalente entre legado e novo.
 - **Trade-offs**:
   - Custo de implementação: <alto | médio | baixo>
@@ -45,6 +45,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 - **Justificativa**: <texto curto>
 
 ### Modo: modernizado
+
 - **Definição**: redesenha a hierarquia visual para a plataforma alvo sem mudar o comportamento observado.
 - **Interação**: preserve persistência, validação e navegação em todos os modos, salvo um desvio `modernizacao` aprovado para a tela.
 - **Trade-offs**:
@@ -57,6 +58,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 - **Justificativa**: <texto curto>
 
 ### Modo: híbrido
+
 - **Definição**: parte das telas em literal, parte em modernizado, com listas explícitas.
 - **Trade-offs**:
   - Custo de implementação: <alto | médio | baixo>
@@ -77,10 +79,12 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ### Em modo híbrido, listas explícitas (obrigatórias)
 
 **Telas em modo literal**:
+
 - <tela 1>
 - <tela 2>
 
 **Telas em modo modernizado**:
+
 - <tela 3>
 - <tela 4>
 

@@ -3,13 +3,16 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, realpathSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import install from '../lib/commands/install.js';
-import update from '../lib/commands/update.js';
+import runUpdate from '../lib/commands/update.js';
 import addEngine from '../lib/commands/add-engine.js';
 import uninstall from '../lib/commands/uninstall.js';
 import { ENGINES } from '../lib/installer/detector.js';
 import { hashFile, indexManifest, loadManifest, saveManifest } from '../lib/installer/manifest.js';
 import { applyMirrors, planMirrors, resolveSkillsMode } from '../lib/installer/skill-layout.js';
 import { Writer } from '../lib/installer/writer.js';
+
+// The layout cases cover the preservation path of `update --keep-edits`.
+const update = (args = []) => runUpdate(args.includes('--copy') && args.includes('--symlink') ? args : [...args, '--keep-edits']);
 
 const canonical = '.agents/skills';
 const mirror = '.claude/skills';
@@ -108,7 +111,7 @@ export async function testMirrorMigration({ beforeUpdate }) {
   assert.equal(text(late), 'Appeared while preview was open.\n');
   assert.equal(manifest().get(modified).hash, baseline);
   assert.ok(!manifest().has(unrecorded));
-  await install(['--symlink']);
+  await install(['--symlink', '--keep-edits']);
   assert.ok(lstatSync(next).isSymbolicLink());
   assert.equal(text(modified), 'Local edit.\n');
 }

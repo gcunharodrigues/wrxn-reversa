@@ -18,6 +18,7 @@ Source: [Migration target](stack.md#migration-target), or the approved migration
 > Revise antes de iniciar. Itens REFERIDOS À CODIFICAÇÃO em `ambiguity_log.md` que afetam tarefas específicas estão marcados.
 
 {{#each PREFLIGHT_ALERTS}}
+
 - ⚠️ **{{this.item}}** — afeta Tarefa {{this.task_number}} ({{this.task_name}}). Origem: `_reversa_sdd/migration/ambiguity_log.md`
 {{/each}}
 
@@ -30,6 +31,7 @@ Nenhum item bloqueante. Pode iniciar.
 ## Tarefas
 
 ### Tarefa 01 — Setup do Projeto Novo
+
 **Status:** pending
 **Lê:** `_reversa_sdd/migration/topology_decision.md`, `_reversa_sdd/migration/paradigm_decision.md`
 **Constrói:** estrutura inicial de pastas/módulos, configuração base, dependências mínimas
@@ -38,6 +40,7 @@ Nenhum item bloqueante. Pode iniciar.
 ---
 
 ### Tarefa 02 — Schema do Banco Alvo
+
 **Status:** pending
 **Lê:** `_reversa_sdd/migration/target_data_model.md`
 **Constrói:** migrations, schema, and the data access layer from the selected target, including raw SQL where applicable.
@@ -46,6 +49,7 @@ Nenhum item bloqueante. Pode iniciar.
 ---
 
 ### Tarefa 03 — Plano de Migração de Dados
+
 **Status:** pending
 **Lê:** `_reversa_sdd/migration/data_migration_plan.md`, `_reversa_sdd/migration/target_data_model.md`
 **Constrói:** scripts/jobs de ETL, validações de integridade, rollback
@@ -55,6 +59,7 @@ Nenhum item bloqueante. Pode iniciar.
 ---
 
 ### Tarefa 04 — Entidades de Domínio Alvo
+
 **Status:** pending
 **Lê:** `_reversa_sdd/migration/target_domain_model.md`, `_reversa_sdd/migration/target_business_rules.md`
 **Constrói:** entidades, value objects, agregados, regras de negócio
@@ -67,6 +72,7 @@ Nenhum item bloqueante. Pode iniciar.
 <!-- Exemplo: -->
 
 ### Tarefa 05 — [Nome do Módulo]
+
 **Status:** pending
 **Lê:** `_reversa_sdd/migration/target_architecture.md` (seção `[módulo]`), `_reversa_sdd/migration/target_domain_model.md`, `_reversa_sdd/migration/target_business_rules.md`
 **Constrói:** [caminho do módulo conforme topologia aprovada]
@@ -78,6 +84,7 @@ Nenhum item bloqueante. Pode iniciar.
 ---
 
 ### Tarefa {{CUTOVER_N}} — Cutover
+
 **Status:** pending
 **Lê:** `_reversa_sdd/migration/cutover_plan.md`
 **Constrói:** scripts/checklists de cutover, switch de tráfego, plano de rollback executável
@@ -86,6 +93,7 @@ Nenhum item bloqueante. Pode iniciar.
 ---
 
 ### Tarefa {{PARITY_N}} — Validação de Paridade
+
 **Status:** pending
 **Lê:** `_reversa_sdd/migration/parity_specs.md`, `_reversa_sdd/migration/parity_tests/[lista de arquivos .feature]`
 **Constrói:** suíte de testes de paridade rodando contra legado e novo, relatório de divergências

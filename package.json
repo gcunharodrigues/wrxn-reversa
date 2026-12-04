@@ -7,7 +7,8 @@
   },
   "type": "module",
   "scripts": {
-    "verify": "python3 scripts/verify-invocation.py && node scripts/verify-locales.mjs && python3 scripts/verify-references.py && python3 scripts/test-verify-references.py && python3 scripts/test-doc-extractors.py && node scripts/test-installer-transport.mjs && node scripts/test-installer-lifecycle.mjs && node scripts/test-session-state.mjs && node scripts/test-reanchor.mjs && node scripts/test-code-express-compat.mjs"
+    "lint:md": "markdownlint-cli2",
+    "verify": "python3 scripts/verify-invocation.py && node scripts/verify-locales.mjs && node scripts/verify-markdown.mjs && markdownlint-cli2 && python3 scripts/verify-references.py && python3 scripts/test-verify-references.py && python3 scripts/test-doc-extractors.py && node scripts/test-installer-transport.mjs && node scripts/test-installer-lifecycle.mjs && node scripts/test-session-state.mjs && node scripts/test-reanchor.mjs && node scripts/test-legacy-policy-hook.mjs && node scripts/test-code-express-compat.mjs"
   },
   "keywords": [
     "legacy",
@@ -31,7 +32,10 @@
   ],
   "author": "sandeco",
   "contributors": [
-    { "name": "Guilherme Cunha Rodrigues", "url": "https://github.com/gcunharodrigues" }
+    {
+      "name": "Guilherme Cunha Rodrigues",
+      "url": "https://github.com/gcunharodrigues"
+    }
   ],
   "license": "MIT",
   "repository": {
@@ -55,5 +59,8 @@
     "inquirer": "^9.2.0",
     "ora": "^7.0.1",
     "semver": "^7.6.0"
+  },
+  "devDependencies": {
+    "markdownlint-cli2": "^0.24.2"
   }
 }

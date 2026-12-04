@@ -5,6 +5,7 @@
 **Calculation versions:** Effort v2.0, Value v2.0, Market v2.0
 
 **Prerequisites consumed:**
+
 - Profile: `_reversa_sdd/_pricing/profile.json`
 - Size: `_reversa_sdd/_pricing/042-pagamento-pix/size.json` (class `L`, auxiliary score `60`)
 

@@ -15,6 +15,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 ## Aggregates
 
 ### AGG-Pedido
+
 - **Aggregate root**: Pedido
 - **Invariantes**:
   - <invariante 1>
@@ -38,6 +39,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 | <nome> | <lista> | <regras> | <ref> |
 
 ## Eventos de domínio
+>
 > Seção obrigatória se o paradigma é event-driven ou híbrido.
 
 | Evento | Publicado por | Consumido por | Schema (resumido) |
@@ -45,6 +47,7 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 | <PedidoCriado> | AGG-Pedido | Pagamento, Estoque | <campos> |
 
 ## Regras de domínio
+>
 > Mapeamento de regras vindas de `target_business_rules.md` (apenas as MIGRAR) para os aggregates / serviços onde elas vivem agora.
 
 | Regra (ID) | Local no domínio novo | Origem (target_business_rules.md) |
@@ -59,4 +62,5 @@ hash: "sha256:<hash do corpo abaixo do front-matter>"
 | <novo> | <ref> | 1-para-1 / fundido / dividido / novo |
 
 ## Notas
+
 <Observações de modelagem adicionais.>

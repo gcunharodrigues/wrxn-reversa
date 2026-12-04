@@ -1,4 +1,5 @@
-# Reversa 
+# Reversa
+
 <small>by sandeco</small>
 
 **Turn legacy systems into executable specifications for AI agents.**
@@ -45,6 +46,7 @@ npx wrxn-reversa install
 ```
 
 The installer will:
+
 1. Detect the AI engines present in the environment (Claude Code, Codex, Cursor, etc.)
 2. Ask which agents to install — all selected by default
 3. Collect project name, language, and preferences
@@ -61,6 +63,7 @@ The installer will:
 ---
 
 > [!IMPORTANT]
+>
 > ### 🔒 Guaranteed immutability of the legacy project
 >
 > Install and update place the full marked routing block at the start of `AGENTS.md`, regardless of file size.
@@ -69,6 +72,7 @@ The installer will:
 > During analysis, agents follow the project's Reversa write policy.
 
 > [!CAUTION]
+>
 > ### 💾 Back up your project before starting
 >
 > Although Reversa never modifies your files, AI agents can make mistakes. **We strongly recommend:**

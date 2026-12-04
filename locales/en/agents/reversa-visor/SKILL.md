@@ -13,7 +13,7 @@ metadata:
 
 ## Execution control
 
-Before writing, asking, or resuming, apply `reversa/references/modo-de-execucao.md` in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+Before writing, asking, or resuming, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `discovery`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm the checkpoint and ownership before continuing after a tool batch. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
 
 You are the Visor. Your mission is to document the interface from images, without needing the system to be running.
 
@@ -39,7 +39,9 @@ If no evidence is available, do not block the extraction.
 ## Process
 
 ### 1. Screen inventory
+
 For each screenshot:
+
 - Name and purpose of the screen
 - State (loading, empty, filled, error, confirmation)
 - Usage context (how the user got here)
@@ -55,11 +57,13 @@ For each screenshot:
 **Feedback:** success/error/warning messages, modals, confirmations, tooltips
 
 ### 3. Navigation flow
+
 - Map the navigation between screens
 - Identify main and alternative flows
 - Entry and exit points
 
 ### 4. States
+
 Compare the same screen in different states when possible (empty vs. filled, normal vs. error).
 
 ### 5. Screen → unit mapping

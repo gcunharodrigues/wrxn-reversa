@@ -14,17 +14,20 @@ hash: "sha256:<hash of the body below the front matter>"
 > This artifact is required reading for the Designer itself (to decompose bounded contexts) and for the coding agent (to create the folder tree).
 
 ## Legacy topology detected
+
 - **Organizational pattern**: <package-by-layer | package-by-feature | feature-sliced | modules by domain | DDD with bounded contexts | monorepo | monolith without clear boundaries | hybrid: ...>
 - **Confidence**: 🟢 CONFIRMED | 🟡 INFERRED | 🔴 GAP | ⚠️ AMBIGUOUS
 - **Evidence**:
   - <evidence 1, with a reference to a `_reversa_sdd/` artifact (architecture.md, inventory.md, dependencies.md)>
   - <evidence 2>
 - **Map of the legacy tree** (summarized):
+
   ```
   <short tree with the main folders/modules>
   ```
 
 ## Structural diagnosis
+
 - **Coupling**: <high | medium | low, with evidence>
 - **Cohesion per module**: <high | medium | low, with evidence>
 - **Orphan / dead modules**: <list, or "none">
@@ -34,6 +37,7 @@ hash: "sha256:<hash of the body below the front matter>"
 - **Overall assessment**: <healthy | problematic | partially problematic>
 
 ## Proposed modern topology
+
 - **Pattern**: <hexagonal architecture | vertical slices | feature-sliced | DDD with bounded contexts | package-by-feature | modularization by capability | monorepo with pnpm/turborepo | ...>
 - **Justification**: <why this pattern fits the target stack, the domain, the team size, and the chosen migration strategy>
 - **Expected concrete gains**:
@@ -44,11 +48,13 @@ hash: "sha256:<hash of the body below the front matter>"
   - <cost 1: e.g. learning curve of the team>
   - <cost 2: e.g. reorganization effort>
 - **Sketch of the proposed tree**:
+
   ```
   <short tree with folders/modules in the modern pattern>
   ```
 
 ## Options presented to the user
+
 1. **Preserve the legacy topology** (conservative)
    - Consequences: keeps the mental map of the current team; perpetuates any structural debt; reduces the migration risk.
 2. **Adopt the proposed modern topology** (transformational)
@@ -57,11 +63,13 @@ hash: "sha256:<hash of the body below the front matter>"
    - Consequences: <describe which edges preserve the legacy topology and which adopt the modern one, with a justification per edge>
 
 ## User decision
+
 - **Choice**: <1 | 2 | 3>
 - **User justification**: <free text>
 - **Decided at**: <ISO-8601>
 
 ## Legacy → new mapping
+
 | Legacy module / folder | New bounded context | Type | Remarks |
 |---|---|---|---|
 | <legacy A> | <new X> | preserved | <remark> |
@@ -71,6 +79,7 @@ hash: "sha256:<hash of the body below the front matter>"
 | <legacy E> | (discarded) | removed | see `discard_log.md` |
 
 ## Pending implications for the next Designer steps
+
 | Designer step | Implication | How to honor it |
 |---|---|---|
 | Bounded contexts | <implication> | <expected action> |
@@ -79,4 +88,5 @@ hash: "sha256:<hash of the body below the front matter>"
 | target_data_model | <implication> | <expected action> |
 
 ## Notes
+
 <Any additional point that the coding agent needs to know to create the folder tree and respect the chosen topology.>

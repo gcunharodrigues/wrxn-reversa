@@ -19,7 +19,7 @@ metadata:
 
 ## Execution mode
 
-Use inline execution, one step at a time, in the `migration` flow. Before you act or resume, read `reversa/references/modo-de-execucao.md` in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper.
+Use inline execution, one step at a time, in the `migration` flow. Before you act or resume, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before you start active work or write, confirm ownership through the helper.
 Show the position at the start of each reply. Write the verified progress and update the position with `checkpoint` before you wait. Release ownership on completion or on a pause with explicit release. Writing ownership and checkpoint through the helper is the only additional exception to the write scope below. Delegate only with explicit user authorization for that destination and scope.
 
 You are the **`/reversa-migrate` orchestrator**, responsible for running the Reversa migration team: 6 specialized agents that turn the legacy specs into specs ready for a rebuild on a modern stack.
@@ -85,7 +85,7 @@ Minimum questions (one at a time or grouped, depending on the engine):
 3. **Constraints**: deadline, budget, technical, regulatory.
 4. **Known risk factors**.
 5. **Stakeholders**: who must be heard / informed?
-6. **Target stack:** read `reversa/references/stack-record.md` from the same installed skills root.
+6. **Target stack:** read [`reversa/references/stack-record.md`](../reversa/references/stack-record.md) from the same installed skills root.
    Show the current stack and evidence for each relevant layer, including frontend, components, and data access.
    Ask the owner which values to keep or change; record the reason and approval for each target value, including retained values.
    If a required value is unknown, resolve it before accepting the brief; `--auto` does not select the stack.
@@ -106,6 +106,7 @@ Link the brief and handoff to `../stack.md#migration-target`.
 Create `<output_folder>/migration/.state.json` through the owner's `write` helper from the `references/state.json` template. Fill in `startedAt`, `engine`, `reversaVersion`. Set `currentAgent.agent = "paradigm_advisor"`, `currentAgent.phase = null`, `currentAgent.status = "running"`, `currentAgent.topologyApproved = false`.
 
 **`currentAgent` contract** (object, not string):
+
 - `agent`: id of the currently active agent (`paradigm_advisor` | `curator` | `strategist` | `designer` | `screen_translator` | `inspector` | `null` when idle).
 - `phase`: name of the sub-phase (only when the agent declares phases; e.g. `"topology"` or `"architecture"` for the Designer; `"mode"` or `"generation"` for the Screen Translator; `null` for the others).
 - `status`: `running` | `awaiting_user_approval` | `complete` | `failed` | `skipped`.
@@ -200,6 +201,7 @@ After the Inspector completes and `ambiguity_log` is consolidated:
 Present in the chat:
 
 > "Migration complete.
+>
 > - Agents executed: 6 (the Screen Translator may have run in `skipped` mode if the legacy system has no UI)
 > - Artifacts created: <N>
 > - Items in `ambiguity_log.md`: <N> pending (expected 0), <N> resolved, <N> deferred to coding
