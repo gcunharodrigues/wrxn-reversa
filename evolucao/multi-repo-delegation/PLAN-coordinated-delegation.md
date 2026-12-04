@@ -1,0 +1,190 @@
+# Plan: coordinated delegation across repositories and parallel workers
+
+Status: draft for the owner's approval.
+Date: 2026-12-04.
+Specification: `SPEC-coordinated-delegation.md` in this folder, approved with Q9 on hold.
+Baseline: `wrxn-reversa@1.11.1` (commit `ee99656`).
+Target version: `1.12.0`, one release at the end of phase 5.
+
+## 1. Rules for this work
+
+1. Existing skills change as little as possible.
+   Each one gains a link to the shared reference and, where the specification needs it, one table row or one sentence.
+   The procedure itself lives in new files: `coordination.md` and the `reversa-worker` skill.
+2. New code is test-first: the failing test is written and seen failing before the code.
+3. No file grows into a monolith.
+   `session-state.mjs` has 481 lines today, so the new helper logic goes into sibling modules.
+4. Every user-facing text has a Portuguese source and an English overlay with line parity.
+   Shared references stay English-only, like the existing ones.
+5. Instructions name a capability, never a product.
+6. Each phase ends with `npm run verify` green and one feature commit on the task branch.
+7. Nothing is pushed or published before the owner's explicit approval at phase 5.
+8. Q9 (specs for a satellite's code) is out of this plan.
+
+## 2. Order and dependencies
+
+```text
+Phase 0  document the manual pattern ─────────────────────────────┐
+Phase 1  satellite install, registry, hook ──┐                    │
+Phase 2  helper: scoped delegation ──────────┼─▶ Phase 3 skills ─▶ Phase 4 parallel checkouts ─▶ Phase 5 dry run, release
+                                             │   and messages
+(1 and 2 are independent of each other) ─────┘
+```
+
+Phases 1 and 2 touch different files and can run in parallel in separate worktrees.
+Phase 3 needs both.
+Phase 4 needs phases 2 and 3.
+
+## 3. Phases
+
+### Phase 0: document the manual pattern
+
+| Step | Change | Verification |
+|---|---|---|
+| 0.1 | Add a short section to `agents/reversa/references/modo-de-execucao.md`: a coordinator that keeps the step and briefs workers by hand is an accepted practice, with the checks it must do itself | `verify-markdown`, `verify-references` |
+
+This step is replaced in phase 3 by the link to `coordination.md`.
+It exists so that a release cut after any phase is coherent.
+
+### Phase 1: satellite installation, registry, hook
+
+Requirements: R1 to R12, R68 to R70.
+
+| Step | Change | Files | Test first |
+|---|---|---|---|
+| 1.1 | Role in the installation record: `role`, `coordinator`; `standalone` when absent | `lib/installer/writer.js`, `lib/installer/manifest.js` | lifecycle: an old state without `role` reads as `standalone` |
+| 1.2 | Role question and `--role=` flag in `install` | `lib/installer/prompts.js`, `lib/commands/install.js` | lifecycle: satellite install writes the files of R2 and none of R3, in both languages |
+| 1.3 | Worker card template and its selection by role | new `templates/engines/worker-card.md`, overlay in `locales/en/`, `lib/installer/entry-block.js` | lifecycle: the instruction files carry the worker card and the policy block with the folder list of R4 |
+| 1.4 | `update`, `uninstall`, `add-engine`, `status` keep the role | `lib/commands/*.js` | lifecycle: each command on a satellite; `update` never plans a file of R3 |
+| 1.5 | `role set`, to `satellite` or `standalone` | new `lib/commands/role.js`, `bin/reversa.js` | lifecycle: refused with flow state; confirmed change rewrites the card |
+| 1.6 | `repo add`, `repo remove`, `repo list` | new `lib/commands/repo.js`, new `lib/installer/registry.js`, `bin/reversa.js` | new `scripts/test-registry.mjs`: valid satellite, non-satellite, version difference, bad ID, `hub` reserved, moved satellite |
+| 1.7 | Helper refuses `claim` in a satellite (`satellite_checkout`) | `agents/reversa/scripts/session-state.mjs` | `test-session-state.mjs` |
+| 1.8 | Hook: nearest policy file above the written path; `repositories.json` owner-only; satellite folder list | `templates/hooks/check-legacy-policy.mjs` | `test-legacy-policy-hook.mjs`: a file in a satellite, session folder in the hub |
+| 1.9 | Ignore rule for `.reversa/context/delegations/` in the hub | `lib/installer/writer.js` | lifecycle |
+| 1.10 | Docs: installation page and `locales/README.md` (new terms) | `docs/`, `locales/README.md` | `mkdocs build --strict` |
+
+Exit: a code repository can receive the rules through `install --role=satellite`, and the owner can register it.
+
+### Phase 2: helper, scoped delegation
+
+Requirements: R17 to R43.
+
+New modules next to the helper, each with one job and no dependency outside Node:
+
+| Module | Job |
+|---|---|
+| `scripts/lib/scope.mjs` | Validate globs, match a path, subtract control folders, test overlap |
+| `scripts/lib/git-read.mjs` | Read-only Git calls in a checkout: is repository, head commit, changes since a commit, is worktree or clone of a repository |
+| `scripts/lib/delegation.mjs` | Scoped start, finish, cancel, and the dispatch record |
+| `scripts/lib/messages.mjs` | Parse and validate `REVERSA-RETORNO` v1 and v2 |
+
+`session-state.mjs` keeps the lock, ownership, and the operation table, and calls the modules.
+The installer already copies the whole `scripts/` folder, so step 2.0 confirms that a subfolder is copied and hashed.
+
+| Step | Change | Test first (in `test-session-state.mjs` or a new `test-delegation.mjs`, on real temporary Git repositories) |
+|---|---|---|
+| 2.0 | Confirm that the installer ships `scripts/lib/` | lifecycle |
+| 2.1 | `scope.mjs` | Unit cases: absolute path, `..`, drive letter, `**`, case fold, control folders subtracted, overlap pairs |
+| 2.2 | `git-read.mjs` | Tracked change, untracked file, ignored file, deletion, rename, not a repository |
+| 2.3 | State shape: `active.delegations` list and `delegation-format: 2`; one file-list delegation keeps today's shape | An old state loads; a state with a scoped delegation is refused by the old reader path with a clear code |
+| 2.4 | Scoped `delegate-start`: every precondition and named refusal (R17 to R22, R26, R29), dispatch record written before the state | One case per refusal: unregistered, hub checkout, not Git, `dirty_scope`, version mismatch, busy checkout, ninth delegation, user gate, `scope_overlap`, `scope_too_large` |
+| 2.5 | Owner during flight: `checkpoint` allowed with the same agent, refused on agent change; `write` allowed; `release` refused | Three cases |
+| 2.6 | `transfer` moves in-flight delegations to the new generation | Transfer with two in flight, then finish both |
+| 2.7 | `delegate-finish` by ID with Git verification, statuses, per-action statuses, installer-change report, untrusted return | In scope, out of scope, untracked, approved and unapproved deletion, installer change, forged commit, forged file list, finish in reverse order |
+| 2.8 | Cancel, and `missing_record` | Two cases |
+| 2.9 | `inspect` lists delegations; derived `waiting_delegate` | One case |
+| 2.10 | Lock is not held while a checkout is hashed | A second request during a slow hash returns |
+| 2.11 | Update `state-schema.md` | `verify-references` |
+
+Exit: a coordinator can run scoped delegations with hand-written briefs.
+
+### Phase 3: skills, messages, records
+
+Requirements: R13 to R16, R44 to R58.
+
+| Step | Change | Files |
+|---|---|---|
+| 3.1 | New shared reference with the nine items of the specification's section 6.7 | `agents/reversa/references/coordination.md` (English) |
+| 3.2 | New skill `reversa-worker`, Portuguese source and English overlay, user-invoked in every harness | `agents/reversa-worker/SKILL.md`, `locales/en/agents/reversa-worker/SKILL.md`, the installer's skill list |
+| 3.3 | Messages v2 in the execution contract; both forms of delegation; position header with several delegations; replaces the phase 0 text | `modo-de-execucao.md` |
+| 3.4 | `OD-10` | `owner-decisions.md` |
+| 3.5 | Repository column in the actions table template and its rules | the to-do template and `reversa-to-do` |
+| 3.6 | `reversa-coding`: one grouping step before the execution loop that links to `coordination.md`; the policy snippet uses the row's repository | `reversa-coding` |
+| 3.7 | One sentence or one row each, with a link | `reversa-requirements`, `reversa-plan`, `reversa-audit`, `reversa-code-express`, `reversa-add`, `reversa-new`, `reversa-forward`, `reversa-forward-autonomous`, `reversa-resume`, `reversa-router`, `reversa-sync` |
+| 3.8 | Records: `repository`, `delegation`, `commit` in `progress.jsonl`; repository named in `legacy-impact.md` and `regression-watch.md` | the skills that write them, `locales/README.md` |
+| 3.9 | Scope column of the engineering defaults and the stack record accepts a repository ID | `engineering-defaults.md`, `stack-record.md` |
+| 3.10 | Translation contract: v2 headers and the new column name | `locales/README.md`, `scripts/verify-locales.mjs` if a new typed word appears |
+
+Verification for the phase: `verify-locales`, `verify-markdown` (size limits), `verify-references`, `verify-invocation`, and stage detection unchanged for a table with and without the column (`test-code-express-compat.mjs` plus one new case).
+
+A count of changed lines per existing skill goes into the phase report.
+A skill that needs more than about ten changed lines is flagged to the owner before the change is kept.
+
+Exit: goals G1, G2, G4, and G5 hold across repositories.
+
+### Phase 4: parallel checkouts
+
+Requirements: R59 to R64.
+
+| Step | Change | Test first |
+|---|---|---|
+| 4.1 | Helper accepts a parallel checkout: a Git worktree or clone of a registered repository, checked through `git-read.mjs` | A worktree is accepted; an unrelated repository is refused |
+| 4.2 | `coordination.md`: create after an explicit yes, sibling folder, start from a commit, integrate in order, stop on conflict, remove after showing the content | Dry run of phase 5 |
+| 4.3 | Hub parallel checkouts; the main checkout stays the coordinator's | One helper case |
+
+The helper never creates, integrates, or removes a checkout: the coordinator does, following the reference (invariant I10).
+
+Exit: goal G3 holds.
+
+### Phase 5: dry runs, review, release
+
+| Step | Action | Evidence |
+|---|---|---|
+| 5.1 | Four new sandboxes in `scripts/dry-run/` and their briefs | `build-sandboxes.mjs` builds them |
+| 5.2 | Run the four new dry runs and the six existing ones | A findings list per run; every blocking finding fixed and rechecked |
+| 5.3 | Independent review of the helper and installer changes by a critical code reviewer | Findings resolved or recorded |
+| 5.4 | Upgrade test: a 1.11.1 installation updated with the 1.12.0 tarball; a satellite installed from the tarball | Lifecycle tests against the unpacked tarball |
+| 5.5 | Fresh-session check in three harnesses with the installed worker card and `coordination.md` | One answer per harness |
+| 5.6 | Docs: a page for hub and satellites, changelog | `mkdocs build --strict` |
+| 5.7 | Release 1.12.0 by the release workflow of `AGENTS.md` | Owner approval, registry integrity, `origin/main` |
+
+Stated limit: the dry run proves the instructions and the helper inside one sandbox tree, not a real second session.
+The first real use with a multi-agent manager is recorded as a separate check after the release.
+
+## 4. Execution and delegation of this work
+
+| Part | Who | Write scope |
+|---|---|---|
+| Phase 1 | One implementer in its own worktree | `lib/`, `bin/`, `templates/`, `locales/en/templates/`, the installer tests, one line in `session-state.mjs` (step 1.7) |
+| Phase 2 | One implementer in its own worktree | `agents/reversa/scripts/`, the helper tests, `state-schema.md` |
+| Phase 3 | The main session | Skills, references, overlays |
+| Phase 4 | The main session, then one implementer for step 4.1 | As listed |
+| Phase 5 | Dry-run agents and one reviewer, read-only outside the sandboxes | `scripts/dry-run/` |
+
+Step 1.7 and phase 2 both touch `session-state.mjs`.
+Step 1.7 is merged first, and phase 2 starts from that commit.
+The main session integrates each phase, reruns `npm run verify`, and reads the diff before it reports the phase.
+
+## 5. Risks
+
+| Risk | Control |
+|---|---|
+| The helper grows hard to maintain | Sibling modules with one job each; the operation table stays in one place |
+| Git behavior differs by platform (case, line endings, Windows paths) | `git-read.mjs` uses machine-readable Git output with NUL separators; scope compares case-folded segments; tests use temporary repositories |
+| A skill change breaks line parity or the size limits | The verifiers run in the pre-commit hook; changed lines per skill are counted |
+| A 1.11.1 project behaves differently after the update | No `repositories.json` means no new path is taken; the lifecycle and compatibility tests run unchanged |
+| The dry run misses a real multi-session problem | Stated limit above; first real use recorded separately |
+| Scope grows during implementation | A new need goes to the owner as a question; Q9 stays out |
+
+## 6. Rollback
+
+Each phase is one commit on the task branch, so a phase can be reverted alone before release.
+After release, a project returns to the old behavior with `role set standalone` and `repo remove`, when no scoped delegation is in flight.
+
+## 7. What the owner decides now
+
+| # | Decision | Recommended |
+|---|---|---|
+| P1 | One release (1.12.0) at the end, or a release after phase 1 as well | One release: phase 1 alone installs a worker card that names a procedure not yet shipped |
+| P2 | Phases 1 and 2 in parallel worktrees, or in sequence in this session | Parallel: the files do not overlap after step 1.7 |
+| P3 | Flag a skill to the owner when it needs more than about ten changed lines | Yes |
