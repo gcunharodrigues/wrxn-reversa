@@ -90,7 +90,7 @@ Todo bug pertence a um contexto: a feature, módulo ou caso de uso de que o usu�
 
 1. Liste as pastas de contexto já existentes em `_reversa_bugs/` (todo diretório, exceto arquivos da raiz)
 2. Case a fala do usuário com: pastas existentes primeiro, depois `taxonomy.yaml` (area/module/feature) e nomes de specs em `_reversa_sdd/`
-3. Se o usuário NÃO disse onde está o problema, PERGUNTE via menu (nunca pule esta pergunta):
+3. Se o usuário NÃO disse onde está o problema, PERGUNTE via menu (nunca pule esta pergunta; marque como recomendada a opção que melhor casa com o relato, e resposta em branco, ou `ok`, a aceita):
 
    ```
    Esse problema é de qual área?
@@ -109,7 +109,7 @@ Anotar vem ANTES de registrar. Um desabafo do usuário costuma conter vários pr
 
 1. Crie `_reversa_bugs/<contexto>/intake/relato-<YYYYMMDD-HHMM>.md` e vá anotando cada problema relatado, na ordem, com as palavras do usuário e as suas observações
 2. Toda imagem, print ou documento que o usuário passar: salve em `intake/` ao lado do relato (nomes descritivos, ex.: `intake/teleprompter-retangulo-vermelho.png`) e referencie no ponto certo do relato
-3. Pergunte o que faltar de cada problema (esperado vs observado, passos, frequência), sem repetir o que o usuário já contou
+3. Pergunte o que faltar de cada problema (esperado vs observado, passos, frequência), sem repetir o que o usuário já contou; proponha o que você inferiu para cada item, e `ok` confirma
 4. Continue anotando até o usuário sinalizar que terminou. Só então pergunte severidade e prioridade, via menu com `critical/high/medium/low` e `P0..P3` explicadas, numa ÚNICA mensagem cobrindo todos os problemas anotados (uma linha por problema, com a severidade e a prioridade que você propõe), nunca um turno por problema; uma resposta em branco, ou "ok", confirma as propostas
 
 ## Etapa 2: registro dos bugs (só depois de anotar tudo)

@@ -68,7 +68,7 @@ Even on the greenfield path, the pipeline needs to know how the specs will be or
 
 ### 2. Present the menu
 
-On the greenfield path there is NO `surface.json` (the Scout did not run). Preselect option 1 as `(recommended)`. If it is legacy and `.reversa/context/surface.json` exists with `organization_suggestion.granularity`, preselect the suggestion and show the `rationale`.
+On the greenfield path there is NO `surface.json` (the Scout did not run). Preselect option 1 as `(recommended)`, also in a legacy project without `surface.json`. If it is legacy and `.reversa/context/surface.json` exists with `organization_suggestion.granularity`, preselect the suggestion and show the `rationale`.
 
 Use exactly this format (language following `chat_language`):
 
@@ -170,7 +170,7 @@ The next skill is decided by the combination of the physical stage and the free-
 > 1. If you want to continue the active feature, type **CONTINUE** and I will route to `/reversa-<next-for-the-current-stage>`, ignoring the argument.
 > 2. If you want to create a new feature in parallel or abandon the current one, type **NEW** (`NOVA` also works) and I will route to `/reversa-requirements <description>`, which has the appropriate re-run policy.
 
-Wait for the choice. Do not decide on your own.
+Mark option 2 as recommended, because the request describes a new idea and the re-run policy discards nothing; a blank reply, or `ok`, accepts option 2. Option 1 counts only when the owner types **CONTINUE**.
 
 ## Optional steps (audit, quality, add, express)
 

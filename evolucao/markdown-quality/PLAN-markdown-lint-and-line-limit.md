@@ -222,7 +222,7 @@ Fix applied after this pass: `modo-de-execucao.md` now has one rule for every qu
 
 Added to the open items:
 
-10. Menus whose own text still shows no recommended option (the shared rule covers them): `reversa-refactor` bootstrap, context, and routing; `reversa-debugger-fix` strategy, mitigation, and verdict; `reversa-debugger` context.
+10. Done in 1.11.1: the menus of `reversa-refactor` (bootstrap, context, routing), `reversa-debugger-fix` (mitigation, strategy, verdict), `reversa-debugger` (context, missing details), and the re-execution menu of `reversa-requirements` mark a recommended option and accept a blank reply or `ok`.
 11. Express new project asks the six ideation questions again after a finished brainstorm, and no greenfield skill reads `pre-spec.md`.
 12. `reversa-migrate`: the hash of `ambiguity_log.md` and the front-matter `hash:` of an artifact are not refreshed after a pause edits them; `topologyApproved` leaves `status: awaiting_user_approval`.
 13. Bug fix: the `Testing` row stays `unknown` until a plan runs; no step sets `status: active`; no terminal phase.

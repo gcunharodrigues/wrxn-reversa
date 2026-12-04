@@ -70,7 +70,7 @@ The policy for what to do when a feature is in progress is described in the next
 
 ## Re-run policy
 
-If the detection identified a previous feature in progress (physical stage `requirements`, `plan`, or `coding-em-progresso`), **always ask the user** before any write. There is no automatic default; the goal is to eliminate surprise.
+If the detection identified a previous feature in progress (physical stage `requirements`, `plan`, or `coding-em-progresso`), **always ask the user** before any write. The only default is option 2, which discards nothing; the goal is to eliminate surprise.
 
 Present the block below to the user:
 
@@ -83,12 +83,12 @@ Present the block below to the user:
 > How do you want to proceed?
 >
 > **1. Continue the previous one**: I will abort this `/reversa-requirements` and you resume the feature in progress.
-> **2. Create a new one in parallel**: the previous feature is paused in a `paused-features` field and the new one becomes active.
+> **2. Create a new one in parallel** (recommended: nothing is lost): the previous feature is paused in a `paused-features` field and the new one becomes active.
 > **3. Abandon the previous one**: the old folder stays on disk untouched, but `active-requirements.json` will point to the new one.
 >
-> Type 1, 2, or 3.
+> Type 1, 2, or 3. A blank reply, or `ok`, accepts option 2.
 
-Wait for the answer. Do NOT choose on your own, and do NOT interpret silence as confirmation of any option.
+Wait for the answer. A blank reply, or `ok`, stands only for option 2, which discards nothing. Do NOT choose option 1 or option 3 on your own: they count only when the owner types the number.
 
 ### Option 1, continue the previous one
 

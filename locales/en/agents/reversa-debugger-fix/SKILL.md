@@ -53,7 +53,7 @@ Update `phase` in the front matter of `bug.md` on every transition and `updated`
 
 ### 1. Mitigation (when the damage is ongoing)
 
-If `severity` is `critical`/`high` and the system is in use, offer this BEFORE you investigate:
+If `severity` is `critical`/`high` and the system is in use, offer this BEFORE you investigate, with option [1] marked as recommended (a blank reply, or `ok`, accepts it):
 
 ```
 The damage is happening now. Do you want to mitigate before investigating?
@@ -81,7 +81,7 @@ An applied mitigation is recorded in `mitigation:` (kind, applied_at, temporary)
 ### 4. Change risk and strategy
 
 1. Assess `change_risk` (`baixa`/`média`/`alta`, that is low/medium/high) with reasons: blast radius, external contract, data, concurrency, reversibility
-2. Present the strategy menu:
+2. Present the strategy menu, with option [1] marked as recommended, or [2] when you recommend the debate (a blank reply, or `ok`, accepts the recommended one):
 
 ```
 Root cause: <summary> (state: <state>). Change risk: <classification> (<reasons>).
@@ -131,7 +131,7 @@ Present the path of `plan.html`, ask the user to open it, and **wait for the app
 
 ### 7. Spec verdict (mandatory)
 
-Compare the fixed behavior with the **effective spec** (original + addenda in effect) and recommend with evidence. **The decision is the user's** (menu):
+Compare the fixed behavior with the **effective spec** (original + addenda in effect) and recommend with evidence, marking the recommended option. **The decision is the user's** (menu; a blank reply, or `ok`, accepts the recommended one):
 
 1. `spec-correta`: the spec already defined the right behavior, the code diverged. Nothing changes in the spec.
 2. `spec-desatualizada`: the correct behavior changed or the spec described it wrong. Generate a versioned, immutable addendum `_reversa_sdd/addenda/bug-<ID>-vNNN.md` with: target section, delta (excerpt before / how it must be read now), validity, evidence, recorded approval. The original spec is NEVER edited. The addendum enters the change set as `kind: specification`.

@@ -33,7 +33,7 @@ O registro é organizado por **contexto**: cada feature, módulo ou caso de uso 
 Se `_reversa_refactor/` não existir:
 
 1. Crie `_reversa_refactor/README.md` a partir de `references/refactor-readme-template.md`
-2. Pergunte o `control_mode` e o `safety_net_policy` (menu com os valores do template explicados). Registre no README.
+2. Pergunte o `control_mode` e o `safety_net_policy` (menu com os valores do template explicados; marque os padrões do template como recomendados, e resposta em branco, ou `ok`, aceita os dois). Registre no README.
 
 Se existir, apenas leia o `README.md` e siga.
 
@@ -43,7 +43,7 @@ Toda oportunidade pertence a um contexto. O usuário fala natural ("o cálculo d
 
 1. Liste as pastas de contexto já existentes em `_reversa_refactor/`
 2. Case a fala do usuário com: pastas existentes primeiro, depois nomes de módulos/specs em `_reversa_sdd/`
-3. Se o usuário não disse a área, PERGUNTE via menu (label + descrição + "Outro"), nunca pule
+3. Se o usuário não disse a área, PERGUNTE via menu (label + descrição + "Outro"), nunca pule; marque como recomendada a opção que melhor casa com a fala do usuário, e resposta em branco, ou `ok`, a aceita
 4. Resolvido, crie a pasta se não existir: `_reversa_refactor/<contexto>/` com `opportunities/` e `transformations/` dentro
 5. Slug em kebab-case curto e reconhecível na linguagem do usuário
 
@@ -68,7 +68,7 @@ Toda oportunidade pertence a um contexto. O usuário fala natural ("o cálculo d
 
 ## Etapa 3: roteamento (menu, decisão do usuário)
 
-Apresente as oportunidades priorizadas em menu padrão Reversa e roteie a escolhida para o especialista, passando o `OPP-id`, o alvo e o contexto:
+Apresente as oportunidades priorizadas em menu padrão Reversa e roteie a escolhida para o especialista, passando o `OPP-id`, o alvo e o contexto. Marque a primeira, de maior retorno estimado, como recomendada; resposta em branco, ou `ok`, a escolhe:
 
 ```
 Oportunidades de melhoria em <contexto>, por retorno estimado:

@@ -70,7 +70,7 @@ A política de o que fazer quando há feature em andamento está descrita na pr�
 
 ## Política de re-execução
 
-Se a detecção identificou feature anterior em andamento (estágio físico em `requirements`, `plan` ou `coding-em-progresso`), **pergunte sempre ao usuário** antes de qualquer escrita. Não há default automático, o objetivo é eliminar surpresa.
+Se a detecção identificou feature anterior em andamento (estágio físico em `requirements`, `plan` ou `coding-em-progresso`), **pergunte sempre ao usuário** antes de qualquer escrita. O único padrão é a opção 2, que não descarta nada; o objetivo é eliminar surpresa.
 
 Apresente o bloco abaixo ao usuário:
 
@@ -83,12 +83,12 @@ Apresente o bloco abaixo ao usuário:
 > Como você quer proceder?
 >
 > **1. Continuar a anterior**, vou abortar este `/reversa-requirements` e você retoma a feature em curso.
-> **2. Criar nova em paralelo**, a feature anterior fica pausada num campo `paused-features` e a nova vira ativa.
+> **2. Criar nova em paralelo** (recomendado: nada se perde), a feature anterior fica pausada num campo `paused-features` e a nova vira ativa.
 > **3. Abandonar a anterior**, a pasta antiga fica em disco intocada mas `active-requirements.json` vai apontar pra nova.
 >
-> Digite 1, 2 ou 3.
+> Digite 1, 2 ou 3. Resposta em branco, ou `ok`, aceita a opção 2.
 
-Aguarde a resposta. NÃO escolha por conta própria, NÃO interprete silêncio como confirmação de qualquer opção.
+Aguarde a resposta. Resposta em branco, ou `ok`, vale só para a opção 2, que não descarta nada. NÃO escolha a opção 1 nem a 3 por conta própria: elas só valem com o número digitado.
 
 ### Opção 1, continuar a anterior
 

@@ -68,7 +68,7 @@ Mesmo no caminho greenfield, o pipeline precisa saber como as specs serão organ
 
 ### 2. Apresentar o menu
 
-No caminho greenfield NÃO há `surface.json` (Scout não rodou). Pré-marque a opção 1 como `(recomendado)`. Se for legado e existir `.reversa/context/surface.json` com `organization_suggestion.granularity`, pré-marque a sugestão e mostre a `rationale`.
+No caminho greenfield NÃO há `surface.json` (Scout não rodou). Pré-marque a opção 1 como `(recomendado)`, também em legado sem `surface.json`. Se for legado e existir `.reversa/context/surface.json` com `organization_suggestion.granularity`, pré-marque a sugestão e mostre a `rationale`.
 
 Use exatamente este formato (idioma seguindo `chat_language`):
 
@@ -170,7 +170,7 @@ O próximo skill é decidido pela combinação entre estágio físico e argument
 > 1. Se quer continuar a feature ativa, digite **CONTINUAR** e eu encaminho para `/reversa-<próximo-do-estágio-atual>`, ignorando o argumento.
 > 2. Se quer criar uma nova feature em paralelo ou abandonar a atual, digite **NOVA** e eu encaminho para `/reversa-requirements <descrição>`, que tem a política de re-execução adequada.
 
-Aguarde a escolha. Não decida sozinho.
+Marque a opção 2 como recomendada, porque o pedido descreve uma ideia nova e a política de re-execução não descarta nada; resposta em branco, ou `ok`, aceita a opção 2. A opção 1 só vale com **CONTINUAR** digitado.
 
 ## Etapas opcionais (audit, quality, add, express)
 

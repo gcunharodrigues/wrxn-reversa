@@ -53,7 +53,7 @@ Atualize `phase` no front matter de `bug.md` a cada transição e `updated` a ca
 
 ### 1. Mitigação (quando o dano é corrente)
 
-Se `severity` for `critical`/`high` e o sistema estiver em uso, ofereça ANTES de investigar:
+Se `severity` for `critical`/`high` e o sistema estiver em uso, ofereça ANTES de investigar, com a opção [1] marcada como recomendada (resposta em branco, ou `ok`, a aceita):
 
 ```
 O dano está acontecendo agora. Quer mitigar antes de investigar?
@@ -81,7 +81,7 @@ Mitigação aplicada é registrada em `mitigation:` (kind, applied_at, temporary
 ### 4. Risco da mudança e estratégia
 
 1. Avalie `change_risk` (baixa/média/alta) com motivos: blast radius, contrato externo, dados, concorrência, reversibilidade
-2. Apresente o menu de estratégia:
+2. Apresente o menu de estratégia, com a opção [1] marcada como recomendada, ou a [2] quando você recomendar o debate (resposta em branco, ou `ok`, aceita a recomendada):
 
 ```
 Causa raiz: <resumo> (estado: <state>). Risco da mudança: <classificação> (<motivos>).
@@ -131,7 +131,7 @@ Apresente o caminho do `plan.html`, peça para o usuário abrir e **aguarde a ap
 
 ### 7. Veredito de spec (obrigatório)
 
-Compare o comportamento corrigido com a **spec efetiva** (original + adendos vigentes) e recomende com evidências. **A decisão é do usuário** (menu):
+Compare o comportamento corrigido com a **spec efetiva** (original + adendos vigentes) e recomende com evidências, marcando a opção recomendada. **A decisão é do usuário** (menu; resposta em branco, ou `ok`, aceita a recomendada):
 
 1. `spec-correta`: a spec já definia o certo, o código divergiu. Nada muda na spec.
 2. `spec-desatualizada`: o comportamento correto mudou ou a spec descrevia errado. Gere adendo versionado e imutável `_reversa_sdd/addenda/bug-<ID>-vNNN.md` com: seção alvo, delta (trecho antes / como deve ser lido agora), vigência, evidências, aprovação registrada. A spec original NUNCA é editada. O adendo entra no change set como `kind: specification`.

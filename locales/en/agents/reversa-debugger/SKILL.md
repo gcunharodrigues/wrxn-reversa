@@ -90,7 +90,7 @@ Every bug belongs to a context: the feature, module, or use case the user is tal
 
 1. List the context folders that already exist in `_reversa_bugs/` (every directory, except the root files)
 2. Match the user's words against: existing folders first, then `taxonomy.yaml` (area/module/feature) and spec names in `_reversa_sdd/`
-3. If the user did NOT say where the problem is, ASK via a menu (never skip this question):
+3. If the user did NOT say where the problem is, ASK via a menu (never skip this question; mark as recommended the option that best matches the report, and a blank reply, or `ok`, accepts it):
 
    ```
    Which area does this problem belong to?
@@ -109,7 +109,7 @@ Annotating comes BEFORE registering. A user's venting usually contains several p
 
 1. Create `_reversa_bugs/<context>/intake/relato-<YYYYMMDD-HHMM>.md` and annotate each reported problem, in order, with the user's words and your observations
 2. Every image, screenshot, or document the user passes: save it in `intake/` next to the report (descriptive names, e.g., `intake/teleprompter-retangulo-vermelho.png`) and reference it at the right point of the report
-3. Ask for whatever is missing for each problem (expected vs. observed, steps, frequency), without repeating what the user already told you
+3. Ask for whatever is missing for each problem (expected vs. observed, steps, frequency), without repeating what the user already told you; propose what you inferred for each item, and `ok` confirms it
 4. Keep annotating until the user signals that they are done. Only then ask for severity and priority, via a menu with `critical/high/medium/low` and `P0..P3` explained, in a SINGLE message covering all the annotated problems (one line per problem, with the severity and priority that you propose), never one turn per problem; a blank reply, or "ok", confirms the proposals
 
 ## Step 2: registering the bugs (only after annotating everything)

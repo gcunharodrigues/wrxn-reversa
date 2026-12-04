@@ -33,7 +33,7 @@ The registry is organized by **context**: each feature, module, or use case gets
 If `_reversa_refactor/` does not exist:
 
 1. Create `_reversa_refactor/README.md` from `references/refactor-readme-template.md`
-2. Ask for the `control_mode` and the `safety_net_policy` (menu with the template values explained). Record them in the README.
+2. Ask for the `control_mode` and the `safety_net_policy` (menu with the template values explained; mark the template defaults as recommended, and a blank reply, or `ok`, accepts both). Record them in the README.
 
 If it exists, just read the `README.md` and proceed.
 
@@ -43,7 +43,7 @@ Every opportunity belongs to a context. The user speaks naturally ("the shipping
 
 1. List the context folders that already exist in `_reversa_refactor/`
 2. Match the user's words against: existing folders first, then module/spec names in `_reversa_sdd/`
-3. If the user did not say the area, ASK via a menu (label + description + "Other"), never skip
+3. If the user did not say the area, ASK via a menu (label + description + "Other"), never skip; mark as recommended the option that best matches what the user said, and a blank reply, or `ok`, accepts it
 4. Once resolved, create the folder if it does not exist: `_reversa_refactor/<context>/` with `opportunities/` and `transformations/` inside
 5. Slug in short kebab-case, recognizable in the user's language
 
@@ -68,7 +68,7 @@ Every opportunity belongs to a context. The user speaks naturally ("the shipping
 
 ## Step 3: routing (menu, the user decides)
 
-Present the prioritized opportunities in a standard Reversa menu and route the chosen one to the specialist, passing the `OPP-id`, the target, and the context:
+Present the prioritized opportunities in a standard Reversa menu and route the chosen one to the specialist, passing the `OPP-id`, the target, and the context. Mark the first one, with the highest estimated return, as recommended; a blank reply, or `ok`, chooses it:
 
 ```
 Improvement opportunities in <context>, by estimated return:
