@@ -297,3 +297,10 @@ Items describe possible impact unless they name observed behavior.
 22. `DR-22` — Low — The scorer expects cases for absent external dependencies.
     `agents/reversa-spec-sdd/references/evaluation_rubric.md:84–86` can request external failure cases for an independent component.
     The author gets irrelevant work or an artificial scoring penalty.
+
+### Release packaging follow-up
+
+1. `RP-01` — Low — Publish the verified tarball, not the working tree.
+   Run `npm publish <tgz>` with the checked artifact so npm records the verified SHA-512 integrity.
+   Keep `agents/impeccable/scripts/impeccable.cmd` line endings consistent between Git and the working tree.
+   In 1.13.0, the published integrity differs from the verified artifact.
