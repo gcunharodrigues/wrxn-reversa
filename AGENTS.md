@@ -24,6 +24,11 @@
 - On uninstall, remove every file Reversa installed, edited or not, and every file inside a Reversa skill folder; offer a backup first, written as `_reversa_backup/<timestamp>.tar.gz`.
 - On a fresh install, offer to restore from the latest uninstall backup.
 - Do not modify an installation while a Reversa flow owns the checkout.
+- A satellite installation (`--role=satellite`) gets the skills, the worker card, and the legacy edit policy, and no specs, plan, or flow files; keep the role on `update`, `add-engine`, `status`, and `uninstall`.
+- Change the role of an installation only with `role set`; write `.reversa/repositories.json` only through the `repo` command, which the owner runs in the hub.
+- Keep the session helper free of dependencies, with one job per module in `agents/reversa/scripts/lib/`.
+- The session helper never writes in, or changes the Git state of, a repository other than the hub.
+- Put a procedure that spans several skills in a shared reference and link to it from each skill with one line; do not repeat it in the skills.
 - Keep the vendored Impeccable bundle unchanged outside its upstream sync process.
 - Keep project trust, harness settings, and hook activation under user control.
 
@@ -67,12 +72,16 @@
 7. Create a release commit that contains only the release changes.
 8. Build and verify the tarball from that exact commit.
 9. Publish that tarball as `wrxn-reversa` with the `latest` tag.
-10. Let the account owner complete any npm authentication or provider approval.
+10. Open the npm approval page and let the account owner complete authentication or approval.
 11. Confirm that the public `latest` version and integrity match the verified tarball.
 12. Push the exact verified release commit to `origin/main` after every authorized npm release.
 13. Confirm that `origin/main` contains the release commit.
 14. Report the npm version and Git commit together.
 
+- After the owner authorizes a release, run the Git, npm, and installation checks with the existing machine tools.
+- Start `npm publish` in an interactive terminal so the npm CLI can open the approval page.
+- Ask the owner only to complete the provider approval when existing tools can do the remaining work.
+- Do not request passwords, tokens, or one-time codes in chat.
 - The owner authorizes the post-release push only to this repository's `origin/main` as part of the authorized npm release.
 - Do not force-push or push to `upstream`.
 - Stop if the remote branch diverges or the push would include unrelated commits.
