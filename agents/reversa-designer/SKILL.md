@@ -131,7 +131,7 @@ Devolva controle ao orquestrador com sinal `phase: topology, status: awaiting_us
 > - Opções: (1) preservar legado, (2) adotar moderna, (3) híbrido
 > - Recomendação do Designer: <opção N> + 1 linha de razão
 >
-> Decisão pendente: qual opção adotar? Responder 1, 2 ou 3."
+> Decisão registrada: opção <N>. Confirma?"
 
 A Fase 2 só roda após o orquestrador devolver a aprovação. Não escreva nenhum dos artefatos da Fase 2 antes disso.
 

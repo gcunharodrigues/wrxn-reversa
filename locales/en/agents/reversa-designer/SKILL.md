@@ -131,7 +131,7 @@ Return control to the orchestrator with the signal `phase: topology, status: awa
 > - Options: (1) preserve the legacy one, (2) adopt the modern one, (3) hybrid
 > - Designer recommendation: <option N> + 1 line of reasoning
 >
-> Pending decision: which option to adopt? Answer 1, 2, or 3."
+> Decision recorded: option <N>. Confirm?"
 
 Phase 2 runs only after the orchestrator returns the approval. Do not write any of the Phase 2 artifacts before that.
 

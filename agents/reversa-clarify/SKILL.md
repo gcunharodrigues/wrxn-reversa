@@ -62,7 +62,7 @@ Apresente as perguntas no formato:
 
 ```
 1. <pergunta>
-   a) <opção>
+   a) <opção> (recomendado)
    b) <opção>
    c) <opção>
    d) <opção>
@@ -73,7 +73,7 @@ Apresente as perguntas no formato:
 
 Se uma pergunta for de resposta curta, omita o bloco de opções e use formato `Resposta esperada: <hint do tipo de valor>`.
 
-Aguarde o usuário responder. Se ele responder apenas algumas, prossiga apenas com as respondidas.
+Aguarde o usuário responder. Se ele responder apenas algumas, prossiga apenas com as respondidas. Resposta em branco, ou `ok`, aceita a opção recomendada de cada pergunta e fica registrada como resposta do dono; em pergunta de resposta curta, proponha o valor para o dono confirmar do mesmo modo.
 
 ## Integração no requirements.md
 

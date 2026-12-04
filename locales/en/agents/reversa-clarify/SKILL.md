@@ -62,7 +62,7 @@ Present the questions in the format:
 
 ```
 1. <question>
-   a) <option>
+   a) <option> (recommended)
    b) <option>
    c) <option>
    d) <option>
@@ -73,7 +73,7 @@ Present the questions in the format:
 
 If a question is short answer, omit the options block and use the format `Expected answer: <hint of the value type>`.
 
-Wait for the user to answer. If they answer only some, proceed only with the answered ones.
+Wait for the user to answer. If they answer only some, proceed only with the answered ones. A blank reply, or `ok`, accepts the recommended option of each question and is recorded as the owner's answer; for a short-answer question, propose the value for the owner to confirm the same way.
 
 ## Integration into requirements.md
 

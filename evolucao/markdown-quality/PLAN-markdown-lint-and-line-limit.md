@@ -207,3 +207,22 @@ State writes fell from 13 to 11; checkpoints did not fall (12), because the extr
 7. Migration: Portuguese example identifiers in the designer templates; `inventory.json` undefined for zero screens; overlap between template tasks and per-module tasks in the reconstruction plan.
 8. Smaller ambiguities listed by the dry runs and not fixed: architect impact matrix at the essential level, the Writer rule for an API product, reviewer question files, router tie-break between forward and express, arbiter scoring.
 9. Sandboxes not covered by the dry run: `/reversa-docs`, `/reversa-pricing`, `/reversa-n8n`, `/impeccable`.
+
+### Release-gate dry run (four remaining flows, after the third pass)
+
+| Sandbox | Result |
+|---|---|
+| `forward-pt` | Reached the end. One blocker for an owner who replies blank: `reversa-clarify` had no recommended option, so `CONTINUAR` asked again forever. Fixed. |
+| `bugs-pt` | No blocker. Bug fix and refactor reached the end. |
+| `new-pt` | No blocker. Ideation and express new project reached 11 of 11 green tests with the configuration untouched. |
+| `migrate-en` | No blocker. Migration and two reconstruction tasks reached the end with the configuration untouched. |
+
+Fix applied after this pass: `modo-de-execucao.md` now has one rule for every question to the owner (recommended option, blank reply or `ok` accepts it, approval gates need an explicit yes).
+`reversa-clarify`, `reversa-arbiter`, and `reversa-designer` no longer contradict it.
+
+Added to the open items:
+
+10. Menus whose own text still shows no recommended option (the shared rule covers them): `reversa-refactor` bootstrap, context, and routing; `reversa-debugger-fix` strategy, mitigation, and verdict; `reversa-debugger` context.
+11. Express new project asks the six ideation questions again after a finished brainstorm, and no greenfield skill reads `pre-spec.md`.
+12. `reversa-migrate`: the hash of `ambiguity_log.md` and the front-matter `hash:` of an artifact are not refreshed after a pause edits them; `topologyApproved` leaves `status: awaiting_user_approval`.
+13. Bug fix: the `Testing` row stays `unknown` until a plan runs; no step sets `status: active`; no terminal phase.

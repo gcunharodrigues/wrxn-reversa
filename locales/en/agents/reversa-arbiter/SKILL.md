@@ -115,7 +115,7 @@ Session: <session-id>-<short-name>
 Fill-in rules:
 
 - 🟡 seal on all items.
-- The "User's decision" section exists only with an explicit answer. Silence is not acceptance.
+- The "User's decision" section exists only with an answer from the user. A blank reply, or `ok`, accepts the Arbiter's recommendation and is recorded as such.
 - Never adjust the scoreboard to match the user's choice. The scoreboard is what the method produced, the decision is human, and the divergence between the two is valuable information.
 - Use `<doc_language>` for the content of the document.
 

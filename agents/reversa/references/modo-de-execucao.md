@@ -26,6 +26,14 @@ When `active` is absent or null, use the evidence above without resetting it. If
 
 Show `🧭 Reversa › <flow> › <agent> › <step> (i/n)` when a phase starts, at a user gate, and on resume, not on every response. Omit the count when unavailable. Append ` · waiting for your reply` at a user gate, or ` · delegated <id> → <target>` while delegated. A foreign session says `🧭 Reversa › flow active in another session (<session>)`. A Portuguese installation shows the Portuguese forms ` · aguardando sua resposta`, ` · delegado <id> → <target>`, and `fluxo ativo em outra sessão`; the optional recovery hook always prints ` · aguardando sua resposta`. A delegate says `🧭 Reversa › delegação <id> › <agent> › <step>`, not the owner's header. Do not include approval text, input details, or tokens in the header.
 
+## Ask the owner
+
+Every menu marks the option you recommend and gives the reason in one line.
+A blank reply or `ok` accepts the recommended option, and you record it as the owner's answer.
+A question with a free answer comes with a proposed answer that the owner confirms the same way.
+An approval gate (a plan, a diff, a deletion, a change that needs the legacy edit policy, a migration gate) needs an explicit yes: `ok` counts, a blank reply does not.
+This rule applies to every Reversa skill, including a menu whose text shows no recommended option.
+
 ## Run the control-state helper
 
 Send one JSON request on standard input to `node "<installed-reversa>/scripts/session-state.mjs" "<absolute-checkout>"`. Use the actual installed path and project root. JSON requests have `op` at the top level. Use this command from the owner session; it is not a tool for a delegate.

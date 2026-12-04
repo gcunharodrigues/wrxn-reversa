@@ -115,7 +115,7 @@ Sessão: <session-id>-<short-name>
 Regras de preenchimento:
 
 - Selo 🟡 em todos os itens.
-- A seção "Decisão do usuário" só existe com resposta explícita. Silêncio não é aceite.
+- A seção "Decisão do usuário" só existe com resposta do usuário. Resposta em branco, ou `ok`, aceita a recomendação do Árbitro e é registrada assim.
 - Nunca ajuste o placar para bater com a escolha do usuário. O placar é o que o método produziu, a decisão é humana, e a divergência entre os dois é informação valiosa.
 - Use `<doc_language>` para o conteúdo do documento.
 
