@@ -222,8 +222,8 @@ async function blockCases() {
   found = findBlock(agents);
   assert.equal(found.status, 'ok');
   assert.equal(found.inner, renderCard({ file: 'AGENTS.md', kind: 'block' }, cardOptions()));
-  assert.equal(agents.slice(0, found.start), `${OWNER}\n`);
-  assert.equal(agents.slice(found.end), 'More owner text\n');
+  assert.equal(found.start, 0);
+  assert.equal(agents.slice(found.end), `${OWNER}\nMore owner text\n`);
 
   const edited = agents.replace('## Roteamento', '## Roteamento editado');
   writeFileSync('AGENTS.md', edited);
@@ -253,11 +253,24 @@ async function uninstallBlockCases() {
 }
 
 async function sizeCase() {
-  const big = `# Owner\n${'x'.repeat(31 * 1024)}\n`;
+  const big = `# Owner\n${'x'.repeat(37 * 1024)}\n`;
   writeFileSync('AGENTS.md', big);
   await fixture();
-  assert.equal(text('AGENTS.md'), big);
-  assert.equal(state().entry_blocks['AGENTS.md'].mode, 'skipped');
+  const verify = () => {
+    const agents = text('AGENTS.md');
+    const block = findBlock(agents);
+    assert.equal(block.start, 0);
+    assert.match(block.inner, /## Roteamento/);
+    assert.equal(agents.slice(block.end), big);
+    assert.equal(state().entry_blocks['AGENTS.md'].mode, 'merged');
+  };
+  verify();
+  writeFileSync('AGENTS.md', big);
+  const previous = state();
+  previous.entry_blocks['AGENTS.md'] = { mode: 'skipped' };
+  setState(previous);
+  await update();
+  verify();
 }
 
 async function legacyCases() {
@@ -284,8 +297,8 @@ async function legacyCases() {
   const agents = text('AGENTS.md');
   const found = findBlock(agents);
   assert.equal(found.status, 'ok');
-  assert.equal(agents.slice(0, found.start), OWNER);
-  assert.equal(agents.slice(found.end), '');
+  assert.equal(found.start, 0);
+  assert.equal(agents.slice(found.end), OWNER);
 
   writeFileSync('CLAUDE.md', `${legacy}\nMinha regra\n`);
   await update();
@@ -540,7 +553,7 @@ if (scenario) {
       } else if (name === 'uninstall-blocks') {
         assert.match(stdout, /Remove Reversa block from AGENTS\.md \(your text stays\)/);
       } else if (name === 'size') {
-        assert.match(stdout, /Not merged into AGENTS\.md/);
+        assert.match(stdout, /Refresh AGENTS\.md/);
       } else if (name === 'legacy') {
         assert.match(stdout, /Migrate AGENTS\.md/);
         assert.match(stdout, /Migrate CLAUDE\.md/);

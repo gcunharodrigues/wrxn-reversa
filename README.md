@@ -63,7 +63,10 @@ The installer will:
 > [!IMPORTANT]
 > ### 🔒 Guaranteed immutability of the legacy project
 >
-> The installer creates new files (`.claude/rules/reversa.md`, `.agents/rules/reversa.md`, `.agents/skills/`, etc.). In an existing instruction file such as `AGENTS.md` it only adds a marked Reversa block, and only if you choose "Merge"; it **never deletes any existing file** in your project. During analysis, agents operate under a strict and inviolable directive: **all writes are restricted to `.reversa/` and `_reversa_sdd/`** — no other file in your project is touched.
+> Install and update place the full marked routing block at the start of `AGENTS.md`, regardless of file size.
+> They preserve your text and keep edited Reversa blocks unchanged.
+> For other existing instruction files, install asks before it adds a new block.
+> During analysis, agents follow the project's Reversa write policy.
 
 > [!CAUTION]
 > ### 💾 Back up your project before starting
