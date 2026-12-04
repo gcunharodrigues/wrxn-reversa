@@ -12,6 +12,7 @@
 //      mais agents/ (marca do Codex: openai.yaml + subagentes .toml) de
 //      .agents/skills/impeccable/, LICENSE e NOTICE.md da raiz do upstream;
 //   4. grava agents/impeccable/reversa-bundle.json com a proveniência;
+//      Também copia as definições Claude Code para templates/impeccable-agents/.
 //   5. faz git add da pasta e restaura o bit de execução do launcher
 //      (scripts/impeccable), que o Windows não preserva.
 //
@@ -29,9 +30,11 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, m
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { IMPECCABLE_SUBAGENTS } from '../lib/installer/impeccable-agents.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DEST = join(ROOT, 'agents', 'impeccable');
+const CLAUDE_DEST = join(ROOT, 'templates', 'impeccable-agents', 'claude-code');
 const BUNDLE_FILE = join(DEST, 'reversa-bundle.json');
 const REPO = 'https://github.com/pbakaus/impeccable.git';
 const TAG_PREFIX = 'skill-v';
@@ -95,7 +98,11 @@ try {
 
   const skillSrc = join(tmp, '.claude', 'skills', 'impeccable');
   const codexAgentsSrc = join(tmp, '.agents', 'skills', 'impeccable', 'agents');
-  for (const p of [skillSrc, codexAgentsSrc, join(tmp, 'LICENSE'), join(tmp, 'NOTICE.md')]) {
+  const claudeAgentsSrc = join(tmp, '.claude', 'agents');
+  const claudeFiles = IMPECCABLE_SUBAGENTS.map(name => `${name}.md`);
+  const codexFiles = IMPECCABLE_SUBAGENTS.map(name => `${name.replaceAll('-', '_')}.toml`);
+  const nativeFiles = [...claudeFiles.map(file => join(claudeAgentsSrc, file)), ...codexFiles.map(file => join(codexAgentsSrc, file))];
+  for (const p of [skillSrc, codexAgentsSrc, join(tmp, 'LICENSE'), join(tmp, 'NOTICE.md'), ...nativeFiles]) {
     if (!existsSync(p)) throw new Error(`layout upstream mudou, caminho esperado ausente: ${p}`);
   }
 
@@ -105,6 +112,8 @@ try {
   cpSync(codexAgentsSrc, join(DEST, 'agents'), { recursive: true });
   cpSync(join(tmp, 'LICENSE'), join(DEST, 'LICENSE'));
   cpSync(join(tmp, 'NOTICE.md'), join(DEST, 'NOTICE.md'));
+  mkdirSync(CLAUDE_DEST, { recursive: true });
+  for (const file of claudeFiles) cpSync(join(claudeAgentsSrc, file), join(CLAUDE_DEST, file));
 
   const commit = git(['rev-parse', 'HEAD'], { cwd: tmp });
   const bundle = {

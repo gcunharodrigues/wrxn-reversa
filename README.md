@@ -48,7 +48,7 @@ The installer will:
 1. Detect the AI engines present in the environment (Claude Code, Codex, Cursor, etc.)
 2. Ask which agents to install — all selected by default
 3. Collect project name, language, and preferences
-4. Copy agents to `.agents/skills/` (and `.claude/skills/` for Claude Code)
+4. Install skills in `.agents/skills/` and add a discovery mirror for engines such as Claude Code.
 5. Write the routing card for each engine (`.claude/rules/reversa.md`, `.agents/rules/reversa.md`, or a marked block in `AGENTS.md`, etc.)
 6. Create the `.reversa/` structure with state, configuration, and plan
 7. Generate SHA-256 manifest for safe updates
@@ -418,6 +418,7 @@ Every statement in the specs is marked with:
 |--------|-------------|-------------|------------|
 | Claude Code ⭐ | `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
 | Codex ⭐ | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
+| OMP ⭐ | `.agents/rules/reversa.md` | `.agents/skills/reversa-*/` | `reversa` |
 | Cursor ⭐ | `.cursor/rules/reversa.mdc` | `.agents/skills/reversa-*/` | `/reversa` |
 | Gemini CLI | `GEMINI.md` | `.agents/skills/reversa-*/` | `/reversa` |
 | Windsurf | `.windsurfrules` | `.agents/skills/reversa-*/` | `/reversa` |
@@ -430,6 +431,13 @@ Every statement in the specs is marked with:
 | GitHub Copilot | `.github/copilot-instructions.md` | `.agents/skills/reversa-*/` | `/reversa` |
 | Aider | `CONVENTIONS.md` | `.agents/skills/reversa-*/` | `reversa` |
 | Amazon Q Developer | `.amazonq/rules/reversa.md` | `.agents/skills/reversa-*/` | `/reversa` |
+
+Reversa uses an existing `.agents/skills` link when it points to a real directory inside the checkout.
+If `.claude/skills` points to the same directory, no per-skill mirror is necessary.
+Reversa leaves those links and unrelated skills intact.
+
+When Impeccable is selected, Reversa installs its four native subagents for the selected Claude Code, Codex, and OMP engines.
+It preserves local definitions, settings, and hooks.
 
 ---
 

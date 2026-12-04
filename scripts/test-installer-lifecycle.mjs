@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -295,12 +295,18 @@ async function ownershipCases() {
 }
 
 async function customAgentBoundaries() {
+  const claude = '.claude/agents/impeccable-documenter.md';
+  const codex = '.codex/agents/impeccable_documenter.toml';
+  const omp = '.omp/agents/impeccable-documenter.md';
+  const rule = '.omp/rules/impeccable.md';
   const userFiles = [
     '.claude/agents/impeccable-finish-reviewer.md',
     '.claude/agents/project-review.md',
     '.codex/agents/impeccable_finish_reviewer.toml',
+    '.omp/agents/impeccable-finish-reviewer.md',
     '.claude/settings.json',
     '.codex/config.toml',
+    '.omp/config.yml',
   ];
   for (const rel of userFiles) {
     mkdirSync(dirname(rel), { recursive: true });
@@ -309,32 +315,109 @@ async function customAgentBoundaries() {
   const before = snapshot(userFiles);
   const preserve = () => {
     assert.deepEqual(snapshot(userFiles), before);
-    assert.deepEqual(readdirSync('.claude/agents').sort(), ['impeccable-finish-reviewer.md', 'project-review.md']);
-    assert.deepEqual(readdirSync('.codex/agents'), ['impeccable_finish_reviewer.toml']);
+    for (const rel of userFiles) assert.ok(!manifest().has(rel));
   };
 
   selectedForInstall = ['claude-code'];
   await install(['--copy']);
+  const doc = text(claude);
+  assert.match(doc, /^---\nname: impeccable-documenter\n/);
+  assert.ok(!existsSync(codex) && !existsSync(omp));
   preserve();
-  selectedForAdd = ['codex'];
+
+  selectedForAdd = ['codex', 'omp'];
   await addEngine();
+  assert.deepEqual(state().engines, ['claude-code', 'codex', 'omp']);
+  assert.equal(text(codex), text(`${SHARED}/impeccable/agents/impeccable_documenter.toml`));
+  assert.match(text(omp), /^---\nname: impeccable-documenter\n[^\n]+\ntools: \["read","write","bash","glob","grep"\]/);
+  assert.equal(text(omp).split('\n---\n')[1], doc.split('\n---\n')[1]);
+  assert.match(text(rule), /`tasks\[\]\.agent`/);
+  for (const rel of [claude, codex, omp, rule]) {
+    assert.ok(state().created_files.includes(rel));
+    assert.equal(manifest().get(rel).hash, hashFile(rel));
+  }
   preserve();
-  assert.ok(state().engines.includes('codex'));
-  assert.ok(existsSync(`${SHARED}/impeccable/agents/impeccable_finish_reviewer.toml`));
-  selectedForInstall = ['claude-code', 'codex'];
-  await install(['--copy']);
+
+  const local = 'Edited OMP role\n';
+  writeFileSync(omp, local);
+  unlinkSync(claude);
+  await update();
+  assert.equal(text(claude), doc);
+  assert.equal(text(omp), local);
   if (CAN_LINK) {
     renameSync('.codex/agents', 'user-codex-agents');
     symlinkSync(join(realpathSync('.'), 'user-codex-agents'), '.codex/agents', 'dir');
   }
-  for (let run = 0; run < 2; run++) {
-    await update();
-    preserve();
-    for (const rel of userFiles) assert.ok(!manifest().has(rel));
-  }
-  await uninstall();
+  await update();
   preserve();
-  if (CAN_LINK) assert.ok(lstatSync('.codex/agents').isSymbolicLink());
+  await uninstall();
+  assert.deepEqual(snapshot(userFiles), before);
+  assert.ok(!existsSync(claude) && !existsSync(rule));
+  assert.equal(text(omp), local);
+  if (CAN_LINK) {
+    assert.ok(lstatSync('.codex/agents').isSymbolicLink() && existsSync(codex));
+  } else assert.ok(!existsSync(codex));
+}
+
+async function sharedDirectoryAlias() {
+  mkdirSync('skills/existing', { recursive: true });
+  writeFileSync('skills/existing/SKILL.md', 'Local skill\n');
+  mkdirSync('.agents');
+  mkdirSync('.claude');
+  symlinkSync('../skills', SHARED, 'dir');
+  symlinkSync('../skills', CLAUDE, 'dir');
+  await install(['--symlink']);
+  const physical = 'skills/reversa-forward/SKILL.md';
+  const original = text(physical);
+  assert.equal(text(RESTORE), original);
+  assert.equal(text(SHARED_RESTORE), original);
+  assert.equal(manifest().get(physical).hash, hashFile(physical));
+  assert.ok(!manifest().has(SHARED_RESTORE) && !manifest().has(RESTORE));
+  assert.deepEqual(state().skill_links, {});
+  selectedForAdd = ['kiro'];
+  await addEngine();
+  const kiro = '.kiro/skills/reversa-forward';
+  assert.equal(text(`${kiro}/SKILL.md`), original);
+  assert.equal(state().skill_links[kiro], readlinkSync(kiro));
+  unlinkSync(physical);
+  await update(['--copy']);
+  assert.equal(text(physical), original);
+  assert.ok(lstatSync(kiro).isDirectory());
+  assert.deepEqual(state().skill_links, {});
+  await install(['--copy']);
+  const before = snapshot([STATE, MANIFEST]);
+  mkdirSync('alternate');
+  ownOnUpdateConfirm = () => {
+    for (const path of [SHARED, CLAUDE]) {
+      unlinkSync(path);
+      symlinkSync('../alternate', path, 'dir');
+    }
+  };
+  await assert.rejects(update(), /changed since preview/);
+  assert.deepEqual(snapshot([STATE, MANIFEST]), before);
+  assert.deepEqual(readdirSync('alternate'), []);
+  await uninstall();
+  assert.ok(!existsSync(physical) && !existsSync(`${kiro}/SKILL.md`));
+  assert.equal(text('skills/existing/SKILL.md'), 'Local skill\n');
+  assert.equal(readlinkSync(SHARED), '../alternate');
+  assert.equal(readlinkSync(CLAUDE), '../alternate');
+}
+
+async function unsafeSkillDirectory() {
+  mkdirSync('../outside-skills');
+  mkdirSync('.agents');
+  for (const target of ['../../outside-skills', '../missing', '../.agents']) {
+    symlinkSync(target, SHARED, 'dir');
+    await assert.rejects(install(), /Cannot use \.agents\/skills/);
+    assert.ok(!existsSync(STATE) && !existsSync(MANIFEST) && !existsSync('AGENTS.md'));
+    assert.equal(readlinkSync(SHARED), target);
+    unlinkSync(SHARED);
+  }
+  assert.deepEqual(readdirSync('../outside-skills'), []);
+  mkdirSync(`${SHARED}/impeccable`, { recursive: true });
+  await assert.rejects(install(), /existing path is not a usable skill/);
+  assert.deepEqual(readdirSync(SHARED), ['impeccable']);
+  assert.ok(!existsSync(STATE) && !existsSync(MANIFEST));
 }
 
 const SCENARIOS = {
@@ -345,6 +428,8 @@ const SCENARIOS = {
   legacy: legacyCases,
   ownership: ownershipCases,
   'custom-agent-boundaries': customAgentBoundaries,
+  'shared-directory-alias': sharedDirectoryAlias,
+  'unsafe-skill-directory': unsafeSkillDirectory,
   'linked-layout': () => testLinkedLayout({
     install: engines => { selectedForInstall = engines; },
     add: engines => { selectedForAdd = engines; },
@@ -402,7 +487,7 @@ if (scenario) {
   const tmp = mkdtempSync(join(tmpdir(), 'reversa-lifecycle-'));
   try {
     const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'ownership', 'custom-agent-boundaries'];
-    if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback');
+    if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback', 'shared-directory-alias', 'unsafe-skill-directory');
     for (const name of cases) {
       const cwd = join(tmp, name);
       mkdirSync(cwd);
@@ -441,8 +526,9 @@ if (scenario) {
         assert.match(stdout, /Copied .* \(link unavailable: EPERM\)/);
         assert.match(stderr, /Final rename denied/);
       } else if (name === 'custom-agent-boundaries') {
-        assert.equal(stdout.split('not project custom-agent definitions').length - 1, 4);
-      } else if (name !== 'linked-layout') {
+        assert.match(stdout, /Restore \.claude\/agents\/impeccable-documenter\.md/);
+        assert.match(stdout, /Keep \.omp\/agents\/impeccable-documenter\.md \(modified\)/);
+      } else if (!['linked-layout', 'shared-directory-alias', 'unsafe-skill-directory'].includes(name)) {
         assert.match(stdout, /Keep .*reversa-add\/notes.md/);
         assert.match(stdout, /Remove .*reversa-forward\/SKILL.md/);
         if (name !== 'uninstall') assert.match(stdout, /unsafe or overlapping specs path/);

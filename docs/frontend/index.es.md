@@ -51,24 +51,25 @@ Impeccable puede ejecutar un detector determinístico después de cada edición 
 
 Reversa lleva la skill upstream sin cambios: `SKILL.md`, los playbooks de `reference/`, el launcher y los archivos de datos, más la marca de Codex (`agents/openai.yaml`) y los archivos `LICENSE` y `NOTICE.md`. Nada se reescribe. La procedencia (versión, tag, commit, fecha) queda en `agents/impeccable/reversa-bundle.json`.
 
-Reversa no registra subagentes del proyecto ni activa los hooks de Impeccable.
+Cuando seleccionas Impeccable, Reversa instala cuatro subagentes locales por defecto en estos motores.
 
-| Motor | Verificación en una sesión nueva | Qué instala Reversa |
+| Motor | Ruta en el proyecto | Cómo invocar |
 |---|---|---|
-| Claude Code | Encontró los cuatro nombres upstream. La cuenta no pudo iniciar un turno del modelo, así que no se verificó el despacho. | Solo la skill, sin registros en `.claude/agents/`. |
-| Codex | El checkout no confiable desactivó la configuración local y rechazó al revisor por nombre. | La skill y los TOML incluidos, sin registros en `.codex/agents/`. |
+| Claude Code | `.claude/agents/` | Usa el nombre con guiones. |
+| Codex | `.codex/agents/` | Usa el nombre con guiones bajos en un proyecto de confianza. |
+| OMP | `.omp/agents/` | Pasa el nombre con guiones en `tasks[].agent` en la herramienta `task`. |
 
 La producción de recursos, la documentación, la revisión final y la aplicación de ediciones manuales requieren un motor capaz de ejecutar el agente por nombre.
 El modo en línea solo se aplica cuando las instrucciones upstream lo permiten para un motor sin soporte para subagentes.
 Una definición ausente no autoriza sustituir una revisión aislada por una revisión en línea.
-Tras una configuración autorizada por separado, abre una sesión nueva y verifica el despacho por nombre.
-Reversa conserva las definiciones de subagentes y la configuración local.
+Abre una sesión nueva después de instalar para detectar las definiciones.
+Reversa conserva las definiciones locales y no cambia la configuración, activa hooks ni concede confianza al proyecto.
 
 ---
 
 ## Mantenerlo al día
 
-`scripts/sync-impeccable.mjs` importa una versión del proyecto original a `agents/impeccable/`.
+`scripts/sync-impeccable.mjs` importa la skill y las definiciones nativas de la misma versión upstream.
 Cuando se publique un paquete nuevo, ejecuta `npx wrxn-reversa@latest update`.
 La actualización conserva los cambios locales.
 
