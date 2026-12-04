@@ -8,7 +8,7 @@ Reversa works with the leading AI engines on the market. The installer automatic
 
 | Engine | File created | Skills path | How to activate |
 |--------|-------------|-------------|-----------------|
-| **Claude Code** ⭐ | `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
+| **Claude Code** ⭐ | `CLAUDE.md` and `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
 | **Codex** ⭐ | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
 | **Cursor** ⭐ | `.cursor/rules/reversa.mdc` | `.agents/skills/reversa-*/` | `/reversa` |
 | **Gemini CLI** | `GEMINI.md` | `.agents/skills/reversa-*/` | `/reversa` |
@@ -28,8 +28,8 @@ Reversa works with the leading AI engines on the market. The installer automatic
 ## Claude Code
 
 The most tested engine with the best support. Uses native slash commands, making activation intuitive. Reversa creates files in both `.claude/skills/` and `.agents/skills/` (for compatibility with other engines that may be added later).
-The routing card goes to `.claude/rules/reversa.md`, so Claude Code keeps loading your own `AGENTS.md`.
-`update` removes the Reversa text from a `CLAUDE.md` written by older versions and keeps your own text.
+Claude Code gets the full routing card in a marked block in `CLAUDE.md` and in `.claude/rules/reversa.md`.
+`update` refreshes the managed block and keeps your own text.
 
 ---
 

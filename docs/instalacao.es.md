@@ -22,7 +22,7 @@ El instalador hace todo esto por ti:
 2. Confirma qué motores configurar; instala el paquete completo, sin selección de equipos
 3. Recopila el nombre del proyecto, idioma y preferencias
 4. Instala las skills en `.agents/skills/` y crea enlaces por skill o copias para Claude Code y Kiro si se seleccionan
-5. Escribe la tarjeta de enrutamiento de cada motor (`.claude/rules/reversa.md`, `.agents/rules/reversa.md` o un bloque marcado en `AGENTS.md`, etc.)
+5. Escribe la tarjeta de enrutamiento en un bloque marcado en `AGENTS.md`, en `CLAUDE.md` para Claude Code y en los archivos de reglas de cada motor.
 6. Crea la estructura `.reversa/` con estado, configuración y plan
 7. Genera el manifiesto SHA-256 para actualizaciones seguras en el futuro
 
@@ -39,7 +39,8 @@ proyecto-heredado/
 ├── .claude/skills/         ← mirror para Claude Code
 ├── .claude/rules/reversa.md ← tarjeta de enrutamiento de Claude Code (si se elige)
 ├── .agents/rules/reversa.md ← tarjeta de enrutamiento de OMP y otros harnesses
-├── AGENTS.md               ← bloque marcado de Reversa para Codex (si se elige)
+├── AGENTS.md               ← bloque marcado de enrutamiento de Reversa
+├── CLAUDE.md               ← bloque marcado de enrutamiento de Reversa (si se elige Claude Code)
 └── _reversa_sdd/           ← donde se generarán las specs (vacío inicialmente)
 ```
 

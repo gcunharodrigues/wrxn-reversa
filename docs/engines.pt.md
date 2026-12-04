@@ -8,7 +8,7 @@ O Reversa funciona com as principais engines de IA do mercado. O instalador dete
 
 | Engine | Arquivo criado | Skills path | Como ativar |
 |--------|---------------|-------------|-------------|
-| **Claude Code** ⭐ | `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` e `.agents/skills/reversa-*/` | `/reversa` |
+| **Claude Code** ⭐ | `CLAUDE.md` e `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` e `.agents/skills/reversa-*/` | `/reversa` |
 | **Codex** ⭐ | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
 | **Cursor** ⭐ | `.cursor/rules/reversa.mdc` | `.agents/skills/reversa-*/` | `/reversa` |
 | **Gemini CLI** | `GEMINI.md` | `.agents/skills/reversa-*/` | `/reversa` |
@@ -28,8 +28,8 @@ O Reversa funciona com as principais engines de IA do mercado. O instalador dete
 ## Claude Code
 
 A engine mais testada e com melhor suporte. Usa slash commands nativos, o que torna a ativação intuitiva. O Reversa cria os arquivos em `.claude/skills/` e em `.agents/skills/` (para compatibilidade com outras engines que possam ser adicionadas depois).
-O cartão de roteamento fica em `.claude/rules/reversa.md`, então o Claude Code continua lendo o seu `AGENTS.md`.
-O `update` remove o texto do Reversa de um `CLAUDE.md` gravado por versões antigas e mantém o seu texto.
+O Claude Code recebe o cartão completo em um bloco com marcas no `CLAUDE.md` e em `.claude/rules/reversa.md`.
+O `update` atualiza o bloco gerenciado e preserva o seu texto.
 
 ---
 

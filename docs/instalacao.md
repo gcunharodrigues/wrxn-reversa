@@ -22,7 +22,7 @@ The installer does all of this for you:
 2. Confirms which engines to configure; installs the full bundle without team selection
 3. Collects project name, language, and preferences
 4. Installs the skills in `.agents/skills/` and creates per-skill links or copies for selected Claude Code and Kiro installations
-5. Writes the routing card for each engine (`.claude/rules/reversa.md`, `.agents/rules/reversa.md`, or a marked block in `AGENTS.md`, etc.)
+5. Writes the routing card in a marked block in `AGENTS.md`, in `CLAUDE.md` for Claude Code, and in the engine rule files.
 6. Creates the `.reversa/` structure with state, configuration, and plan
 7. Generates the SHA-256 manifest for safe future updates
 
@@ -39,7 +39,8 @@ legacy-project/
 ├── .claude/skills/         ← mirror for Claude Code
 ├── .claude/rules/reversa.md ← routing card for Claude Code (if selected)
 ├── .agents/rules/reversa.md ← routing card for OMP and other harnesses
-├── AGENTS.md               ← marked Reversa block for Codex (if selected)
+├── AGENTS.md               ← marked Reversa routing block
+├── CLAUDE.md               ← marked Reversa routing block (if Claude Code is selected)
 └── _reversa_sdd/           ← where specs will be generated (empty initially)
 ```
 

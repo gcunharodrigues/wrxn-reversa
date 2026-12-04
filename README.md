@@ -49,7 +49,7 @@ The installer will:
 2. Ask which agents to install — all selected by default
 3. Collect project name, language, and preferences
 4. Install skills in `.agents/skills/` and add a discovery mirror for engines such as Claude Code.
-5. Write the routing card for each engine (`.claude/rules/reversa.md`, `.agents/rules/reversa.md`, or a marked block in `AGENTS.md`, etc.)
+5. Write the routing card in a marked block in `AGENTS.md`, in `CLAUDE.md` for Claude Code, and in the engine rule files.
 6. Create the `.reversa/` structure with state, configuration, and plan
 7. Generate SHA-256 manifest for safe updates
 
@@ -416,9 +416,9 @@ Every statement in the specs is marked with:
 
 | Engine | File created | Skills path | Activation |
 |--------|-------------|-------------|------------|
-| Claude Code ⭐ | `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
+| Claude Code ⭐ | `CLAUDE.md` and `.claude/rules/reversa.md` | `.claude/skills/reversa-*/` and `.agents/skills/reversa-*/` | `/reversa` |
 | Codex ⭐ | `AGENTS.md` | `.agents/skills/reversa-*/` | `reversa` |
-| OMP ⭐ | `.agents/rules/reversa.md` | `.agents/skills/reversa-*/` | `reversa` |
+| OMP ⭐ | `AGENTS.md` and `.agents/rules/reversa.md` | `.agents/skills/reversa-*/` | `reversa` |
 | Cursor ⭐ | `.cursor/rules/reversa.mdc` | `.agents/skills/reversa-*/` | `/reversa` |
 | Gemini CLI | `GEMINI.md` | `.agents/skills/reversa-*/` | `/reversa` |
 | Windsurf | `.windsurfrules` | `.agents/skills/reversa-*/` | `/reversa` |

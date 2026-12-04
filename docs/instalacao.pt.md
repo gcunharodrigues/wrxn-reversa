@@ -22,7 +22,7 @@ O instalador faz tudo isso pra você:
 2. Confirma quais engines configurar; instala o pacote completo, sem seleção de times
 3. Coleta nome do projeto, idioma e preferências
 4. Instala as skills em `.agents/skills/` e cria links por skill ou cópias para Claude Code e Kiro quando selecionados
-5. Grava o cartão de roteamento de cada engine (`.claude/rules/reversa.md`, `.agents/rules/reversa.md` ou um bloco com marcas no `AGENTS.md` etc.)
+5. Grava o cartão de roteamento em um bloco com marcas no `AGENTS.md`, no `CLAUDE.md` para Claude Code e nos arquivos de regras das engines.
 6. Cria a estrutura `.reversa/` com estado, configuração e plano
 7. Gera o manifesto SHA-256 para atualizações seguras no futuro
 
@@ -39,7 +39,8 @@ projeto-legado/
 ├── .claude/skills/         ← mirror para Claude Code
 ├── .claude/rules/reversa.md ← cartão de roteamento do Claude Code (se escolhido)
 ├── .agents/rules/reversa.md ← cartão de roteamento do OMP e de outros harnesses
-├── AGENTS.md               ← bloco do Reversa com marcas, para o Codex (se escolhido)
+├── AGENTS.md               ← bloco de roteamento do Reversa com marcas
+├── CLAUDE.md               ← bloco de roteamento do Reversa com marcas (se escolher Claude Code)
 └── _reversa_sdd/           ← onde as especificações serão geradas (vazio inicialmente)
 ```
 

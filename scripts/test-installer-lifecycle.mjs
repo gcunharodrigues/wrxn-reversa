@@ -71,10 +71,12 @@ async function updateCases() {
   delete original.package_name;
   original.version = '1.3.6';
   original.output_folder = 'custom-specs';
+  delete original.entry_blocks['CLAUDE.md'];
   setState(original);
   writeFileSync(VERSION, '1.3.6');
   const copies = snapshot([RESTORE, SAME_SKILL, SHARED_RESTORE, STACK_REFERENCE]);
   for (const path of [RESTORE, SAME_SKILL, SHARED_RESTORE, STACK_REFERENCE, '.claude/rules/reversa.md']) unlinkSync(path);
+  unlinkSync('CLAUDE.md');
   const stackRecord = `${original.output_folder}/stack.md`;
   mkdirSync(dirname(stackRecord));
   writeFileSync(stackRecord, '# Project stack\n\nSQLite with raw SQL, approved by the owner.\n');
@@ -124,7 +126,8 @@ async function updateCases() {
     assert.ok(!manifest().has(unownedHelper));
     assert.ok(!existsSync(OLD) && !existsSync(dirname(OLD)) && !manifest().has(OLD));
     assert.ok(!existsSync(dirname(RETIRED)) && !manifest().has(RETIRED));
-    assert.ok(existsSync('.claude/rules/reversa.md') && !existsSync('CLAUDE.md'));
+    assert.equal(findBlock(text('CLAUDE.md')).inner, text('.claude/rules/reversa.md'));
+    assert.ok(findBlock(text('CLAUDE.md')).inner.includes('`custom-specs/`'));
     assert.equal(state().package_name, 'wrxn-reversa');
     assert.equal(state().version, getPackageInfo().version);
     assert.equal(text(VERSION), getPackageInfo().version);
@@ -180,7 +183,7 @@ async function uninstallCases() {
   await uninstall();
   assert.deepEqual(snapshot(kept), before);
   for (const file of [STATE, VERSION, MANIFEST, '.reversa/_config/manifest.yaml', RESTORE,
-    '.claude/rules/reversa.md', '.agents/rules/reversa.md', 'AGENTS.md']) {
+    '.claude/rules/reversa.md', '.agents/rules/reversa.md', 'AGENTS.md', 'CLAUDE.md']) {
     assert.ok(!existsSync(file), `${file} should be removed`);
   }
   assert.ok(!existsSync(dirname(RESTORE)), 'empty managed directory should be removed');
@@ -196,12 +199,13 @@ const cardOptions = () => ({ outputFolder: state().output_folder, forwardFolder:
 async function blockCases() {
   writeFileSync('AGENTS.md', OWNER);
   await fixture();
-  assert.ok(!existsSync('CLAUDE.md'));
   assert.ok(existsSync('.claude/rules/reversa.md'));
   assert.ok(text('.agents/rules/reversa.md').startsWith('---\nalwaysApply: true\n---\n'));
   let agents = text('AGENTS.md');
   let found = findBlock(agents);
   assert.equal(found.status, 'ok');
+  assert.equal(findBlock(text('CLAUDE.md')).inner, text('.claude/rules/reversa.md'));
+  assert.equal(found.inner, text('.agents/rules/reversa.md').slice('---\nalwaysApply: true\n---\n\n'.length));
   assert.equal(removeRange(agents, found), OWNER);
   assert.equal(state().entry_blocks['AGENTS.md'].mode, 'merged');
   assert.equal(state().entry_blocks['GEMINI.md'].mode, 'skipped');
@@ -275,7 +279,7 @@ async function legacyCases() {
   setState(previous);
 
   await update();
-  assert.ok(!existsSync('CLAUDE.md'));
+  assert.equal(findBlock(text('CLAUDE.md')).inner, text('.claude/rules/reversa.md'));
   assert.ok(existsSync('.claude/rules/reversa.md') && existsSync('.agents/rules/reversa.md'));
   const agents = text('AGENTS.md');
   const found = findBlock(agents);
@@ -285,7 +289,10 @@ async function legacyCases() {
 
   writeFileSync('CLAUDE.md', `${legacy}\nMinha regra\n`);
   await update();
-  assert.equal(text('CLAUDE.md'), '\nMinha regra\n');
+  const claude = text('CLAUDE.md');
+  const claudeBlock = findBlock(claude);
+  assert.equal(claudeBlock.inner, text('.claude/rules/reversa.md'));
+  assert.equal(claude.slice(claudeBlock.end), '\nMinha regra\n');
 }
 
 async function ownershipCases() {
@@ -341,6 +348,7 @@ async function customAgentBoundaries() {
 
   selectedForInstall = ['claude-code'];
   await install(['--copy']);
+  assert.match(findBlock(text('AGENTS.md')).inner, /## Roteamento/);
   const doc = text(claude);
   assert.match(doc, /^---\nname: impeccable-documenter\n/);
   assert.ok(!existsSync(codex) && !existsSync(omp));
@@ -535,7 +543,6 @@ if (scenario) {
         assert.match(stdout, /Not merged into AGENTS\.md/);
       } else if (name === 'legacy') {
         assert.match(stdout, /Migrate AGENTS\.md/);
-        assert.match(stdout, /Remove CLAUDE\.md/);
         assert.match(stdout, /Migrate CLAUDE\.md/);
       } else if (name === 'ownership') {
         assert.equal(stdout.split('belongs to omp/active-session').length - 1, 5);
