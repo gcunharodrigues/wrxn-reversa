@@ -23,6 +23,18 @@ O Reversa guarda toda a sua configuração e estado da análise dentro da pasta 
 
 ---
 
+## O que versionar no Git
+
+Versione as especificações, os planos, as ações, o progresso, a configuração compartilhada, as regras, os hooks e os agentes nativos.
+Se versionar a instalação, mantenha `.reversa/version`, `.reversa/setup.json` e `.reversa/_config/` junto com os arquivos instalados.
+Inclua `.reversa/state.json` após a sessão dona liberar o fluxo, com `active: null`.
+Equipes que reinstalam o Reversa em cada checkout podem preservar as regras que ignoram as skills instaladas.
+
+A instalação e a atualização adicionam regras para ignorar `.reversa/config.user.toml`, `.reversa/session.lock/`, `.reversa/_backup/`, `_reversa_backup/` e os JSON de delegação em `.reversa/context/delegations/`.
+O instalador não remove regras anteriores nem altera o índice do Git.
+
+---
+
 ## `config.toml`: configuração do projeto
 
 Criado na instalação. Define as configurações compartilhadas com o time:

@@ -70,8 +70,16 @@ npx wrxn-reversa@latest update
 
 Aplica las skills y los archivos del paquete en ejecución.
 Usa `npx wrxn-reversa@latest update` para solicitar la versión publicada más reciente.
-El comando restaura los archivos ausentes del paquete y conserva las ediciones y los archivos sin registrar.
-No cambia los archivos de instrucciones que la instalación omitió o combinó.
+Ejecuta el comando en un terminal interactivo y confirma la vista previa.
+Una actualización correcta termina con `Updated Reversa from <versión anterior> to <versión nueva>.`
+Si no escribe nada, la última línea indica el motivo y el comando devuelve un código distinto de cero.
+Si hay un flujo activo, pide a su sesión que guarde el progreso y lo libere antes de ejecutar el comando otra vez.
+El comando restaura los archivos ausentes y actualiza las reglas administradas.
+Un archivo `CLAUDE.md` que solo importa `AGENTS.md` queda intacto.
+Usa `--keep-edits` para conservar los cambios locales.
+Usa `--impeccable=skip` para dejar Impeccable intacto, o `--impeccable=4.7.0` para fijar esa versión ya instalada.
+Las dos opciones se mantienen en las actualizaciones futuras y en `add-engine`.
+Usa `--impeccable=bundled` para volver a usar la versión del paquete.
 
 ---
 

@@ -85,6 +85,10 @@ npx wrxn-reversa@latest update
 Applies the skills and assets from the running package.
 Use `npx wrxn-reversa@latest update` to request the latest published bundle.
 The command shows the installed version and the version it applies.
+Run it in an interactive terminal and confirm the preview.
+Success ends with `Updated Reversa from <old> to <new>.`
+A no-op or refusal ends with `Update wrote nothing: <reason>` and exits nonzero.
+If a flow owns the checkout, ask its session to save progress and release it, then run the command again.
 It restores missing bundled files and replaces every Reversa file that differs from the bundle, tracked or not: skills, templates, hook scripts, native agent files, and an edited Reversa block in an instruction file.
 After the confirmation it asks whether to save a backup first; the copies go into one compressed archive, `.reversa/_backup/<timestamp>.tar.gz`.
 Use `update --keep-edits` to keep local versions instead.
@@ -92,6 +96,11 @@ Project configuration in `.reversa/`, files the bundle does not ship, and your t
 Running `install` in a project that already has Reversa does the same as `update`.
 An edited `.reversa/hooks.yml` is project configuration and stays.
 An instruction file that you chose to skip, and that has no Reversa block, stays untouched.
+An import-only `CLAUDE.md` that contains `@AGENTS.md` or `@./AGENTS.md` stays untouched.
+The command reports each instruction target as updated, unchanged, or skipped.
+`AGENTS.md` is the shared marked block; `.agents/rules/reversa.md` is a separate shared card.
+Claude Code also gets `.claude/rules/reversa.md` and a compact block in `CLAUDE.md` unless that file imports `AGENTS.md`.
+Other engines use their own instruction targets if configured or if an existing marked block identifies the file.
 To add an engine to an existing installation, use `add-engine`.
 The command previews which compatibility copies it can replace with links.
 Retargeted links stay in place and are reported; an unowned compatibility copy is refreshed file by file.
@@ -99,9 +108,14 @@ Use `update --copy` to turn managed links into physical copies before downgradin
 This is useful for Git checkouts on Windows that materialize links as text files.
 Verify engine discovery in a fresh session after switching modes.
 Use `update --symlink` to switch back when the copies have no local changes.
+By default, update uses the Impeccable version in the running package and reports the installed version.
+Use `--impeccable=skip` to leave the skill, engine copies, and native agents alone.
+Use `--impeccable=4.7.0` to retain exactly an already installed 4.7.0; the command never downloads an older bundle.
+Both choices persist for later updates and `add-engine`.
+Use `--impeccable=bundled` to resume following the packaged version.
 The update keeps the skills language recorded at install time.
 Use `update --lang=en` or `update --lang=pt` to convert an installation to the other language.
-The conversion rewrites only files that match the installed bundle; edited files stay in place and appear as `Keep` in the preview.
+Use `--keep-edits` with a language conversion to leave local changes in place.
 
 ---
 

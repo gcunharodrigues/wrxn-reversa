@@ -23,6 +23,9 @@ import { testLinkedLayout, testMirrorMigration, testMirrorUninstall, testMirrorR
 const script = fileURLToPath(import.meta.url);
 const { values } = parseArgs({ options: { scenario: { type: 'string' } } });
 const STATE = '.reversa/state.json';
+const CLI = fileURLToPath(new URL('../bin/reversa.js', import.meta.url));
+const SETUP = '.reversa/setup.json';
+const SUMMARY = '.reversa/_config/manifest.yaml';
 const VERSION = '.reversa/version';
 const MANIFEST = '.reversa/_config/files-manifest.json';
 const CLAUDE = '.claude/skills';
@@ -67,7 +70,10 @@ const backed = (dir, rel, archive = backups(dir).at(-1)) => {
 };
 // These scenarios cover the preservation path of `update --keep-edits`.
 const KEEP_EDITS = new Set(['update', 'ownership', 'blocks', 'custom-agent-boundaries']);
-const update = (args = []) => runUpdate(KEEP_EDITS.has(scenario) ? [...args, '--keep-edits'] : args);
+const update = (args = []) => {
+  process.exitCode = 0;
+  return runUpdate(KEEP_EDITS.has(scenario) ? [...args, '--keep-edits'] : args);
+};
 
 async function fixture() {
   writeFileSync('GEMINI.md', '# Reversa\nUser instructions.\n');
@@ -216,7 +222,8 @@ async function languageCases() {
   assert.equal(text(template), bundled('templates/forward/body/requirements-template.md'));
   assert.match(findBlock(text('AGENTS.md')).inner, /## Roteamento\n/);
   assert.equal(text(CUSTOM), 'Local skill edit\n');
-  await assert.rejects(update(['--lang', 'fr']), /Invalid --lang value/);
+  await update(['--lang', 'fr']);
+  assert.equal(process.exitCode, 1);
   assert.equal(state().skills_language, 'pt');
 
   // Without --keep-edits a bundled file that differs is replaced and backed up,
@@ -368,6 +375,7 @@ async function updateCases() {
   unlinkSync(RESTORE);
   confirmUpdate = false;
   await update();
+  assert.equal(process.exitCode, 1);
   assert.deepEqual(snapshot([STATE, VERSION, MANIFEST, CUSTOM]), beforeCancel);
   assert.ok(!existsSync(RESTORE));
   const saved = state();
@@ -587,6 +595,7 @@ async function ownershipCases() {
     await operation();
     assert.deepEqual(fingerprint(), before);
   }
+  assert.equal(process.exitCode, 1);
 }
 
 async function customAgentBoundaries() {
@@ -693,7 +702,8 @@ async function sharedDirectoryAlias() {
       symlinkSync('../alternate', path, 'dir');
     }
   };
-  await assert.rejects(update(), /changed since preview/);
+  await update();
+  assert.equal(process.exitCode, 1);
   assert.deepEqual(snapshot([STATE, MANIFEST]), before);
   assert.deepEqual(readdirSync('alternate'), []);
   await uninstall();
@@ -720,6 +730,86 @@ async function unsafeSkillDirectory() {
   assert.ok(!existsSync(STATE) && !existsSync(MANIFEST));
 }
 
+async function kitFindings() {
+  assert.equal(spawnSync('git', ['init', '-q']).status, 0);
+  const localIgnore = 'private-output/\n.agents/skills/*\n.claude/skills/*';
+  writeFileSync('.gitignore', localIgnore);
+  const importOnly = '\r\n@./AGENTS.md\r\n';
+  writeFileSync('CLAUDE.md', importOnly);
+  selectedForInstall = ['claude-code', 'codex', 'omp'];
+  await fixture();
+  assert.equal(text('CLAUDE.md'), importOnly);
+  assert.ok(text('.gitignore').startsWith(localIgnore));
+  const oldRule = '# Reversa\nOld routing card\n';
+  writeFileSync('GEMINI.md', `${OWNER}<!-- reversa:begin v=1.10.0 sha256=${hashContent(oldRule)} -->\n${oldRule}<!-- reversa:end -->\n`);
+  const metadata = JSON.parse(text(SETUP));
+  const originalDate = '2026-12-01T20:34:33.033Z';
+  Object.assign(metadata, { 'reversa-version': '1.3.6', 'installed-at': originalDate, projectSetting: 'Keep me' });
+  writeFileSync(SETUP, JSON.stringify(metadata));
+  writeFileSync(SUMMARY, `installation:\n  version: 1.3.6\n  installDate: ${originalDate}\n  lastUpdated: ${originalDate}\n\nengines:\n  - claude-code\n  - codex\n`);
+  setState({ ...state(), version: '1.10.0', active: null });
+  writeFileSync(VERSION, '1.10.0');
+  const records = [STATE, VERSION, MANIFEST, SETUP, SUMMARY, 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md'];
+  const before = snapshot(records);
+  const noTty = spawnSync(process.execPath, [CLI, 'update'], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(noTty.status, 1, noTty.stdout + noTty.stderr);
+  assert.equal(noTty.stderr, '');
+  assert.match(noTty.stdout.trimEnd().split('\n').at(-1), /Update wrote nothing: confirmation requires an interactive terminal/);
+  assert.deepEqual(snapshot(records), before);
+
+  const historicalVersion = '4.7.0';
+  const component = `${SHARED}/impeccable/reversa-bundle.json`;
+  const mirror = `${CLAUDE}/impeccable/reversa-bundle.json`;
+  const native = '.claude/agents/impeccable-documenter.md';
+  const omit = '.claude/agents/impeccable-motion-reviewer.md';
+  for (const rel of [component, mirror]) writeFileSync(rel, JSON.stringify({ version: historicalVersion }));
+  writeFileSync(native, 'Version 4.7.0 native definition\n');
+  unlinkSync(omit);
+  const impeccable = snapshot([component, mirror, native]);
+  await update(['--impeccable=skip']);
+  assert.equal(process.exitCode, 0);
+  assert.equal(text(VERSION), getPackageInfo().version);
+  assert.equal(state().version, text(VERSION));
+  assert.deepEqual(JSON.parse(text(SETUP)), { ...metadata, 'reversa-version': text(VERSION) });
+  assert.match(text(SUMMARY), new RegExp(`version: ${text(VERSION).replaceAll('.', '\\.')}`));
+  assert.ok(text(SUMMARY).includes(`installDate: ${originalDate}`));
+  assert.match(text(SUMMARY), /engines:\n  - claude-code\n  - codex\n  - omp\n/);
+  assert.notEqual(/lastUpdated: (\S+)/.exec(text(SUMMARY))[1], originalDate);
+  for (const rel of [SETUP, SUMMARY, VERSION]) assert.equal(manifest().get(rel).hash, hashFile(rel));
+  assert.ok(!findBlock(text('GEMINI.md')).edited && !text('GEMINI.md').includes('Old routing card'));
+  assert.equal(findBlock(text('GEMINI.md')).inner, renderCard({ file: 'GEMINI.md', kind: 'block' }, cardOptions()));
+  assert.equal(text('CLAUDE.md'), importOnly);
+  assert.equal(state().entry_blocks['CLAUDE.md'].mode, 'skipped');
+  assert.deepEqual(snapshot([component, mirror, native]), impeccable);
+  assert.ok(!existsSync(omit));
+
+  await update([`--impeccable=${historicalVersion}`]);
+  assert.equal(process.exitCode, 0);
+  assert.equal(state().impeccable_policy, historicalVersion);
+  await update(['--impeccable=0.0.0']);
+  assert.equal(process.exitCode, 1);
+  assert.equal(state().impeccable_policy, historicalVersion);
+  const beforeNoop = records.map(rel => lstatSync(rel).mtimeMs);
+  await update();
+  assert.equal(process.exitCode, 1);
+  assert.deepEqual(records.map(rel => lstatSync(rel).mtimeMs), beforeNoop);
+  assert.deepEqual(snapshot([component, mirror, native]), impeccable);
+  assert.ok(!existsSync(omit));
+  await update(['--impeccable=bundled']);
+  assert.equal(process.exitCode, 0);
+  assert.ok(existsSync(omit));
+  assert.notEqual(JSON.parse(text(component)).version, historicalVersion);
+
+  const ignored = ['.reversa/config.user.toml', '.reversa/session.lock/holder.json',
+    '.reversa/_backup/old.tar.gz', '_reversa_backup/old.tar.gz', '.reversa/context/delegations/id.json', 'private-output/keep'];
+  const tracked = [STATE, VERSION, SETUP, SUMMARY, MANIFEST, '.reversa/hooks/check-legacy-policy.mjs',
+    '.agents/rules/reversa.md', '.claude/rules/reversa.md', native, '_reversa_forward/example/actions.md'];
+  for (const rel of [...ignored, ...tracked]) {
+    const check = spawnSync('git', ['check-ignore', '-q', '--', rel], { encoding: 'utf8' });
+    assert.equal(check.status, ignored.includes(rel) ? 0 : 1, `${rel}: ${check.stderr}`);
+  }
+}
+
 const SCENARIOS = {
   update: () => updateCases(),
   blocks: blockCases,
@@ -734,6 +824,7 @@ const SCENARIOS = {
   satellite: () => satelliteCases('pt'),
   'satellite-en': () => satelliteCases('en'),
   role: roleCases,
+  'kit-findings': kitFindings,
   'linked-layout': () => testLinkedLayout({
     install: engines => { selectedForInstall = engines; },
     add: engines => { selectedForAdd = engines; },
@@ -760,6 +851,7 @@ const registryCalls = [];
 if (scenario) {
   const prompt = inquirer.prompt;
   const fetch = globalThis.fetch;
+  Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
   try {
     inquirer.prompt = async ([question]) => {
       switch (question.name) {
@@ -792,6 +884,7 @@ if (scenario) {
       return { ok: true, json: async () => ({ version: '8.0.0' }) };
     };
     await (SCENARIOS[scenario] ?? uninstallCases)();
+    process.exitCode = 0;
   } finally {
     inquirer.prompt = prompt;
     globalThis.fetch = fetch;
@@ -800,7 +893,7 @@ if (scenario) {
   const tmp = mkdtempSync(join(tmpdir(), 'reversa-lifecycle-'));
   try {
     const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'language', 'ownership', 'custom-agent-boundaries',
-      'satellite', 'satellite-en', 'role'];
+      'satellite', 'satellite-en', 'role', 'kit-findings'];
     if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback', 'shared-directory-alias', 'unsafe-skill-directory');
     for (const name of cases) {
       const cwd = join(tmp, name);
@@ -811,6 +904,16 @@ if (scenario) {
       if (error) throw error;
       assert.equal(status, 0, stdout + stderr);
       assert.doesNotMatch(stdout, /\bnpx reversa\b/);
+      if (name === 'kit-findings') {
+        assert.match(stdout, /Updated Reversa from 1\.10\.0 to /);
+        assert.match(stdout, /Skipped CLAUDE\.md \(imports AGENTS\.md\)/);
+        assert.match(stdout, /Unchanged AGENTS\.md \(already current\)/);
+        assert.match(stdout, /Updated GEMINI\.md/);
+        assert.match(stdout, /Impeccable: skipped \(v4\.7\.0 retained\)/);
+        assert.match(stdout, /Impeccable: pinned \(v4\.7\.0 retained\)/);
+        assert.match(stdout, /Impeccable: v[\d.]+ installed/);
+        assert.match(stdout, /Update wrote nothing: no changes were needed/);
+      }
       if (name === 'update') {
         // The shared tree is selected by all three engines. Its missing file
         // must appear once in the first plan and once in the cancelled plan.
@@ -819,6 +922,7 @@ if (scenario) {
         assert.match(stdout, /Keep .*reversa-forward-autonomous \(conflict: .*reversa-forward-autonomous\/SKILL.md\)/);
         assert.match(stdout, /Remove obsolete .*old\/obsolete.txt/);
         assert.match(stdout, /Cannot update v2\.0\.0/);
+        assert.match(stdout, /Update wrote nothing: confirmation declined/);
       } else if (name === 'blocks') {
         assert.match(stdout, /Keep AGENTS\.md \(edited block; proposal in \.reversa\/_config\/entry-blocks\/\)/);
         assert.match(stdout, /Keep AGENTS\.md \(damaged markers\)/);
@@ -857,7 +961,7 @@ if (scenario) {
         assert.match(stdout, /Cannot make this repository a satellite: it has flow state \(_reversa_forward\/\)/);
         assert.match(stdout, /Cannot make this repository a satellite: it has flow state \(completed phases\)/);
         assert.match(stdout, /run `repo remove web` in the hub/);
-      } else if (!['linked-layout', 'shared-directory-alias', 'unsafe-skill-directory'].includes(name)) {
+      } else if (!['linked-layout', 'shared-directory-alias', 'unsafe-skill-directory', 'kit-findings'].includes(name)) {
         assert.match(stdout, name === 'update' ? /Keep .*reversa-add\/notes.md/ : /Remove .*reversa-add\/notes.md/);
         if (name !== 'update') assert.match(stdout, /Backup of the removed files: _reversa_backup\/.+\.tar\.gz/);
         assert.match(stdout, /Remove .*reversa-forward\/SKILL.md/);

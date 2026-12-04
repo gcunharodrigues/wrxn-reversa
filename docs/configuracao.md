@@ -23,6 +23,19 @@ Reversa stores all its configuration and analysis state inside the `.reversa/` f
 
 ---
 
+## What to track in Git
+
+Commit the shared specs, plans, actions, progress, project configuration, rule files, hooks, native agents, and install records.
+In particular, keep `.reversa/version`, `.reversa/setup.json`, and `.reversa/_config/` together with the Reversa bundle if you track its installed files.
+Commit `.reversa/state.json` after the owner releases the flow, with `active: null`; do not share a live owner's generation.
+Teams that reinstall Reversa per checkout may already ignore the generated skill folders; `update` preserves that choice.
+Do not ignore the specs unless you explicitly chose personal-use output during install.
+
+Install and update add missing ignore entries for `.reversa/config.user.toml`, `.reversa/session.lock/`, `.reversa/_backup/`, `_reversa_backup/`, and private delegation JSON in `.reversa/context/delegations/`.
+The installer does not remove your previous ignore rules or change Git's index.
+
+---
+
 ## `config.toml`: project configuration
 
 Created during installation. Defines settings shared with the team:

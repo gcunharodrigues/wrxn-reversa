@@ -98,7 +98,8 @@ export async function testMirrorMigration({ beforeUpdate }) {
   writeFileSync(modified, 'Local edit.\n');
   writeFileSync(unknown, 'Personal note.\n');
   const originalState = text(statePath);
-  await assert.rejects(update(['--copy', '--symlink']), /not both/);
+  await update(['--copy', '--symlink']);
+  assert.equal(process.exitCode, 1);
   assert.equal(text(statePath), originalState);
   beforeUpdate(() => writeFileSync(late, 'Appeared while preview was open.\n'));
   await update(['--symlink']);

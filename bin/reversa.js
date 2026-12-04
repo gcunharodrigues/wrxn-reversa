@@ -33,9 +33,11 @@ if (!command || command === '--help' || command === '-h') {
                        Opções: --lang=pt|en  idioma das skills e das regras (padrão: pt)
                                --keep-edits  mantém arquivos de skill alterados localmente
                                --role=standalone|satellite  papel do repositório (padrão: standalone)
-    update             Atualiza as skills usando este pacote, sem sobrescrever edições
+    update             Atualiza a instalação do Reversa após confirmar a prévia
                        Opções: --lang=pt|en  converte a instalação para outro idioma
                                --keep-edits  mantém arquivos de skill alterados localmente
+                               --impeccable=skip|<version>|bundled
+                                 mantém, fixa na versão já instalada ou usa a versão do pacote
     status             Mostra o estado atual da análise
     uninstall          Remove o Reversa do projeto
     add-engine         Adiciona suporte a uma engine
