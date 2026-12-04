@@ -398,6 +398,14 @@ try {
   assert.equal(state().active.step, 'During the scan');
   assert.equal(finish(during.delegation.id, null).delegation.status, 'cancelled');
   assert.equal(existsSync(join(hub, '.reversa/session.lock')), false);
+  // The hub can have a parallel checkout; its main checkout stays the coordinator's (R64).
+  const hubTree = join(sandbox, 'hub-worktree');
+  git(hub, 'worktree', 'add', '-q', '--detach', hubTree);
+  configure(hubTree);
+  const d4 = start({ repository: 'hub', checkout: hubTree, scope: ['docs/**'], inputs: [] });
+  assert.equal(d4.ok, true, JSON.stringify(d4));
+  assert.equal(d4.delegation.kind, 'worktree');
+  assert.equal(finish(d4.delegation.id, null).delegation.status, 'cancelled');
   assert.equal(call('release', owner()).active, null);
   assert.equal(state()['delegation-format'], undefined);
   console.log('✓ delegation: scope rules, read-only Git, scoped dispatch, verification, and concurrent delegations');
