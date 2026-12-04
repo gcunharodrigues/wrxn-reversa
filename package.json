@@ -1,6 +1,6 @@
 {
   "name": "wrxn-reversa",
-  "version": "1.12.1",
+  "version": "1.13.0",
   "description": "Transform legacy systems into executable specifications for AI coding agents",
   "bin": {
     "wrxn-reversa": "bin/reversa.js"
@@ -28,6 +28,7 @@
     "templates/",
     "locales/",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "author": "sandeco",
