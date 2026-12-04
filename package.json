@@ -8,7 +8,7 @@
   "type": "module",
   "scripts": {
     "lint:md": "markdownlint-cli2",
-    "verify": "python3 scripts/verify-invocation.py && node scripts/verify-locales.mjs && node scripts/verify-markdown.mjs && markdownlint-cli2 && python3 scripts/verify-references.py && python3 scripts/test-verify-references.py && python3 scripts/test-doc-extractors.py && node scripts/test-installer-transport.mjs && node scripts/test-installer-lifecycle.mjs && node scripts/test-session-state.mjs && node scripts/test-reanchor.mjs && node scripts/test-legacy-policy-hook.mjs && node scripts/test-registry.mjs && node scripts/test-code-express-compat.mjs"
+    "verify": "python3 scripts/verify-invocation.py && node scripts/verify-locales.mjs && node scripts/verify-markdown.mjs && markdownlint-cli2 && python3 scripts/verify-references.py && python3 scripts/test-verify-references.py && python3 scripts/test-doc-extractors.py && node scripts/test-installer-transport.mjs && node scripts/test-installer-lifecycle.mjs && node scripts/test-session-state.mjs && node scripts/test-delegation.mjs && node scripts/test-reanchor.mjs && node scripts/test-legacy-policy-hook.mjs && node scripts/test-registry.mjs && node scripts/test-code-express-compat.mjs"
   },
   "keywords": [
     "legacy",

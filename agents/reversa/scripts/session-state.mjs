@@ -1,7 +1,13 @@
-import { createHash, randomUUID } from 'node:crypto';
-import { closeSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, realpathSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { commitFinish, commitStart, isScoped, live, MAX_IN_FLIGHT, prepareFinish, prepareStart, scopedLive, validScopedAttempt } from './lib/delegation.mjs';
+import { parseReturn } from './lib/messages.mjs';
+import { bytes, checkout, digest, hash, hashOrMissing, hex, iso, json, object, parseObject, parts, refuse, replace, safePath,
+  SessionError, singleLine, skillId, stat } from './lib/safe-fs.mjs';
+
+export { SessionError };
 
 const STATE = '.reversa/state.json';
 const LOCK = '.reversa/session.lock';
@@ -10,75 +16,11 @@ const FIXED = new Set([STATE, '.reversa/plan.md', '.reversa/config.toml', '.reve
 const FLOWS = new Set(['discovery', 'forward', 'new', 'migration', 'docs', 'pricing', 'brainstorm', 'refactor', 'debugger', 'reconstruction', 'n8n']);
 const POSITION_STATUS = new Set(['ready', 'working', 'waiting_user', 'waiting_delegate']);
 const ATTEMPT_STATUS = new Set(['dispatched', 'partial', 'blocked', 'completed', 'cancelled']);
-const digest = value => createHash('sha256').update(value).digest('hex');
-const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
-const hex = x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
-const hashOrMissing = x => x === null || hex(x);
-const singleLine = (x, limit) => typeof x === 'string' && x.length > 0 && x.length <= limit && !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(x) && x.trim() === x;
-const skillId = x => typeof x === 'string' && /^reversa(?:-[a-z0-9]+)*$/.test(x);
 const sameIdentity = (a, b) => a?.harness === b.harness && a?.session === b.session;
 const isIdentity = x => object(x) && singleLine(x.harness, 40) && singleLine(x.session, 128);
+// Any delegation in flight, and the file-list delegation in flight. Several scoped delegations can be in flight at once.
 const inFlight = active => active.delegations.find(attempt => attempt.status === 'dispatched');
-const iso = () => new Date().toISOString();
-
-export class SessionError extends Error {
-  constructor(code, details = {}) {
-    super(code);
-    this.code = code;
-    this.details = details;
-  }
-}
-
-function refuse(code, details) {
-  throw new SessionError(code, details);
-}
-
-function stat(path) {
-  try { return lstatSync(path); }
-  catch (err) { if (err.code === 'ENOENT') return null; throw err; }
-}
-
-function checkout(root) {
-  if (typeof root !== 'string' || !isAbsolute(root)) refuse('invalid_request');
-  const physical = realpathSync(root);
-  if (!lstatSync(physical).isDirectory()) refuse('unsafe_path');
-  return physical;
-}
-
-function parts(rel) {
-  if (typeof rel !== 'string' || /[\\:\p{Cc}]/u.test(rel)) return null;
-  const list = rel.split('/');
-  return list.some(p => !p || p === '.' || p === '..') ? null : list;
-}
-
-function safePath(root, rel, { createParents = false } = {}) {
-  const list = parts(rel);
-  if (!list) refuse('unsafe_path');
-  let path = root;
-  for (let i = 0; i < list.length; i++) {
-    path = join(path, list[i]);
-    const last = i === list.length - 1;
-    const entry = stat(path);
-    if (entry && !(last ? entry.isFile() : entry.isDirectory())) refuse('unsafe_path', { path: rel });
-    if (!entry && !last && createParents) mkdirSync(path);
-  }
-  return path;
-}
-
-function bytes(path) {
-  try { return readFileSync(path); }
-  catch (err) { if (err.code === 'ENOENT') return null; throw err; }
-}
-
-const hash = data => data === null ? null : digest(data);
-
-function parseObject(data, code, path) {
-  let value;
-  try { value = JSON.parse(data.toString('utf8').replace(/^\uFEFF/, '')); }
-  catch (err) { if (!(err instanceof SyntaxError)) throw err; }
-  if (!object(value)) refuse(code, { path });
-  return value;
-}
+const fileListInFlight = active => active.delegations.find(attempt => !isScoped(attempt) && attempt.status === 'dispatched');
 
 function isPosition(p) {
   return object(p) && FLOWS.has(p.flow) && skillId(p.orchestrator) && skillId(p.agent)
@@ -96,15 +38,23 @@ function validAttempt(d) {
       && typeof entry.required === 'boolean' && hashOrMissing(entry.sourceHash) && hashOrMissing(entry.targetHash));
 }
 
+// One file-list delegation, or up to eight scoped ones marked by `delegation-format: 2` (spec section 7).
+function validFlight(active, format) {
+  const flying = live(active);
+  const scoped = flying.filter(isScoped).length;
+  return scoped ? scoped === flying.length && scoped <= MAX_IN_FLIGHT && format === 2 : flying.length <= 1;
+}
+
 function readState(root, allowMissing) {
   const path = safePath(root, STATE);
   const data = bytes(path);
   if (!data && !allowMissing) refuse('invalid_state', { path: STATE });
   const state = data ? parseObject(data, 'invalid_state', STATE) : {};
   const active = state.active;
-  if (active != null && (!isPosition(active) || !isIdentity(active.owner) || !singleLine(active.owner.generation, 80)
-    || !['inline', 'delegated'].includes(active.mode) || !Array.isArray(active.delegations)
-    || !active.delegations.every(validAttempt) || active.delegations.filter(d => d.status === 'dispatched').length > 1)) {
+  const format = state['delegation-format'];
+  if ((format !== undefined && format !== 2) || (active != null && (!isPosition(active) || !isIdentity(active.owner)
+    || !singleLine(active.owner.generation, 80) || !['inline', 'delegated'].includes(active.mode) || !Array.isArray(active.delegations)
+    || !active.delegations.every(d => (isScoped(d) ? validScopedAttempt(d) : validAttempt(d))) || !validFlight(active, format)))) {
     refuse('invalid_state', { path: STATE });
   }
   return { state, stateHash: hash(data) };
@@ -139,22 +89,6 @@ function pruneEmpty(path) {
   try { rmdirSync(path); }
   catch (err) { if (!['ENOENT', 'ENOTEMPTY', 'EEXIST'].includes(err.code)) throw err; }
 }
-
-function replace(path, content) {
-  const temp = `${path}.${randomUUID()}.tmp`;
-  const fd = openSync(temp, 'wx', stat(path)?.mode ?? 0o600);
-  let renamed = false;
-  try {
-    try { writeFileSync(fd, content); }
-    finally { closeSync(fd); }
-    renameSync(temp, path);
-    renamed = true;
-  } finally {
-    if (!renamed) unlinkSync(temp);
-  }
-}
-
-const json = value => `${JSON.stringify(value, null, 2)}\n`;
 
 function statePathFrom(root, configured, fallback) {
   const target = typeof configured === 'string' && configured ? configured : fallback;
@@ -193,6 +127,8 @@ function publicActive(active) {
   if (!active) return null;
   const { owner, delegations, ...position } = active;
   const { generation, ...publicOwner } = owner;
+  // `waiting_delegate` is derived for scoped delegations: the coordinator is ready and only delegations remain (R35).
+  if (position.status === 'ready' && scopedLive(active).length) position.status = 'waiting_delegate';
   return { ...position, owner: publicOwner, ownerRevision: digest(generation),
     delegations: delegations.map(({ generation: _, ...record }) => record) };
 }
@@ -243,7 +179,7 @@ function transfer(state, req, identity) {
   if (!active || digest(active.owner.generation) !== req.expectedOwnerRevision) {
     refuse('stale_generation', { active: publicActive(active) });
   }
-  const pending = inFlight(active);
+  const pending = fileListInFlight(active);
   if (pending && pending.id !== req.stoppedDelegationId) refuse('pending_delegation', { id: pending.id });
   if (req.stoppedDelegationId !== undefined && !pending) refuse('invalid_request');
   if (pending) {
@@ -253,6 +189,8 @@ function transfer(state, req, identity) {
     active.status = 'ready';
   }
   active.owner = newOwner(identity);
+  // Scoped delegations stay in flight and move to the new owner, who waits for them, finishes them, or cancels them (R34).
+  for (const attempt of scopedLive(active)) attempt.generation = active.owner.generation;
   return active;
 }
 
@@ -266,7 +204,7 @@ function writeControl(root, state, req) {
     if (!object(after)) refuse('invalid_request', { path: req.path });
     if (before) parseObject(before, 'invalid_state', req.path);
     if (req.path === STATE) {
-      if (Object.hasOwn(after, 'active')) refuse('invalid_request', { path: STATE });
+      if (Object.hasOwn(after, 'active') || Object.hasOwn(after, 'delegation-format')) refuse('invalid_request', { path: STATE });
       // `checkpoints` merges key by key, so one agent's entry does not need the others resent.
       const checkpoints = object(state.checkpoints) && object(after.checkpoints)
         ? { checkpoints: { ...state.checkpoints, ...after.checkpoints } } : {};
@@ -328,7 +266,7 @@ function startDelegate(root, state, active, req) {
 }
 
 function finishDelegate(root, active, req) {
-  const attempt = inFlight(active);
+  const attempt = fileListInFlight(active);
   if (!attempt || attempt.id !== req.id || attempt.generation !== req.generation || active.agent !== attempt.agent || active.step !== attempt.step) {
     refuse('invalid_request');
   }
@@ -337,21 +275,12 @@ function finishDelegate(root, active, req) {
   let waiting = false;
   let artifacts = [];
   if (req.result !== null) {
-    const data = req.result;
-    if (!object(data) || data.id !== attempt.id || !['concluido', 'parcial', 'bloqueado'].includes(data.status)
-      || !Array.isArray(data.arquivos_escritos) || !object(data.checkpoint_proposto) || !Array.isArray(data.lacunas)
-      || !Array.isArray(data.avisos) || !Array.isArray(data.perguntas_pendentes)
-      || !data.perguntas_pendentes.every(q => object(q) && typeof q.pergunta === 'string' && q.pergunta.trim()
-        && Array.isArray(q.opcoes) && typeof q.onde_parou === 'string')
-      || (data.status === 'concluido' && data.perguntas_pendentes.length)) refuse('invalid_request');
+    const data = parseReturn(req.result);
+    if (data.id !== attempt.id) refuse('invalid_request');
     const target = checkout(attempt.checkout);
     if (target !== attempt.checkout) refuse('unsafe_path');
-    const reported = new Map();
-    for (const entry of data.arquivos_escritos) {
-      if (!object(entry) || !hex(entry.sha256) || reported.has(entry.path)
-        || !attempt.outputs.some(o => o.path === entry.path)) refuse('invalid_request');
-      reported.set(entry.path, entry.sha256);
-    }
+    const reported = data.files;
+    if ([...reported.keys()].some(path => !attempt.outputs.some(o => o.path === path))) refuse('invalid_request');
     for (const entry of attempt.inputs) {
       if (hash(bytes(safePath(root, entry.path))) !== entry.sourceHash
         || (root !== target && hash(bytes(safePath(target, entry.path))) !== entry.targetHash)) {
@@ -366,7 +295,7 @@ function finishDelegate(root, active, req) {
       if (root !== target && hash(bytes(safePath(root, entry.path))) !== entry.sourceHash) refuse('stale_content', { path: entry.path });
     }
     status = { concluido: 'completed', parcial: 'partial', bloqueado: 'blocked' }[data.status];
-    waiting = data.perguntas_pendentes.length > 0;
+    waiting = data.questions.length > 0;
     artifacts = [...reported].map(([path, sha256]) => ({ path, sha256 }));
   }
   attempt.status = status;
@@ -400,7 +329,7 @@ function inspect(root, req) {
   return result(state.active, req.identity === undefined ? undefined : requireIdentity(req.identity), { hashes });
 }
 
-function mutate(root, req) {
+function mutate(root, req, prepared) {
   const identity = requireIdentity(req.identity);
   const unlock = mutex(root, req.op, req.op === 'claim');
   try {
@@ -413,12 +342,15 @@ function mutate(root, req) {
       requireOwner(active, identity, req.generation);
       switch (req.op) {
         case 'write':
-          if (inFlight(active)) refuse('pending_delegation');
+          if (fileListInFlight(active)) refuse('pending_delegation');
           return result(active, identity, writeControl(root, state, req));
         case 'checkpoint': {
-          if (inFlight(active)) refuse('pending_delegation');
+          if (fileListInFlight(active)) refuse('pending_delegation');
           const next = position(req.position);
           if (next.flow !== active.flow) refuse('invalid_request');
+          // A scoped delegation binds to the phase agent that started it, not to the step (R31).
+          const bound = scopedLive(active).find(attempt => attempt.agent !== next.agent);
+          if (bound) refuse('pending_delegation', { id: bound.id });
           Object.assign(active, next);
           break;
         }
@@ -426,25 +358,41 @@ function mutate(root, req) {
           if (inFlight(active)) refuse('pending_delegation');
           active = state.active = null;
           break;
-        case 'delegate-start': fields = startDelegate(root, state, active, req); break;
-        case 'delegate-finish': fields = finishDelegate(root, active, req); break;
+        case 'delegate-start': fields = prepared ? commitStart(root, state, prepared) : startDelegate(root, state, active, req); break;
+        case 'delegate-finish': fields = prepared ? commitFinish(root, state, prepared) : finishDelegate(root, active, req); break;
         case 'delegate-import': return result(active, identity, importArtifact(root, active, req));
         default: refuse('invalid_request');
       }
     }
     if (active) active.owner.heartbeat_at = iso();
+    if (active && scopedLive(active).length) state['delegation-format'] = 2;
+    else delete state['delegation-format'];
     const saved = json(state);
     replace(safePath(root, STATE), saved);
     return result(active, identity, { ...fields, stateHash: digest(saved) });
   } finally { unlock(); }
 }
 
-export function runSessionRequest(root, req) {
+// The scoped form reads Git and hashes the checkout before it takes the lock (spec section 10).
+// `mutate` then rechecks the state under the lock, so a request that ran meanwhile is never overwritten.
+function prepareScoped(root, req) {
+  if (!(req.op === 'delegate-start' && req.scope !== undefined) && req.op !== 'delegate-finish') return null;
+  const { state } = readState(root, false);
+  requireOwner(state.active, requireIdentity(req.identity), req.generation);
+  if (req.op === 'delegate-start') return prepareStart(root, state, req);
+  return state.active.delegations.some(d => isScoped(d) && d.id === req.id) ? prepareFinish(root, state, req) : null;
+}
+
+// `hooks.onScan` runs after the scan and before the lock; tests use it to send a request in that window.
+export function runSessionRequest(root, req, hooks = {}) {
   if (!object(req) || !['inspect', 'claim', 'transfer', 'checkpoint', 'write', 'release', 'delegate-start', 'delegate-finish', 'delegate-import'].includes(req.op)) {
     refuse('invalid_request');
   }
   const physical = checkout(root);
-  return req.op === 'inspect' ? inspect(physical, req) : mutate(physical, req);
+  if (req.op === 'inspect') return inspect(physical, req);
+  const prepared = prepareScoped(physical, req);
+  if (prepared) hooks.onScan?.();
+  return mutate(physical, req, prepared);
 }
 
 export function readCheckoutState(root) {
