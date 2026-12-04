@@ -73,16 +73,14 @@ For a foreign owner, display its identity, current step, and last heartbeat. Tre
 
 An in-flight delegate blocks release and transfer. If dispatch ended without a valid return, verify cancellation or termination. The current owner can use `delegate-finish` with `stopped:true,result:null`. For an authorized transfer after confirmed termination, include `stoppedDelegationId` for the exact in-flight attempt. Do not retry an uncertain dispatch before reconciling it.
 
-## Coordinate workers by hand
+## Coordinate other repositories and parallel workers
 
-The helper delegates one phase to one checkout of the same project.
-When the work needs a worker in another repository, or several workers at once, the owner session may keep the step and brief the workers itself.
-This needs the same explicit authorization as a delegation.
-Give each worker the engineering defaults, the decisions that apply, the files to read, a write scope, and the acceptance criteria.
-Ask each worker for a commit and the list of files it wrote, with hashes.
-Before you accept a result, compare the worker's checkout with its state before dispatch, and reject any change outside the write scope.
-Apply the legacy edit policy of the repository where each file lives.
-Only the owner session updates the flow state, and only after that check.
+The section below delegates one phase to one checkout of the same project, with an exact file list.
+To delegate actions to a registered repository or to a parallel checkout, with a write scope that the helper verifies through Git, follow [`coordination.md`](coordination.md).
+That form uses the `REVERSA-DELEGAÇÃO v2` and `REVERSA-RETORNO v2` messages and allows several delegations in flight.
+A recorded `OD-10` that approves the plan's delegations counts as the explicit authorization for them.
+The two forms are never in flight together.
+A session in a satellite checkout never claims a flow: the helper refuses with `satellite_checkout`.
 
 ## Delegate a phase only on request
 

@@ -10,7 +10,7 @@ Escopo: estas regras valem para todo trabalho de um agente neste repositório.
 1. **Nenhum fluxo Reversa começa aqui.** Specs, planos e estado do fluxo ficam no hub.
    Não inicie `/reversa`, `/reversa-forward` nem outra porta de entrada neste repositório.
    Se o usuário pedir um fluxo, diga que ele roda no hub e mostre o caminho do hub registrado.
-2. **Delegação.** Quando uma mensagem começar com o cabeçalho `REVERSA-DELEGAÇÃO`, leia na íntegra o skill **reversa-worker** desta instalação (o `SKILL.md` da pasta reversa-worker em `.agents/skills/`) e execute o brief.
+2. **Delegação.** Quando uma mensagem começar com o cabeçalho `REVERSA-DELEGAÇÃO`, leia na íntegra o skill `reversa-worker` desta instalação (o `SKILL.md` da pasta reversa-worker em `.agents/skills/`) e execute o brief.
    Se esse skill ainda não existir nesta instalação, siga o brief e os padrões de engenharia de `.agents/skills/reversa/references/engineering-defaults.md`.
    Execute só as ações listadas e escreva só dentro do escopo do brief.
    Escreva o teste antes do código, salvo quando uma decisão do brief disser outra coisa.

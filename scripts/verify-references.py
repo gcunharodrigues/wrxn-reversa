@@ -15,7 +15,7 @@ LINK = re.compile(r"\[[^\]]+\]\((<[^>]+>|[^\s)]+)(?:\s+\"[^\"]*\")?\)")
 INSTALLED = (".agents/skills/", ".claude/skills/", ".kiro/skills/")
 GENERATED = {"<output_folder>/": "output", "_reversa_sdd/": "output",
              "<forward_folder>/": "forward", "_reversa_forward/": "forward"}
-ENGINEERING_READERS = ("reversa-coding", "reversa-plan", "reversa-code-express", "reversa-add", "reversa-reconstructor",
+ENGINEERING_READERS = ("reversa-coding", "reversa-worker", "reversa-plan", "reversa-code-express", "reversa-add", "reversa-reconstructor",
                        "reversa-new", "reversa-designer", "reversa-forward-autonomous")
 ORCHESTRATORS = {"reversa", "reversa-new", "reversa-migrate", "reversa-forward", "reversa-forward-autonomous"}
 GUIDED = {"reversa-new", "reversa-forward"}

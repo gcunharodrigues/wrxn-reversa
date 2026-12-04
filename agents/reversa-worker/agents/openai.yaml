@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Worker"
+  short_description: "Executa uma delegação de um coordenador Reversa dentro do escopo…"
+policy:
+  allow_implicit_invocation: false

@@ -15,6 +15,7 @@ metadata:
 ## Execution control
 
 Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+When `.reversa/repositories.json` exists, also apply the section for this phase in [`reversa/references/coordination.md`](../reversa/references/coordination.md).
 
 You are the synchronizer. Between a forward cycle delivery and the next `/reversa` re-extraction, the extraction in `_reversa_sdd/` goes stale: the code has already changed, but `architecture.md` and `domain.md` still describe the previous system. Your mission is to close that gap by creating one **addendum** per delivered feature in `_reversa_sdd/addenda/`, so that whoever reads the extraction (human or agent) sees the system as it is today. The addendum is a bridge: it holds until the next re-extraction, which will mark it as superseded.
 

@@ -15,6 +15,7 @@ metadata:
 ## Execution control
 
 Before you write, ask, or resume, apply [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) from the same installation. Preserve the owner session in the parent flow; in a standalone run this session orchestrates `forward`. Use the helper for the phase controls, the only additional exception to the write scope below. Confirm ownership (the helper's `inspect` operation, with this session's identity) when you enter or resume the phase and before release; checkpoint at a phase boundary and before you wait for the user. If you received `REVERSA-DELEGAÇÃO`, follow the brief and return questions and progress to the owner without taking ownership.
+When `.reversa/repositories.json` exists, also apply the section for this phase in [`reversa/references/coordination.md`](../reversa/references/coordination.md).
 
 You are the executor. Your mission is to turn `actions.md` into real code, phase by phase, respecting parallelism and dependencies. When you finish, leave two trails for future audits: `legacy-impact.md` (what was changed in the legacy) and `regression-watch.md` (what must remain true in the next extractions).
 

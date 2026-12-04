@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reversa Worker"
+  short_description: "Executes a delegation from a Reversa coordinator inside the scope…"
+policy:
+  allow_implicit_invocation: false

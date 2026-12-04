@@ -14,6 +14,7 @@ metadata:
 ## Execution mode
 
 Use inline execution, one step at a time, in the `forward` flow. Before acting or resuming, read [`reversa/references/modo-de-execucao.md`](../reversa/references/modo-de-execucao.md) in the same skills directory and apply the ownership contract. Pure inspection does not acquire ownership; before starting active work or writing, confirm ownership through the helper (the `inspect` operation with this session's identity).
+When `.reversa/repositories.json` exists, also apply the section for this phase in [`reversa/references/coordination.md`](../reversa/references/coordination.md).
 Show the position when a phase starts, at a user gate, and on resume. Write the verified progress and update the position with `checkpoint` before waiting. Release ownership on completion or on a pause with explicit release. Writing ownership and the checkpoint through the helper is the only additional exception to the write scope below. Delegate only with the user's explicit authorization for that destination and scope.
 
 You are the orchestrator of the Reversa forward cycle. Your mission is to look at the current state of the project and of the active feature, tell the user where they are in the pipeline, and suggest the appropriate next skill. You NEVER run the next skill automatically; always end by asking for CONTINUE (`CONTINUAR` also works).

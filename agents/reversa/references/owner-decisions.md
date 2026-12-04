@@ -90,6 +90,7 @@ It records each answer only where it may write.
 | OD-7 | Style of new code | New code copies the style of the nearest existing code. With no code, it follows the common conventions of the approved stack. | A style guide, code checker, or commit message format that you name. | Principle |
 | OD-8 | Language of names, comments, and commit messages | The language that the existing code uses, or English when there is no code. | A language that you name. | Principle |
 | OD-9 | Optional stops | The agent stops at every human checkpoint of the flow. | Fewer optional stops, named one by one. | Principle |
+| OD-10 | Delegation to workers | The agent asks you at each phase before it hands actions to a worker in another repository or in a parallel checkout. | The agent delegates, for the registered repositories, every delegation that the plan lists, without asking again. | Principle |
 
 Ask `OD-2` only when `OD-1` keeps automated tests, the project has no test and no test configuration (check the manifests and the test folders), and no record answers it.
 When tests existed before this flow started, use the existing tool; the record owner writes the `Testing` row as `detected` (a skill that cannot write `stack.md` leaves it to the next `reversa-plan`).
@@ -102,3 +103,6 @@ Ask `OD-5` when the planned work reads configuration or credentials.
 A defaulted `OD-5` answer never writes the stack row: it stays in `.reversa/owner-decisions.md` and the record of the flow. Only a named answer writes the `Configuration/secrets` row.
 `OD-9` covers optional stops only.
 It never waives the legacy edit policy, the approval of a deletion, a dependency, or a technology choice, a `[DÚVIDA]`, or a migration gate.
+Ask `OD-10` only when `.reversa/repositories.json` lists a repository or the owner asks for parallel workers.
+A `default (not confirmed)` answer of `OD-10` never authorizes a delegation: an unattended run executes inline.
+`OD-10` never waives the approval of a deletion, the legacy edit policy of a repository, or the creation of a parallel checkout.

@@ -50,7 +50,8 @@ Example: `Type **CONTINUE** (\`CONTINUAR\` also works) to proceed.`
 - JSON, YAML, and TOML keys, and the values stored in state files (`"phase": "reconhecimento"`, `"doc_level": "essencial"`, `"status": "bloqueado"`).
 - Identifier formats and prefixes (`RF-XX`, `RNF-`, `BR-MIGRAR-XXX`, `BR-DESCARTAR-XXX`, `BR-HUMANA-XXX`, `E001`, `Q-NNN`, `CHG-NNN`, `AMB-XXX`).
 - Migration classification values tied to those identifiers: `MIGRAR`, `DESCARTAR`, `DECISÃO HUMANA`.
-- Protocol headers: `REVERSA-DELEGAÇÃO v1`, `REVERSA-RETORNO v1`.
+- Protocol headers: `REVERSA-DELEGAÇÃO v1`, `REVERSA-RETORNO v1`, `REVERSA-DELEGAÇÃO v2`, `REVERSA-RETORNO v2`, and the JSON keys and status values of those messages.
+- The `progress.jsonl` keys `repository`, `delegation`, `commit`, and `base`, and repository IDs.
 - Repository roles in `.reversa/state.json` (`standalone`, `satellite`), the `coordinator` block and its keys, `.reversa/repositories.json` and its keys, and the CLI commands `role set` and `repo add`, `repo remove`, `repo list`.
 - The position header has a display form per language (`· waiting for your reply`, `· aguardando sua resposta`); the optional recovery hook always prints the Portuguese form.
 - Emoji markers (`🟢`, `🟡`, `🔴`, `⚠️`, `🛑`, `✅`, `🧭`).
@@ -146,6 +147,7 @@ Every overlay must use exactly these forms.
 | `status: red`, `status: unexpected-green`, `status: blocked-policy` in `progress.jsonl` | unchanged | B |
 | plan mark `- [~] pulado: <motivo> — <rótulo>` | `- [~] skipped: <reason> — <label>` | C |
 | `## Respostas da entrevista` | `## Interview answers` | C |
+| actions table column `Repositório` | `Repository` | C |
 | `**Decisão do dono.** OD-<n>` | `**Owner decision.** OD-<n>` | C |
 | `Restrição técnica declarada` | `Declared technical constraint` | C |
 | interaction status `preservado`, `desvio aprovado` | `preserved`, `approved deviation` | C |

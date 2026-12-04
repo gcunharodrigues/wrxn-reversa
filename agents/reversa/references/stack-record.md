@@ -19,6 +19,7 @@ Do not fill missing decisions from the other target or infer permission from a p
 Copy the record template below when a flow first writes the record.
 Key each row by its layer and scope within the selected section.
 Use separate scopes for components or modules that do not share a single implementation.
+When a decision applies to one registered repository, start its scope with the repository ID.
 Leave unaffected rows and existing approvals intact.
 If evidence conflicts with the applicable row, mark `[DÚVIDA]` and stop the dependent action instead of changing the row silently.
 A missing record is not a reason to repeat discovery; first consult configured `dependencies.md`, manifests, and the nearest relevant code.
