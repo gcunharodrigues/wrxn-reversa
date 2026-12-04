@@ -117,6 +117,26 @@ Verify that `reversa-worker/SKILL.md` exists under `.agents/skills/` and that th
 | `git diff --check` | Exit `0`. |
 | `npx --no-install markdownlint-cli2 --no-globs worker-return.md` | Exit `0`; no findings. |
 
+## Reviewer follow-up
+
+- `CLAUDE.md` can import `AGENTS.md` alongside local instructions without receiving a second block.
+- Existing duplicate marker blocks still refresh; the preview explains how to reduce them without removing owner text.
+- Without a terminal, `update` validates the options and prints the read-only preview before refusing confirmation.
+- The state schema describes `resume_position` in both languages, and the helper test checks its persisted shape and removal.
+- A policy-only update names the Impeccable change, and an incomplete update reports its backup location.
+
+The independent reviewer used `openai-codex/gpt-6.2-astra` with auto effort and reviewed `1cef23cef8..76ad52d6cb` in throwaway copies.
+The first verdict was **request changes** despite passing the requested ordinary cases.
+Commit `a545b6e781` addresses fenced examples, BOM imports, malformed and unknown options, policy-only previews, and timestamp collisions that leave a staged backup.
+`npm run verify` passed on the corrected code.
+Strict MkDocs passed after the public documentation edit.
+
+The second review requested changes for fenced comment tokens, inline comment splicing, duplicate options, and contradictory backup diagnostics.
+The reviewer cleared all four reproductions on `aeaadfe7d6` with `python3 -B recheck.py` in a throwaway copy.
+The collision checks preserved the existing archive and located staged originals on partial failure and success.
+The parent ran `npm run verify` successfully after the last code edit.
+[NOT VERIFIED] The final recheck did not cover live Claude import execution, human terminal interaction, natural collision frequency, Windows, or an npm release tarball.
+
 ## Changed files
 
 The installer milestone is `6f19d902e7` and the helper milestone is `b2456036ce`.
