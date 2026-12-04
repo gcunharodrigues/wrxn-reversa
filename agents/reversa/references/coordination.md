@@ -29,7 +29,8 @@ A worker follows the `reversa-worker` skill of its own installation, not this fi
 - Delegation needs the owner's explicit yes.
   A blank reply and autonomous mode are not that yes.
 - Delegation is never required.
-  Without a second agent, execute inline.
+  A second agent is reachable when the harness can start one, when a multi-agent manager is present, or when the owner agrees to open a session by hand and paste the brief.
+  When none of these holds, execute inline.
 - At most one delegation per checkout, and at most eight in flight.
 - Never push, in any repository.
 
@@ -45,8 +46,8 @@ When it lists no repository, skip this section.
 | `reversa-to-do` | Add the `Repositório` column (`Repository` in an English installation) before the target file column, and fill it for every action. See "The actions table" |
 | `reversa-audit` | In the parallel check, two parallel actions conflict when they share a repository and no parallel checkout is planned, not only when they share a file |
 | `reversa-coding` | Before the execution loop, follow "Before the execution loop". For every action in a satellite that you execute yourself, follow "Execute a satellite action inline" |
-| `reversa-code-express`, `reversa-add`, `reversa-new` | Execute inline. For an action in a satellite, follow "Execute a satellite action inline" |
-| `reversa-forward`, `reversa-resume`, `reversa-router` | Show the registered repositories and the delegations in flight (from `inspect`). On resume, follow "Recovery" for each delegation in flight |
+| `reversa-code-express`, `reversa-add`, `reversa-new` | Execute inline. When the actions table has an action outside the hub, add the repository column to it. For an action in a satellite, follow "Execute a satellite action inline" |
+| `reversa-forward`, `reversa-router`, and `reversa-resume` when it resumes a feature | Show the registered repositories and the delegations in flight (from `inspect`). On resume, follow "Recovery" |
 | `reversa-forward-autonomous` | Delegate only when the owner said yes in the opening interview or recorded `OD-10` as approved for the plan. Otherwise execute inline |
 | `reversa-sync` | In the addendum, cite the repository and the commit of each action, from `progress.jsonl` |
 | Bug, refactor, and reconstruction flows | Execute inline. For a change in a satellite, follow "Execute a satellite action inline" |
@@ -65,7 +66,8 @@ When the hub has no spec for the code of a satellite, say so and stop at the gat
 
 ## Before the execution loop
 
-1. Group the open actions of the current phase by repository, then by the parallel mark.
+1. Group the open actions of the coding stage, across every phase of `actions.md`, by repository, then by the parallel mark.
+   Keep a test action and the action that makes its test pass in the same group.
    One group is one candidate delegation: one checkout, one scope, a list of action IDs.
 2. Keep with you every action that is a gate, that needs a decision not yet taken, or that touches the hub.
 3. Write the scope of each group as one to twenty globs that cover its target files and their tests, and nothing wider than needed.
@@ -84,7 +86,8 @@ Ask once per phase, in one message:
 - the isolation that applies to each worker (read-only mode, sandbox, separate checkout, or none);
 - the options: execute everything inline; delegate the listed groups; delegate some of them.
 
-Recommend "execute everything inline" when no second agent is reachable, and the delegation otherwise, with the reason in one line.
+Recommend the delegation when the harness or a multi-agent manager can start the worker, and "execute everything inline" otherwise, with the reason in one line.
+When the only way is a session that the owner opens by hand, say so in the option.
 Start a delegation only after an explicit yes.
 A deletion of a pre-existing file needs its own explicit yes, and only then goes into `deletions`.
 
@@ -134,6 +137,7 @@ A deletion of a pre-existing file needs its own explicit yes, and only then goes
 ```
 
 - The brief must be complete without the conversation.
+- `inputs` in the brief uses the absolute paths and hashes of `delegation.inputs`, not the hub-relative paths of the request.
 - `actions` carries the description and the acceptance criteria of each action, copied from `actions.md` and the requirements.
 - `decisions` carries every owner decision, stack row, and plan decision that the actions depend on.
 - `baseline.commit` is the base commit of the first delegation of this feature into that repository.
@@ -173,7 +177,7 @@ Delegations finish in any order.
 | Status | What to do |
 |---|---|
 | `completed` | Mark each action done in `actions.md` and record it |
-| `partial` | Mark each action by the status the worker gave it; the open ones go back to your list |
+| `partial` | Mark each action by the status the worker gave it. `done` is finished, and so is `red` for an action that only writes the failing test. Every other action goes back to your list |
 | `blocked` | Ask the owner the returned questions, each with the worker's recommended option; then dispatch again or execute inline |
 | `violation` | Nothing is accepted yet: show the list and the menu below |
 | `cancelled` | Reopen its actions |
@@ -213,6 +217,7 @@ When you execute an action whose repository is a satellite yourself:
 1. Read that repository's instruction file and `.reversa/reversa-config.json`, and apply its policy to every pre-existing file.
 2. Write only the files of the action, test first.
 3. Commit in that repository and record `repository`, `commit`, and `base` in the `progress.jsonl` line.
+   One commit may serve a test action and the action that makes its test pass.
 4. When the harness cannot write in that repository, mark the action blocked and report it.
 
 ## Parallel work inside one repository
@@ -234,11 +239,14 @@ When you execute an action whose repository is a satellite yourself:
 | Situation | What to do |
 |---|---|
 | You resume and `inspect` lists delegations in flight | After the confirmed transfer, ask for each one: wait (recommended), finish with a pasted return, or cancel |
+| You resume and a finished delegation has no line in `progress.jsonl` | Read its verified result in `.reversa/context/delegations/<id>.json` and record it, as in "Record the result" |
 | A worker never returns | Cancel, after the owner confirms that it no longer runs |
 | `missing_record` at finish | The dispatch record is gone: the delegation can only be cancelled |
 | A satellite was moved or removed | Give the owner the `repo add` or `repo remove` command |
 | A conflict when integrating a parallel checkout | Stop and report; the owner resolves or discards |
 | The return is not valid (`invalid_request`) | Ask the worker for the return again, in the exact format |
 
+A delegation is in flight while its `status` is `dispatched`; `inspect` also lists the finished ones.
 A `transfer` moves every scoped delegation in flight to the new owner.
+Record the owner's yes to a delegation in the roadmap's decisions, with the delegation ID.
 Do not retry an uncertain dispatch before you reconcile it.

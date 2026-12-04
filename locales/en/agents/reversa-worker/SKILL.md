@@ -63,7 +63,7 @@ For each action of the brief, in the given order:
 | Status | When |
 |---|---|
 | `done` | The action finished and the tests pass |
-| `red` | The test was written and fails, and the code does not exist yet |
+| `red` | The test was written and failed; it is the expected end of an action that only writes the test |
 | `unexpected-green` | The new test passed before any code |
 | `blocked-policy` | The policy of this repository refuses the change to a legacy file |
 | `failed` | The action could not be completed for another reason |
@@ -76,7 +76,7 @@ When a decision is missing from the brief, stop at that action and record the qu
 
 1. Check with `git status` that every change is inside the `scope`.
    Undo any change of yours outside it before you continue.
-2. Commit the work in this checkout, with a message that cites the delegation `id` and the action IDs.
+2. Commit only the files that you wrote, with a message that cites the delegation `id` and the action IDs; list in `avisos` any other path with an uncommitted change.
 3. Keep the commit identifier; if you wrote nothing, use the current commit of the checkout.
 
 ## 5. Return the result
@@ -92,7 +92,7 @@ End with the header `REVERSA-RETORNO v2` followed by one JSON object, and nothin
   "lacunas": [], "avisos": [] }
 ```
 
-- `concluido`: every action is `done`.
+- `concluido`: every action reached its expected end: `done`, or `red` for an action that only writes the failing test and whose code belongs to another action.
 - `parcial`: some action finished and some did not.
 - `bloqueado`: no action finished, because of a question or a policy refusal.
 - In `avisos`, list the reference of each interface action and anything the coordinator should check.

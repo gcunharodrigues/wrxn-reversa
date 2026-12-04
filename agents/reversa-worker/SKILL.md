@@ -63,7 +63,7 @@ Para cada ação do brief, na ordem dada:
 | Status | Quando |
 |---|---|
 | `done` | A ação terminou e os testes passam |
-| `red` | O teste foi escrito e falha, e o código ainda não existe |
+| `red` | O teste foi escrito e falhou; é o fim esperado de uma ação que só escreve o teste |
 | `unexpected-green` | O teste novo passou antes de qualquer código |
 | `blocked-policy` | A política deste repositório recusa a mudança em um arquivo legado |
 | `failed` | A ação não pôde ser concluída por outro motivo |
@@ -76,7 +76,7 @@ Quando faltar uma decisão que o brief não traz, pare nessa ação e registre a
 
 1. Confira com `git status` que toda mudança está dentro do `scope`.
    Desfaça qualquer mudança sua fora dele antes de continuar.
-2. Faça commit do trabalho neste checkout, com uma mensagem que cita o `id` da delegação e os IDs das ações.
+2. Faça commit só dos arquivos que você escreveu, com uma mensagem que cita o `id` da delegação e os IDs das ações; liste em `avisos` qualquer outro caminho com mudança não commitada.
 3. Guarde o identificador do commit; se você não escreveu nada, use o commit atual do checkout.
 
 ## 5. Devolver o retorno
@@ -92,7 +92,7 @@ Termine com o cabeçalho `REVERSA-RETORNO v2` seguido de um objeto JSON, e nada 
   "lacunas": [], "avisos": [] }
 ```
 
-- `concluido`: toda ação está `done`.
+- `concluido`: toda ação chegou ao fim esperado: `done`, ou `red` para uma ação que só escreve o teste que falha e cujo código é de outra ação.
 - `parcial`: alguma ação terminou e alguma não.
 - `bloqueado`: nenhuma ação terminou, por uma pergunta ou por uma recusa da política.
 - Em `avisos`, liste a referência de cada ação de interface e qualquer coisa que o coordenador deva conferir.
