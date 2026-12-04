@@ -51,7 +51,8 @@ const folders = record => ['output_folder', 'forward_folder'].map(key => record?
   .map(value => value.replace(/\\/g, '/').replace(/^\.\/|\/+$/g, ''));
 
 export function resolveCheckout(root, hubState, repository, requested) {
-  if (!validRepositoryId(repository) || typeof requested !== 'string' || !isAbsolute(requested)) refuse('invalid_request');
+  if (!validRepositoryId(repository)) refuse('invalid_request', { field: 'repository' });
+  if (typeof requested !== 'string' || !isAbsolute(requested)) refuse('invalid_request', { field: 'checkout' });
   const registered = registeredPath(root, repository);
   // Only a satellite installation takes delegations; any other registered checkout is unavailable.
   if (repository !== 'hub' && installation(registered)?.role !== 'satellite') refuse('repository_unavailable', { repository });

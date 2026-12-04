@@ -44,16 +44,21 @@ Send one JSON request on standard input to `node "<installed-reversa>/scripts/se
 
 | Operation | Additional fields |
 |---|---|
-| `inspect` | Optional `identity`, `paths`; returns current `active` and the SHA-256 of each requested file's exact bytes (`null` if absent); works on managed paths only and refuses other paths |
+| `inspect` | Optional `identity`, `paths`; returns current `active`, any `resumePosition`, and the SHA-256 of each managed path's exact bytes (`null` if absent) |
 | `claim` | `identity`, `position`; returns `generation` for this owner and `stateHash`, or refuses a foreign owner or different flow |
 | `checkpoint` | `identity`, `generation`, `position`; update the step and refresh the heartbeat; returns `stateHash` |
-| `write` | `identity`, `generation`, `path`, `expectedHash`, `content`; compare against the inspected bytes under the lock; returns the new `sha256` of the path and `stateHash` |
-| `release` | `identity`, `generation`; clears `active` only, without clearing work or approvals; returns `stateHash` |
+| `write` | `identity`, `generation`, `path`, `expectedHash`, `content`, and optional `allowEmpty`; returns the new `sha256` of the path and `stateHash` |
+| `release` | `identity`, `generation`, and optional `preservePosition`; clears `active` and returns `stateHash` |
 | `transfer` | `identity`, `expectedOwnerRevision`, `confirmed:true`, `priorSessionQuiescent:true`; see transfer rules below; returns `stateHash` |
 
 `position` is `{flow,orchestrator,agent,skill_path,step,step_index,step_total,status}`. The IDs are literal skill directory names. The path is the real installed absolute path of the phase `SKILL.md`. Use `null` for both counts if there is no fixed count. Use `ready`, `working`, or `waiting_user`; only the helper sets `waiting_delegate`. Take `generation` from a successful claim/transfer, or from an inspect that matches the separately authenticated session identity. Do not share the generation with delegates.
 
 For managed JSON paths, pass an object as `content`. For `state.json`, send the changed top-level keys only (do not include `active`); preserve other subfields when updating a nested object. The helper merges `checkpoints` key by key, so send only the changed checkpoint key. Other JSON control files take a complete object. Managed Markdown and TOML take a literal string. Use the inspected hash as `expectedHash`, or `null` when creating. Every mutating call (`claim`, `transfer`, `checkpoint`, `write`, `release`, `delegate-start`, `delegate-finish`) returns `stateHash`: a state write uses the `stateHash` of the previous call as its `expectedHash` and needs no `inspect`. The owner session may flip a checkbox or a status value in `actions.md`, `plan.md`, `bug.md`, and `reconstruction-plan.md` with a direct edit, after it rereads the file. Use `write` to create each of these managed paths and for every other change to it: The `sha256` that `write` returns for a path is the next `expectedHash` for that same path.
+
+Empty or whitespace-only text and empty JSON objects do not replace existing control files unless you send `allowEmpty:true`.
+An `invalid_request` response identifies the invalid or missing request field in `field`.
+After each successful helper write, commit the shared control file explicitly if the commit tool tracks edits by writer.
+Commit `.reversa/state.json` only after release, so a live generation does not enter Git history.
 
 - `.reversa/state.json`, `plan.md`, `config.toml`, `active-requirements.json`, `forward-autonomous.json`, and `active-ideation.json`.
 - `_reversa_docs/.state.json` and `_reversa_docs/.config.json`.
@@ -68,6 +73,13 @@ If the helper returns `busy`, stop mutation; it will not steal the lock. If it r
 ## Transfer or end ownership
 
 An ordinary pause at `CONTINUAR` retains ownership. On normal completion or an explicit pause-and-release, save progress and use `release`. Before you suggest a new session or a context reset (for example `/clear`), save progress and use `release`; claim again if the user continues in this session. For a handoff to a different flow, verify the old checkpoint and delegate status, release it, then claim the authorized destination. Stop if another session claims between those operations. A route preview never transfers ownership.
+
+For an installer update, commit the flow artifacts, checkpoint the exact next step, and release with `preservePosition:true`.
+Run the installer again after release returns `active:null`.
+After the update, read the installed phase skill, this contract, and the authoritative plan, actions, progress, and decision records for the saved step.
+Use `inspect` to recover `resumePosition`, resolve the phase skill's current real path, and `claim` the same position.
+Use the new generation; never reuse the released one.
+If an older helper released without `resumePosition`, recover the step from the committed progress and the owner session's handoff before claiming.
 
 For a foreign owner, display its identity, current step, and last heartbeat. Treat activity within 30 minutes as recent. If the heartbeat is older than 30 minutes or missing, or the user has already said that the earlier session is closed, transfer and tell the user in one line; do not ask again. Only when the heartbeat is recent and the user has not said so, ask the user to confirm the transfer and that the prior writer is stopped or at a safe boundary. Send `transfer` with the `ownerRevision` from inspect as `expectedOwnerRevision`; a new revision requires a new decision. Never interpret `CONTINUAR` as transfer approval.
 

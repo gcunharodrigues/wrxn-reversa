@@ -387,9 +387,13 @@ try {
   commit(web, 'worker part one');
   put(web, 'src/cart/extra.js', 'extra');
   const question = { pergunta: 'Edit the legacy file?', opcoes: ['yes', 'no'], recomendada: 1, onde_parou: 'T002' };
+  const gaps = ['Legacy variant remains uncovered'];
+  const workerWarnings = ['Reviewed the existing adapter before changing the interface'];
   const beforeFinish = gitFingerprint(web);
-  const partial = finish(d1.id, answer(d1.id, web, { status: 'parcial', perguntas_pendentes: [question],
-    acoes: [{ id: 'T001', status: 'done' }, { id: 'T002', status: 'blocked-policy' }] })).delegation;
+  const partial = finish(d1.id, answer(d1.id, web, {
+    status: 'parcial', perguntas_pendentes: [question], lacunas: gaps, avisos: workerWarnings,
+    acoes: [{ id: 'T001', status: 'done' }, { id: 'T002', status: 'blocked-policy' }],
+  })).delegation;
   assert.equal(gitFingerprint(web), beforeFinish);
   assert.equal(partial.status, 'partial');
   assert.equal(partial.head, head(web));
@@ -397,6 +401,9 @@ try {
   assert.deepEqual(partial.changed, [{ path: 'src/cart/extra.js', sha256: digest('extra') }, { path: 'src/cart/total.js', sha256: digest('new total') }]);
   assert.deepEqual(partial.actions, [{ id: 'T001', status: 'done' }, { id: 'T002', status: 'blocked-policy' }]);
   assert.deepEqual(partial.questions, [question]);
+  assert.deepEqual(partial.gaps, gaps);
+  assert.deepEqual(partial.workerWarnings, workerWarnings);
+  assert.deepEqual(record(d1.id).result.gaps, gaps);
   assert.deepEqual(partial.violations, []);
   assert.deepEqual(record(d1.id).result.changed, partial.changed);
   assert.equal(state()['delegation-format'], undefined);

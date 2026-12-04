@@ -67,12 +67,14 @@ function hashWithin(dir, paths) {
 const hashAll = (dir, paths) => hashWithin(dir, paths) ?? refuse('scope_too_large', { files: paths.length });
 
 function hubInputs(root, entries) {
-  if (!Array.isArray(entries) || entries.length > 200) refuse('invalid_request');
+  if (!Array.isArray(entries) || entries.length > 200) refuse('invalid_request', { field: 'inputs' });
   const seen = new Set();
-  return entries.map(entry => {
-    if (!object(entry) || !parts(entry.path) || typeof entry.required !== 'boolean') refuse('invalid_request');
+  return entries.map((entry, i) => {
+    if (!object(entry)) refuse('invalid_request', { field: `inputs[${i}]` });
+    if (!parts(entry.path)) refuse('invalid_request', { field: `inputs[${i}].path` });
+    if (typeof entry.required !== 'boolean') refuse('invalid_request', { field: `inputs[${i}].required` });
     const key = entry.path.toLowerCase();
-    if (seen.has(key)) refuse('invalid_request');
+    if (seen.has(key)) refuse('invalid_request', { field: `inputs[${i}].path` });
     if (key === '.git' || key.startsWith('.git/') || key === LOCK || key.startsWith(`${LOCK}/`)) refuse('unsafe_path', { path: entry.path });
     seen.add(key);
     const sha256 = hash(bytes(safePath(root, entry.path)));
@@ -98,9 +100,8 @@ export function prepareStart(root, state, req) {
   const active = state.active;
   if (!validScope(req.scope)) refuse('invalid_scope');
   const deletions = req.deletions ?? [];
-  if (!actionList(req.actions) || !Array.isArray(deletions) || !deletions.every(p => parts(p)) || new Set(deletions).size !== deletions.length) {
-    refuse('invalid_request');
-  }
+  if (!actionList(req.actions)) refuse('invalid_request', { field: 'actions' });
+  if (!pathList(deletions)) refuse('invalid_request', { field: 'deletions' });
   admit(active, req, null);
   const target = resolveCheckout(root, state, req.repository, req.checkout);
   admit(active, req, target);
@@ -110,7 +111,7 @@ export function prepareStart(root, state, req) {
   const dirty = changes.filter(c => inScope(req.scope, c.path, target.outputs)).map(c => c.path);
   if (dirty.length) refuse('dirty_scope', { paths: dirty.slice(0, 20) });
   const files = hashAll(target.checkout, trackedFiles(target.checkout).filter(p => inScope(req.scope, p, target.outputs)));
-  if (deletions.some(p => !files.some(f => f.path === p))) refuse('invalid_request', { deletions });
+  if (deletions.some(p => !files.some(f => f.path === p))) refuse('invalid_request', { field: 'deletions', deletions });
   // Changes outside the scope that exist before dispatch belong to the coordinator; finish ignores them while they stay the same.
   const preexisting = hashAll(target.checkout, changes.map(c => c.path)).map(({ path, sha256 }) => ({ path, sha256 }));
   const inputs = hubInputs(root, req.inputs);
@@ -138,7 +139,7 @@ export function commitStart(root, state, plan) {
 function findOpen(active, id) {
   const attempt = active?.delegations.find(d => isScoped(d) && d.id === id);
   if (!attempt || !(attempt.status === 'violation' || (attempt.status === 'dispatched' && attempt.generation === active.owner.generation))) {
-    refuse('invalid_request');
+    refuse('invalid_request', { field: 'id' });
   }
   return attempt;
 }
@@ -217,7 +218,7 @@ export function prepareFinish(root, state, req) {
   const attempt = findOpen(state.active, req.id);
   if (req.stopped !== true) refuse('pending_delegation', { id: attempt.id });
   const reopened = attempt.status === 'violation';
-  if (req.accepted !== undefined && (!reopened || !pathList(req.accepted))) refuse('invalid_request');
+  if (req.accepted !== undefined && (!reopened || !pathList(req.accepted))) refuse('invalid_request', { field: 'accepted' });
   const common = { id: attempt.id, repository: attempt.repository, checkout: attempt.checkout, base: attempt.base };
   const plan = { id: attempt.id, from: attempt.status };
   if (req.result === null) {
@@ -226,19 +227,21 @@ export function prepareFinish(root, state, req) {
   const record = readRecord(root, attempt);
   if (!record) refuse('missing_record', { id: attempt.id });
   const answer = parseReturn(req.result);
-  if (answer.id !== attempt.id || answer.actions.some(a => !attempt.actions.includes(a.id))
+  if (answer.id !== attempt.id) refuse('invalid_request', { field: 'result.id' });
+  if (answer.actions.some(a => !attempt.actions.includes(a.id))
     || (answer.version === 2 && answer.status === 'concluido' && attempt.actions.some(id => !answer.actions.some(a => a.id === id)))) {
-    refuse('invalid_request');
+    refuse('invalid_request', { field: 'result.acoes' });
   }
   const checked = verify(root, attempt, record, answer, reopened, new Set(req.accepted ?? []));
   const status = checked.violations.length ? 'violation' : FINAL[answer.status];
-  return { ...plan, result: { ...common, status, ...checked, actions: answer.actions, questions: answer.questions } };
+  return { ...plan, result: { ...common, status, ...checked, actions: answer.actions, questions: answer.questions,
+    gaps: answer.gaps, workerWarnings: answer.workerWarnings } };
 }
 
 export function commitFinish(root, state, plan) {
   const attempt = findOpen(state.active, plan.id);
   // A finish that ran meanwhile changed the status; this plan verified the older one.
-  if (attempt.status !== plan.from) refuse('invalid_request');
+  if (attempt.status !== plan.from) refuse('invalid_request', { field: 'id' });
   let record = null;
   try { record = readRecord(root, attempt); }
   catch (err) { if (!plan.cancel) throw err; }

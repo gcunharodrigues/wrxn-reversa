@@ -24,12 +24,17 @@ const isIdentity = x => object(x) && singleLine(x.harness, 40) && singleLine(x.s
 const inFlight = active => live(active)[0] ?? unresolved(active)[0];
 const fileListInFlight = active => active.delegations.find(attempt => !isScoped(attempt) && attempt.status === 'dispatched');
 
-function isPosition(p) {
-  return object(p) && FLOWS.has(p.flow) && skillId(p.orchestrator) && skillId(p.agent)
-    && typeof p.skill_path === 'string' && p.skill_path.length <= 4096 && isAbsolute(p.skill_path)
-    && singleLine(p.step, 240) && POSITION_STATUS.has(p.status)
-    && ((p.step_index === null && p.step_total === null) || (Number.isSafeInteger(p.step_index)
-      && Number.isSafeInteger(p.step_total) && p.step_index > 0 && p.step_index <= p.step_total));
+function invalidPositionField(p) {
+  if (!object(p)) return 'position';
+  if (!FLOWS.has(p.flow)) return 'position.flow';
+  if (!skillId(p.orchestrator)) return 'position.orchestrator';
+  if (!skillId(p.agent)) return 'position.agent';
+  if (typeof p.skill_path !== 'string' || p.skill_path.length > 4096 || !isAbsolute(p.skill_path)) return 'position.skill_path';
+  if (!singleLine(p.step, 240)) return 'position.step';
+  if (!POSITION_STATUS.has(p.status)) return 'position.status';
+  if (p.step_index === null && p.step_total === null) return undefined;
+  if (!Number.isSafeInteger(p.step_index) || p.step_index < 1) return 'position.step_index';
+  if (!Number.isSafeInteger(p.step_total) || p.step_total < p.step_index) return 'position.step_total';
 }
 
 function validAttempt(d) {
@@ -54,7 +59,8 @@ function readState(root, allowMissing) {
   const state = data ? parseObject(data, 'invalid_state', STATE) : {};
   const active = state.active;
   const format = state['delegation-format'];
-  if ((format !== undefined && format !== 2) || (active != null && (!isPosition(active) || !isIdentity(active.owner)
+  if ((format !== undefined && format !== 2) || (state.resume_position !== undefined && invalidPositionField(state.resume_position))
+    || (active != null && (invalidPositionField(active) || !isIdentity(active.owner)
     || !singleLine(active.owner.generation, 80) || !['inline', 'delegated'].includes(active.mode) || !Array.isArray(active.delegations)
     || !active.delegations.every(d => (isScoped(d) ? validScopedAttempt(d) : validAttempt(d))) || !validFlight(active, format)))) {
     refuse('invalid_state', { path: STATE });
@@ -141,7 +147,10 @@ function result(active, identity, fields) {
 }
 
 function requireIdentity(identity) {
-  if (!isIdentity(identity)) refuse('invalid_request');
+  if (!isIdentity(identity)) {
+    const field = !object(identity) ? 'identity' : !singleLine(identity.harness, 40) ? 'identity.harness' : 'identity.session';
+    refuse('invalid_request', { field });
+  }
   return { harness: identity.harness, session: identity.session };
 }
 
@@ -151,7 +160,8 @@ function requireOwner(active, identity, generation) {
 }
 
 function position(p) {
-  if (!isPosition(p) || p.status === 'waiting_delegate') refuse('invalid_request');
+  const field = invalidPositionField(p) ?? (p.status === 'waiting_delegate' ? 'position.status' : undefined);
+  if (field) refuse('invalid_request', { field });
   const { flow, orchestrator, agent, skill_path, step, step_index, step_total, status } = p;
   if (!stat(skill_path)?.isFile() || realpathSync(skill_path) !== skill_path || !skill_path.endsWith(`${sep}${agent}${sep}SKILL.md`)) {
     refuse('unsafe_path', { path: skill_path });
@@ -172,18 +182,21 @@ function claim(state, req, identity) {
     refuse('foreign_owner', { active: publicActive(active) });
   }
   if (active) return active;
+  delete state.resume_position;
   return state.active = { ...next, mode: 'inline', owner: newOwner(identity), delegations: [] };
 }
 
 function transfer(state, req, identity) {
   const active = state.active;
-  if (req.confirmed !== true || req.priorSessionQuiescent !== true || !hex(req.expectedOwnerRevision)) refuse('invalid_request');
+  if (req.confirmed !== true) refuse('invalid_request', { field: 'confirmed' });
+  if (req.priorSessionQuiescent !== true) refuse('invalid_request', { field: 'priorSessionQuiescent' });
+  if (!hex(req.expectedOwnerRevision)) refuse('invalid_request', { field: 'expectedOwnerRevision' });
   if (!active || digest(active.owner.generation) !== req.expectedOwnerRevision) {
     refuse('stale_generation', { active: publicActive(active) });
   }
   const pending = fileListInFlight(active);
   if (pending && pending.id !== req.stoppedDelegationId) refuse('pending_delegation', { id: pending.id });
-  if (req.stoppedDelegationId !== undefined && !pending) refuse('invalid_request');
+  if (req.stoppedDelegationId !== undefined && !pending) refuse('invalid_request', { field: 'stoppedDelegationId' });
   if (pending) {
     pending.status = 'cancelled';
     pending.returned_at = iso();
@@ -197,35 +210,50 @@ function transfer(state, req, identity) {
 }
 
 function writeControl(root, state, req) {
-  if (!hashOrMissing(req.expectedHash)) refuse('invalid_request');
+  if (!hashOrMissing(req.expectedHash)) refuse('invalid_request', { field: 'expectedHash' });
+  if (typeof req.path !== 'string' || !req.path) refuse('invalid_request', { field: 'path' });
+  if (req.allowEmpty !== undefined && typeof req.allowEmpty !== 'boolean') refuse('invalid_request', { field: 'allowEmpty' });
   const path = controlPath(root, state, req.path, state.active.flow);
   const before = bytes(path);
   if (hash(before) !== req.expectedHash) refuse('stale_content', { path: req.path });
   let after = req.content;
   if (req.path.endsWith('.json')) {
-    if (!object(after)) refuse('invalid_request', { path: req.path });
+    if (!object(after)) refuse('invalid_request', { field: 'content', path: req.path });
     if (before) parseObject(before, 'invalid_state', req.path);
     if (req.path === STATE) {
-      if (Object.hasOwn(after, 'active') || Object.hasOwn(after, 'delegation-format')) refuse('invalid_request', { path: STATE });
+      for (const field of ['active', 'delegation-format', 'resume_position']) {
+        if (Object.hasOwn(after, field)) refuse('invalid_request', { field: `content.${field}`, path: STATE });
+      }
       // `checkpoints` merges key by key, so one agent's entry does not need the others resent.
       const checkpoints = object(state.checkpoints) && object(after.checkpoints)
         ? { checkpoints: { ...state.checkpoints, ...after.checkpoints } } : {};
       after = { ...state, ...after, ...checkpoints };
+    } else if (before && !req.allowEmpty && !Object.keys(after).length) {
+      refuse('empty_content', { field: 'content', path: req.path });
     }
     after = json(after);
-  } else if (typeof after !== 'string') refuse('invalid_request', { path: req.path });
+  } else {
+    if (typeof after !== 'string') refuse('invalid_request', { field: 'content', path: req.path });
+    if (before && !req.allowEmpty && !/[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(after)) {
+      refuse('empty_content', { field: 'content', path: req.path });
+    }
+  }
   replace(safePath(root, req.path, { createParents: true }), after);
   // stateHash lets the caller chain the next state write without an `inspect`.
   return { path: req.path, sha256: digest(after), stateHash: req.path === STATE ? digest(after) : hash(bytes(safePath(root, STATE))) };
 }
 
 function snapshotEntries(root, target, state, entries, output, seen) {
-  if (!Array.isArray(entries)) refuse('invalid_request');
-  return entries.map(entry => {
-    if (!object(entry) || !parts(entry.path) || typeof entry.required !== 'boolean') refuse('invalid_request');
+  const field = output ? 'outputs' : 'inputs';
+  if (!Array.isArray(entries)) refuse('invalid_request', { field });
+  return entries.map((entry, i) => {
+    const item = `${field}[${i}]`;
+    if (!object(entry)) refuse('invalid_request', { field: item });
+    if (!parts(entry.path)) refuse('invalid_request', { field: `${item}.path` });
+    if (typeof entry.required !== 'boolean') refuse('invalid_request', { field: `${item}.required` });
     const { path, required } = entry;
     const key = path.toLowerCase();
-    if (seen.has(key)) refuse('invalid_request');
+    if (seen.has(key)) refuse('invalid_request', { field: `${item}.path` });
     const sourcePath = safePath(root, path);
     const targetPath = safePath(target, path);
     if (key === LOCK || key.startsWith(`${LOCK}/`) || key === '.git' || key.startsWith('.git/')
@@ -242,8 +270,8 @@ function snapshotEntries(root, target, state, entries, output, seen) {
 
 function startDelegate(root, state, active, req) {
   if (inFlight(active)) refuse('pending_delegation');
-  if (active.status === 'waiting_user') refuse('invalid_request');
-  if (!singleLine(req.target, 160)) refuse('invalid_request');
+  if (active.status === 'waiting_user') refuse('invalid_request', { field: 'position.status' });
+  if (!singleLine(req.target, 160)) refuse('invalid_request', { field: 'target' });
   const target = checkout(req.checkout);
   const seen = new Set();
   const inputs = snapshotEntries(root, target, state, req.inputs, false, seen);
@@ -270,7 +298,7 @@ function startDelegate(root, state, active, req) {
 function finishDelegate(root, active, req) {
   const attempt = fileListInFlight(active);
   if (!attempt || attempt.id !== req.id || attempt.generation !== req.generation || active.agent !== attempt.agent || active.step !== attempt.step) {
-    refuse('invalid_request');
+    refuse('invalid_request', { field: 'id' });
   }
   if (req.stopped !== true) refuse('pending_delegation', { id: attempt.id });
   let status = 'cancelled';
@@ -278,11 +306,11 @@ function finishDelegate(root, active, req) {
   let artifacts = [];
   if (req.result !== null) {
     const data = parseReturn(req.result);
-    if (data.id !== attempt.id) refuse('invalid_request');
+    if (data.id !== attempt.id) refuse('invalid_request', { field: 'result.id' });
     const target = checkout(attempt.checkout);
     if (target !== attempt.checkout) refuse('unsafe_path');
     const reported = data.files;
-    if ([...reported.keys()].some(path => !attempt.outputs.some(o => o.path === path))) refuse('invalid_request');
+    if ([...reported.keys()].some(path => !attempt.outputs.some(o => o.path === path))) refuse('invalid_request', { field: 'result.arquivos_escritos' });
     for (const entry of attempt.inputs) {
       if (hash(bytes(safePath(root, entry.path))) !== entry.sourceHash
         || (root !== target && hash(bytes(safePath(target, entry.path))) !== entry.targetHash)) {
@@ -312,9 +340,10 @@ function importArtifact(root, active, req) {
   const attempt = active.delegations.find(d => d.id === req.id && d.generation === req.generation && d.artifacts?.length);
   const entry = attempt?.outputs.find(output => output.path === req.path);
   const artifact = attempt?.artifacts.find(output => output.path === req.path);
-  if (!artifact || !entry || attempt.checkout === root || inFlight(active) || active.agent !== attempt.agent || active.step !== attempt.step) {
-    refuse('invalid_request');
+  if (!attempt || attempt.checkout === root || inFlight(active) || active.agent !== attempt.agent || active.step !== attempt.step) {
+    refuse('invalid_request', { field: 'id' });
   }
+  if (!artifact || !entry) refuse('invalid_request', { field: 'path' });
   const target = checkout(attempt.checkout);
   if (target !== attempt.checkout) refuse('unsafe_path');
   const source = bytes(safePath(target, req.path));
@@ -326,9 +355,11 @@ function importArtifact(root, active, req) {
 
 function inspect(root, req) {
   const { state, stateHash } = readState(root, true);
-  if (req.paths !== undefined && !Array.isArray(req.paths)) refuse('invalid_request');
+  if (req.paths !== undefined && !Array.isArray(req.paths)) refuse('invalid_request', { field: 'paths' });
   const hashes = Object.fromEntries((req.paths ?? []).map(rel => [rel, rel === STATE ? stateHash : hash(bytes(controlPath(root, state, rel)))]));
-  return result(state.active, req.identity === undefined ? undefined : requireIdentity(req.identity), { hashes });
+  return result(state.active, req.identity === undefined ? undefined : requireIdentity(req.identity), {
+    hashes, ...(state.resume_position && { resumePosition: state.resume_position }),
+  });
 }
 
 function mutate(root, req, prepared) {
@@ -349,7 +380,7 @@ function mutate(root, req, prepared) {
         case 'checkpoint': {
           if (fileListInFlight(active)) refuse('pending_delegation');
           const next = position(req.position);
-          if (next.flow !== active.flow) refuse('invalid_request');
+          if (next.flow !== active.flow) refuse('invalid_request', { field: 'position.flow' });
           // A scoped delegation binds to the phase agent that started it, not to the step (R31).
           const bound = scopedLive(active).find(attempt => attempt.agent !== next.agent);
           if (bound) refuse('pending_delegation', { id: bound.id });
@@ -358,12 +389,19 @@ function mutate(root, req, prepared) {
         }
         case 'release':
           if (inFlight(active)) refuse('pending_delegation');
+          if (req.preservePosition !== undefined && typeof req.preservePosition !== 'boolean') {
+            refuse('invalid_request', { field: 'preservePosition' });
+          }
+          if (req.preservePosition) {
+            const { owner: _, delegations: _delegations, mode: _mode, ...saved } = active;
+            state.resume_position = saved;
+          }
           active = state.active = null;
           break;
         case 'delegate-start': fields = prepared ? commitStart(root, state, prepared) : startDelegate(root, state, active, req); break;
         case 'delegate-finish': fields = prepared ? commitFinish(root, state, prepared) : finishDelegate(root, active, req); break;
         case 'delegate-import': return result(active, identity, importArtifact(root, active, req));
-        default: refuse('invalid_request');
+        default: refuse('invalid_request', { field: 'op' });
       }
     }
     if (active) active.owner.heartbeat_at = iso();
@@ -387,8 +425,9 @@ function prepareScoped(root, req) {
 
 // `hooks.onScan` runs after the scan and before the lock; tests use it to send a request in that window.
 export function runSessionRequest(root, req, hooks = {}) {
-  if (!object(req) || !['inspect', 'claim', 'transfer', 'checkpoint', 'write', 'release', 'delegate-start', 'delegate-finish', 'delegate-import'].includes(req.op)) {
-    refuse('invalid_request');
+  if (!object(req)) refuse('invalid_request', { field: 'request' });
+  if (!['inspect', 'claim', 'transfer', 'checkpoint', 'write', 'release', 'delegate-start', 'delegate-finish', 'delegate-import'].includes(req.op)) {
+    refuse('invalid_request', { field: 'op' });
   }
   const physical = checkout(root);
   if (req.op === 'inspect') return inspect(physical, req);
@@ -418,7 +457,7 @@ export async function withIdleCheckout(root, expectedHash, callback, { create = 
 function main() {
   let result;
   try {
-    if (process.argv.length !== 3) refuse('invalid_request');
+    if (process.argv.length !== 3) refuse('invalid_request', { field: 'checkout' });
     const request = parseObject(readFileSync(0), 'invalid_request');
     result = runSessionRequest(process.argv[2], request);
   } catch (err) {

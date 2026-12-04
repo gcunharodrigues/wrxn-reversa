@@ -3,7 +3,10 @@
 This reference applies when the project has `.reversa/repositories.json`, or when the owner asks for parallel workers.
 Without either, ignore it: the flow runs inline in one repository, as always.
 It extends the execution contract in [`modo-de-execucao.md`](modo-de-execucao.md), which still applies in full.
-A worker follows the `reversa-worker` skill of its own installation, not this file.
+A worker follows the `reversa-worker` skill, not this file.
+The helper's scoped dispatch requires a registered, same-version satellite install for a code repository, or a parallel checkout of the hub.
+Do not install a satellite in a code-only repository unless the owner explicitly approves adding its files.
+For code-only repositories, use "External workers without an install" below.
 
 ## Terms
 
@@ -108,6 +111,8 @@ A deletion of a pre-existing file needs its own explicit yes, and only then goes
 
 - `inputs` are hub files, with paths relative to the hub root.
 - `deletions` lists tracked files inside the scope that the owner approved for deletion.
+- The helper does not require an input to be tracked in Git.
+  Declare each permitted file from a gitignored reference folder separately; do not pass a directory.
 
 3. Read the result: `delegation.id`, `delegation.base` (the base commit), `delegation.inputs` (absolute paths and hashes), and `delegation.wholeRepository`.
    When `wholeRepository` is true, tell the owner that the scope covers the whole repository before you dispatch.
@@ -131,9 +136,9 @@ A deletion of a pre-existing file needs its own explicit yes, and only then goes
 
 ```json
 { "id": "<delegation.id>", "flow": "forward", "agent": "reversa-coding", "repository": "web", "checkout": "/abs/checkout",
-  "scope": ["src/cart/**", "test/cart/**"],
+  "branch": "feature/cart", "dispatchBase": "<delegation.base>", "scope": ["src/cart/**", "test/cart/**"],
   "actions": [ { "id": "T004", "description": "...", "file": "src/cart/total.js", "acceptance": "..." } ],
-  "inputs": [ { "path": "/abs/hub/_reversa_forward/004-cart/roadmap.md", "sha256": "<hash>", "content": null } ],
+  "inputs": [ { "path": "/abs/hub/_reversa_forward/004-cart/roadmap.md", "required": true, "sha256": "<hash>", "content": null } ],
   "decisions": [ "OD-1: test first", "D-03: ..." ],
   "baseline": { "commit": "<commit>", "created": [] },
   "deletions": [] }
@@ -147,6 +152,7 @@ A deletion of a pre-existing file needs its own explicit yes, and only then goes
 - `baseline.commit` is the base commit of the first delegation of this feature into that repository.
   Take it from the first line of this feature's `progress.jsonl` that has that `repository`; for the first delegation, use `delegation.base`.
   `baseline.created` may stay empty: the worker checks the commit.
+- `dispatchBase` is `delegation.base`; review and fix rounds start at a new dispatch base.
 - When the worker cannot read the hub's files, embed each input under 20,000 bytes in `content`, with its hash.
   A larger input that the worker cannot read blocks the delegation: execute inline.
 
@@ -162,6 +168,12 @@ Never send the generation to a worker.
 7. While delegations are in flight, keep working on your own actions.
    `checkpoint` and `write` stay available while the phase agent is the same; a checkpoint that changes the agent, and `release`, are refused until every delegation is finished or cancelled.
    The position header gains ` · delegations <n> → <repository IDs>` (` · delegações <n> → <IDs>` in a Portuguese installation).
+8. When a worker needs a decision, receive its numbered question block without marking the delegation finished.
+   Resolve or escalate the questions, then reply to that worker once before it continues.
+9. When a worker commits a contract that another worker needs, verify its path and hash at the named commit before relaying it.
+   Record the commit and hash in the hub.
+   For a new helper-tracked consumer delegation, snapshot a copy of the contract in the hub as a declared input.
+   A running delegation's input snapshot is immutable; relay the verified contract as an explicit additional instruction and record the handoff separately.
 
 ## Finish one delegation
 
@@ -176,12 +188,12 @@ Delegations finish in any order.
 
 2. The helper compares the checkout with the base commit through Git.
    Trust its lists, not the worker's.
-   Read `delegation.status`, `head`, `changed`, `deleted`, `violations`, `accepted`, `installer`, `warnings`, `actions`, and `questions`.
+   Read `delegation.status`, `head`, `changed`, `deleted`, `violations`, `accepted`, `installer`, `warnings`, `actions`, `questions`, `gaps`, and `workerWarnings`.
 
 | Status | What to do |
 |---|---|
-| `completed` | Mark each action done in `actions.md` and record it |
-| `partial` | Mark each action by the status the worker gave it. `done` is finished, and so is `red` for an action that only writes the failing test. Every other action goes back to your list |
+| `completed` | Record the verified results; wait for any required independent review and integration before marking actions done |
+| `partial` | Record verified results and gaps; reopen unfinished actions and apply the same review and integration gate to finished actions |
 | `blocked` | Dispatch again or execute inline, after the questions are answered |
 | `violation` | Nothing is accepted yet: show the list and the menu below |
 | `cancelled` | Reopen its actions |
@@ -261,7 +273,8 @@ When you execute an action whose repository is a satellite yourself:
 - Use a new branch for a worktree, named after the feature and the action IDs of the group, and tell the owner its name.
   Commits made in the main checkout after the parallel checkout was created are not in it.
   A parallel checkout serves the delegations of one group until integration.
-- After a verified finish, integrate the worker's commits into the repository's main checkout by applying them in order.
+  If the target head is an ancestor of the independently approved head and no discarded violation is in that history, request approval to fast-forward.
+  Otherwise, after a verified finish and authorization, apply the approved commits in order.
   When an apply conflicts, stop and report the conflicting paths; never resolve a conflict alone.
   When the delegation had a discarded violation, do not apply its commits as they are: apply the net change of its scope paths as one commit, and say so.
   Mark an action of a parallel checkout done only after its commits apply to the main checkout, and add `integrated` (the head of the main checkout after the last applied commit) to its `progress.jsonl` line.
@@ -269,6 +282,32 @@ When you execute an action whose repository is a satellite yourself:
   In a satellite, integration is a change to that repository and follows its policy.
 - Remove a parallel checkout that you created, after its delegation is accepted or discarded, and after you show the owner what will be removed.
   Keep its branch until the owner confirms that it can go.
+
+After a round settles, use the same clean checkout and branch for a new scoped fix delegation if needed.
+Give an independent reviewer the exact delivered commit and a read-only brief; do not open a second write delegation on the checkout.
+Review the new head after fixes.
+Never mark an action done before the final required review clears that head and integration succeeds.
+
+## External workers without an install
+
+The coordinator keeps the hub flow inline and manages such workers outside `delegate-start`.
+Ask for approval of the exact repository, checkout, branch, base commit, actions, path globs, inputs, and review gate.
+Send the worker the repository's instructions and the absolute path of the hub's installed `reversa-worker/SKILL.md`.
+Set the brief's `workerInstall` to `hub` and `skillRoot` to the absolute path of the hub's installed skills directory.
+Use the repository's own written edit policy; never infer authority to edit a pre-existing file from a scope.
+Provide the same scoped v2 brief and require its v2 return by message or in the hub, not in the code branch.
+For each return, confirm checkout, branch, base ancestry, head, clean worktree, and the paths in every commit since the dispatch base before trusting any summary.
+Compare the returned paths and hashes to Git and require a fresh independent review of the integration candidate.
+Treat the external worker IDs and verification records as hub artifacts, not as helper delegation state.
+
+## Migrate during coding
+
+Do not convert a live v1 brief or redispatch an open worker.
+Record each attempt, its checkout, branch, base, authorizations, and return or cancellation in the hub.
+Finish and reconcile helper-tracked attempts before release.
+While external workers keep working in separate checkouts, pause all hub writes and continue to use their original return format.
+Follow the update and resume procedure in [`modo-de-execucao.md`](modo-de-execucao.md).
+Use v2 for new work only, with helper tracking for eligible checkouts and the external procedure for code-only repositories.
 
 ## Recovery
 

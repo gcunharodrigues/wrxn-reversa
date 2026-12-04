@@ -33,9 +33,10 @@ O procedimento do coordenador está em [`reversa/references/coordination.md`](..
 
 1. Leia o brief inteiro: `id`, `checkout`, `scope`, `actions`, `inputs`, `decisions`, `baseline`, `deletions`.
 2. Trabalhe com o `checkout` como pasta de trabalho.
-   Se o harness iniciou você em outra pasta, leia primeiro o arquivo de instruções e `.reversa/reversa-config.json` desse checkout, pelo caminho.
+   Leia o arquivo de instruções do checkout e `.reversa/reversa-config.json` se houver instalação satélite.
 3. Mostre a posição: `🧭 Reversa › delegação <id> › <agent> › <ação>`.
-4. Leia o skill da fase que o brief nomeia em `agent`, na instalação deste checkout, e [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md).
+4. Leia a skill da fase nomeada em `agent` e a referência [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md).
+   Com `workerInstall: "hub"`, use apenas o caminho absoluto `skillRoot` do brief para localizar essas skills; não instale nada.
    Do skill da fase, use só as seções sobre padrões do projeto e sobre o loop de execução; ignore os passos que escrevem estado ou perguntam ao dono.
 5. Leia cada entrada de `inputs`.
    Se `content` vier preenchido, use esse texto e confira o `sha256`.
@@ -45,7 +46,8 @@ O procedimento do coordenador está em [`reversa/references/coordination.md`](..
 
 Um arquivo é legado quando existia no commit `baseline.commit`.
 Um arquivo listado em `baseline.created` foi criado por este fluxo e não é legado.
-Aplique a política de edição do legado deste repositório só aos arquivos legados.
+Aplique a política de edição deste repositório aos arquivos legados.
+Sem instalação satélite, siga as instruções locais e só edite legado quando o brief autorizar o caminho de forma explícita.
 Criar um arquivo novo dentro do `scope` não depende da política.
 
 ## 3. Executar as ações
@@ -69,12 +71,14 @@ Para cada ação do brief, na ordem dada (uma ação que só escreve o teste par
 | `failed` | A ação não pôde ser concluída por outro motivo, por exemplo porque precisa de um arquivo fora do `scope`; registre a pergunta |
 
 Quando a política recusar uma mudança, não contorne.
-Registre uma pergunta pendente com o caminho e com o trecho de `.reversa/reversa-config.json` que o dono editaria para abrir esse caminho.
-Quando faltar uma decisão que o brief não traz, pare nessa ação e registre a pergunta, com a opção que você recomenda.
+Informe o caminho e a decisão de autorização no repositório; com instalação satélite, cite o trecho de `.reversa/reversa-config.json`.
+Quando faltar uma decisão, envie ao coordenador um único bloco numerado com as perguntas, opções e recomendações.
+Espere a resposta sem enviar o retorno final, a menos que o coordenador peça para encerrar a rodada.
 
 ## 4. Fazer commit
 
-1. Confira com `git status` e com `git log --name-only <baseline.commit>..HEAD` que toda mudança, em todo commit seu, está dentro do `scope`.
+1. Confira o branch do brief com `git branch --show-current` e examine `git status` e `git log --name-only <dispatchBase>..HEAD`.
+   Use `baseline.commit` se um brief antigo não incluir `dispatchBase`.
    Desfaça qualquer mudança sua fora dele antes de continuar.
 2. Faça commit só dos arquivos que você escreveu, com uma mensagem que cita o `id` da delegação e os IDs das ações; liste em `avisos` qualquer outro caminho com mudança não commitada.
 3. Guarde o identificador do último commit que você fez; se você não escreveu nada, use o commit atual do checkout.
@@ -96,6 +100,9 @@ Termine com o cabeçalho `REVERSA-RETORNO v2` seguido de um objeto JSON, e nada 
 - `parcial`: alguma ação terminou e alguma não.
 - `bloqueado`: nenhuma ação terminou, por uma pergunta ou por uma recusa da política.
 - Em `avisos`, liste a referência de cada ação de interface e qualquer coisa que o coordenador deva conferir.
+- Use listas de texto em `lacunas` e `avisos`.
+- Envie este retorno fora do branch de código, para que `commit` possa identificar o código sem depender do próprio retorno.
+- Quando o coordenador pedir um checkpoint de contrato, informe o caminho, o commit e o SHA-256 pela mesma conversa, sem encerrar a rodada.
 
 O coordenador confere o resultado pelo Git, não pela sua lista.
 Uma mudança fora do `scope` invalida a delegação inteira.

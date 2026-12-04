@@ -33,9 +33,10 @@ The coordinator's procedure is in [`reversa/references/coordination.md`](../reve
 
 1. Read the whole brief: `id`, `checkout`, `scope`, `actions`, `inputs`, `decisions`, `baseline`, `deletions`.
 2. Work with the `checkout` as your working folder.
-   If the harness started you in another folder, first read the instruction file and `.reversa/reversa-config.json` of that checkout, by path.
+   Read the checkout's instruction file and `.reversa/reversa-config.json` if it has a satellite installation.
 3. Show the position: `🧭 Reversa › delegação <id> › <agent> › <action>`.
-4. Read the skill of the phase that the brief names in `agent`, in the installation of this checkout, and [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md).
+4. Read the phase skill named in `agent` and [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md).
+   With `workerInstall: "hub"`, use only the brief's absolute `skillRoot` to find these skills; do not install anything.
    From the phase skill, use only the sections about project patterns and about the execution loop; ignore the steps that write state or ask the owner.
 5. Read each entry of `inputs`.
    If `content` is filled, use that text and check the `sha256`.
@@ -45,7 +46,8 @@ The coordinator's procedure is in [`reversa/references/coordination.md`](../reve
 
 A file is legacy when it existed at the commit `baseline.commit`.
 A file listed in `baseline.created` was created by this flow and is not legacy.
-Apply the legacy edit policy of this repository only to legacy files.
+Apply this repository's edit policy to legacy files.
+Without a satellite install, follow the local instructions and edit a legacy file only if the brief explicitly authorizes its path.
 Creating a new file inside the `scope` does not depend on the policy.
 
 ## 3. Execute the actions
@@ -69,12 +71,14 @@ For each action of the brief, in the given order (an action that only writes the
 | `failed` | The action could not be completed for another reason, for example because it needs a file outside the `scope`; record the question |
 
 When the policy refuses a change, do not work around it.
-Record a pending question with the path and with the snippet of `.reversa/reversa-config.json` that the owner would edit to open that path.
-When a decision is missing from the brief, stop at that action and record the question, with the option that you recommend.
+Name the path and the repository's required authorization; with a satellite install, cite the relevant `.reversa/reversa-config.json` snippet.
+When a decision is missing, send the coordinator one numbered block with the questions, options, and recommendations.
+Wait for the answer without sending the final return, unless the coordinator asks you to end the round.
 
 ## 4. Commit
 
-1. Check with `git status` and with `git log --name-only <baseline.commit>..HEAD` that every change, in every commit of yours, is inside the `scope`.
+1. Check the branch in the brief with `git branch --show-current` and examine `git status` and `git log --name-only <dispatchBase>..HEAD`.
+   Use `baseline.commit` if an older brief has no `dispatchBase`.
    Undo any change of yours outside it before you continue.
 2. Commit only the files that you wrote, with a message that cites the delegation `id` and the action IDs; list in `avisos` any other path with an uncommitted change.
 3. Keep the identifier of the last commit that you made; if you wrote nothing, use the current commit of the checkout.
@@ -96,6 +100,9 @@ End with the header `REVERSA-RETORNO v2` followed by one JSON object, and nothin
 - `parcial`: some action finished and some did not.
 - `bloqueado`: no action finished, because of a question or a policy refusal.
 - In `avisos`, list the reference of each interface action and anything the coordinator should check.
+- Use lists of text in `lacunas` and `avisos`.
+- Send this return outside the code branch so `commit` can identify the code without depending on the return itself.
+- When the coordinator asks for a contract checkpoint, send the path, commit, and SHA-256 in the same conversation without ending the round.
 
 The coordinator checks the result through Git, not through your list.
 A change outside the `scope` invalidates the whole delegation.

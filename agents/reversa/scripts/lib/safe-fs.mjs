@@ -30,7 +30,7 @@ export function stat(path) {
 }
 
 export function checkout(root) {
-  if (typeof root !== 'string' || !isAbsolute(root)) refuse('invalid_request');
+  if (typeof root !== 'string' || !isAbsolute(root)) refuse('invalid_request', { field: 'checkout' });
   const physical = realpathSync(root);
   if (!lstatSync(physical).isDirectory()) refuse('unsafe_path');
   return physical;
@@ -96,7 +96,7 @@ export function parseObject(data, code, path) {
   const text = data.toString('utf8');
   try { value = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text); }
   catch (err) { if (!(err instanceof SyntaxError)) throw err; }
-  if (!object(value)) refuse(code, { path });
+  if (!object(value)) refuse(code, code === 'invalid_request' ? { field: 'request' } : { path });
   return value;
 }
 

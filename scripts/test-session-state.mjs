@@ -80,7 +80,23 @@ try {
   put('.reversa/plan.md', 'later\n');
   assert.equal(call('write', { ...owner(), path: '.reversa/plan.md', expectedHash: oldHash, content: 'overwritten' }).code, 'stale_content');
   assert.equal(text('.reversa/plan.md'), 'later\n');
+  const actionPath = 'custom-forward/changes/actions.md';
+  put(actionPath, '# Actions\n\n- [ ] Keep this action\n');
+  const actionWrite = { ...owner(), path: actionPath, expectedHash: digest(text(actionPath)) };
+  for (const content of ['', ' \t\n', '\u200b\uFEFF\n']) {
+    assert.deepEqual(call('write', { ...actionWrite, content }), { ok: false, code: 'empty_content', field: 'content', path: actionPath });
+    assert.match(text(actionPath), /Keep this action/);
+  }
+  assert.equal(call('write', { ...actionWrite, content: '', allowEmpty: true }).ok, true);
+  assert.equal(text(actionPath), '');
+  assert.deepEqual(call('checkpoint', { ...owner(), step: position.step }), { ok: false, code: 'invalid_request', field: 'position' });
+  assert.deepEqual(call('checkpoint', { ...owner(), position: { ...position, flow: 'forward' } }),
+    { ok: false, code: 'invalid_request', field: 'position.flow' });
+  assert.equal(call('checkpoint', { ...owner(), position: { ...position, step_total: 0 } }).field, 'position.step_total');
   assert.equal(call('write', { ...owner(), path: 'custom-specs/migration/.state.json', expectedHash: null, content: { topologyApproved: false } }).ok, true);
+  const migrationPath = 'custom-specs/migration/.state.json';
+  assert.deepEqual(call('write', { ...owner(), path: migrationPath, expectedHash: digest(text(migrationPath)), content: {} }),
+    { ok: false, code: 'empty_content', field: 'content', path: migrationPath });
   assert.equal(call('write', { ...owner(), path: '.reversa/reversa-config.json', expectedHash: null, content: {} }).code, 'unsafe_path');
   if (process.platform !== 'win32') {
     put('user-config.toml', '[protected]\n');
@@ -163,7 +179,15 @@ try {
   // `checkpoints` merges key by key.
   assert.deepEqual(state().checkpoints, { ...state().checkpoints, scout: 'done', writer: 'done' });
   assert.equal(call('write', { ...owner(), path: '.reversa/plan.md', expectedHash: digest(text('.reversa/plan.md')), content: 'plan\n' }).stateHash, digest(text(statePath)));
-  assert.equal(call('release', owner()).active, null);
+  assert.equal(call('release', { ...owner(), preservePosition: true }).active, null);
+  const savedPosition = call('inspect', { identity }).resumePosition;
+  assert.deepEqual(savedPosition, { ...position, step: 'Write the specs' });
+  assert.equal(call('inspect', { identity }).generation, undefined);
+  const reclaimed = call('claim', { identity, position: savedPosition });
+  assert.notEqual(reclaimed.generation, generation);
+  assert.equal(reclaimed.active.step, savedPosition.step);
+  assert.equal(call('inspect').resumePosition, undefined);
+  assert.equal(call('release', { identity, generation: reclaimed.generation }).active, null);
   assert.deepEqual(state().redator_progress, legacyProgress);
   assert.equal(state().phase, 'geracao');
   assert.equal(existsSync(join(root, '.reversa/session.lock')), false);
