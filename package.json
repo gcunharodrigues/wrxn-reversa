@@ -1,6 +1,6 @@
 {
   "name": "wrxn-reversa",
-  "version": "1.8.3",
+  "version": "1.9.0",
   "description": "Transform legacy systems into executable specifications for AI coding agents",
   "bin": {
     "wrxn-reversa": "bin/reversa.js"
