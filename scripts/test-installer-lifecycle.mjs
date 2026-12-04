@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readlinkSync, realpathSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -56,6 +56,17 @@ async function fixture() {
 
 async function updateCases() {
   await fixture();
+  const retiredHelpers = ['.reversa/scripts/sh/prepare-roadmap.sh', '.reversa/scripts/ps/prepare-roadmap.ps1'];
+  const editedHelper = '.reversa/scripts/sh/bind-to-extraction.sh';
+  const linkedHelper = '.reversa/scripts/ps/bind-to-extraction.ps1';
+  const unownedHelper = '.reversa/scripts/ps/verify-prerequisites.ps1';
+  const hardlinkedHelper = '.reversa/scripts/sh/verify-prerequisites.sh';
+  for (const rel of [...retiredHelpers, editedHelper, linkedHelper, unownedHelper, hardlinkedHelper]) {
+    assert.ok(!existsSync(rel), `Fresh install still delivers ${rel}`);
+    mkdirSync(dirname(rel), { recursive: true });
+    writeFileSync(rel, `Old helper: ${rel}\n`);
+  }
+  linkSync(hardlinkedHelper, 'local-hardlink');
   const original = state();
   delete original.package_name;
   original.version = '1.3.6';
@@ -82,9 +93,16 @@ async function updateCases() {
   originalManifest[OLD.replaceAll('/', '\\')] = hashFile(OLD);
   originalManifest[OLD_EDITED] = hashFile(OLD_EDITED);
   originalManifest[RETIRED] = hashFile(RETIRED);
+  for (const rel of [...retiredHelpers, editedHelper, linkedHelper, hardlinkedHelper]) originalManifest[rel] = hashFile(rel);
+  if (CAN_LINK) {
+    renameSync(linkedHelper, 'local-powershell');
+    symlinkSync(join(process.cwd(), 'local-powershell'), linkedHelper, 'file');
+  } else writeFileSync(linkedHelper, 'Local PowerShell edit\n');
+  writeFileSync(editedHelper, 'Local shell edit\n');
   saveManifest(process.cwd(), originalManifest);
   writeFileSync(OLD_EDITED, 'Edited obsolete file\n');
-  const kept = [CUSTOM, LOST_HASH, OWN_NOTE, 'GEMINI.md', FORWARD_ASSET, OLD_EDITED, stackRecord];
+  const kept = [CUSTOM, LOST_HASH, OWN_NOTE, 'GEMINI.md', FORWARD_ASSET, OLD_EDITED, stackRecord,
+    editedHelper, linkedHelper, unownedHelper, hardlinkedHelper, 'local-hardlink'];
   const before = snapshot(kept);
   if (CAN_LINK) {
     mkdirSync('outside');
@@ -101,6 +119,9 @@ async function updateCases() {
     assert.ok(!manifest().has(stackRecord));
     assert.equal(manifest().get(CUSTOM).hash, oldHash);
     assert.ok(!manifest().has(LOST_HASH) && !manifest().has(OWN_NOTE) && !manifest().has(FORWARD_ASSET));
+    for (const rel of retiredHelpers) assert.ok(!existsSync(rel) && !manifest().has(rel), `Retained obsolete helper ${rel}`);
+    for (const rel of [editedHelper, linkedHelper, hardlinkedHelper]) assert.equal(manifest().get(rel).hash, originalManifest[rel]);
+    assert.ok(!manifest().has(unownedHelper));
     assert.ok(!existsSync(OLD) && !existsSync(dirname(OLD)) && !manifest().has(OLD));
     assert.ok(!existsSync(dirname(RETIRED)) && !manifest().has(RETIRED));
     assert.ok(existsSync('.claude/rules/reversa.md') && !existsSync('CLAUDE.md'));

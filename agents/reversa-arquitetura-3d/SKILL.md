@@ -14,7 +14,7 @@ metadata:
 
 # Arquitetura 3D
 
-Cria visualizações 3D de **arquitetura de software** usando Three.js. Gera sempre **HTML standalone** (arquivo único, self-contained) com cena 3D interativa, controles de câmera (mouse, touch, teclado), sidebar de parâmetros e botão de exportar a viewport como PNG.
+Cria visualizações 3D de **arquitetura de software** usando Three.js. Gera HTML navegável offline com cena 3D interativa, controles de câmera (mouse, touch, teclado), sidebar de parâmetros e botão de exportar a viewport como PNG. O HTML é acompanhado pelos arquivos locais em `assets/vendor/`.
 
 A skill cobre cinco modos visuais consagrados em visualização de software, cada um com referência dedicada em `references/`:
 
@@ -80,9 +80,9 @@ Consultar `references/THREE_PATTERNS.md` para setup base (renderer, cena, câmer
 
 **Regras fundamentais**:
 
-1. **HTML standalone**: arquivo único `.html` com tudo embutido (CSS, JS, dados inline em `<script id="data">`). Quando rodada pelo Time Reversa Docs, os dados vêm de `window.RV_DATA.modules` e `window.RV_DATA.deps` (carregados pelo `assets/js/data.js` que o Publisher gera) e o `<script id="data">` fica vazio ou ausente. Páginas finais **nunca** fazem `fetch()` para arquivos locais (quebra via `file://`).
-2. **Three.js local**: use `<script src="assets/vendor/three.min.js"></script>` fornecido pelo Publisher. Consulte a versão em `reversa-docs-publisher/references/vendor-pins.yaml` na skill irmã. Mantenha o fallback standalone `https://unpkg.com/three@0.147.0/build/three.min.js` e nunca misture versões.
-3. **OrbitControls local**: usar `<script src="assets/vendor/OrbitControls.js"></script>` (também IIFE, compatível com `three@0.147`). Não use `examples/jsm/...` enquanto a skill não migrar para importmap + ESM.
+1. **HTML offline**: embutir CSS e código da página; fora do Time Reversa Docs, os dados podem ficar inline em `<script id="data">`. No time Docs, usar `window.RV_DATA.modules` e `window.RV_DATA.deps` carregados pelo `assets/js/data.js` gerado pelo Publisher. Nunca fazer `fetch()` de arquivos locais ou requisições remotas.
+2. **Three.js local**: carregar `<script src="assets/vendor/three.min.js"></script>` (Three.js 0.147.0), preparado e validado pelo Publisher conforme `reversa-docs-publisher/references/vendor-pins.yaml`. Não usar fallback remoto.
+3. **OrbitControls local**: carregar em seguida `<script src="assets/vendor/OrbitControls.js"></script>` e usar `THREE.OrbitControls`. Os caminhos são relativos à página HTML; manter `assets/vendor/` junto ao output ao movê-lo. Fora do Publisher, preparar os mesmos arquivos antes de gerar.
 4. **Renderer**: WebGLRenderer com antialiasing, pixelRatio do device.
 5. **Iluminação**: HemisphereLight + DirectionalLight com sombras suaves. Para Code City, AmbientLight extra para preencher.
 6. **Câmera**: PerspectiveCamera, posição inicial olhando o centro da cena de cima e levemente angulada. Distância derivada do tamanho da cena.
@@ -136,7 +136,7 @@ Consultar `references/THREE_PATTERNS.md` para setup base (renderer, cena, câmer
 
 ### 5. Salvar e entregar
 
-O output é sempre HTML standalone. Salvar no caminho indicado pelo agente orquestrador (geralmente `_reversa_docs/arquitetura.html`).
+O output é HTML acompanhado dos assets locais preparados. Salvar no caminho indicado pelo agente orquestrador (geralmente `_reversa_docs/arquitetura.html`) e manter a pasta `assets/vendor/` relativa à página.
 
 Quando invocada fora do contexto do `/reversa-docs`, perguntar caminho de destino ou usar `<modo>-<timestamp>.html` no diretório atual.
 
@@ -144,9 +144,9 @@ Quando invocada fora do contexto do `/reversa-docs`, perguntar caminho de destin
 
 - **Câmera intuitiva**: posição inicial mostra a cena inteira; OrbitControls com damping para movimento suave.
 - **Materiais coesos**: paleta limitada (5 a 8 cores no máximo); cores carregadas indicam atributo (ex: vermelho para hot path, azul para módulos leves).
-- **Labels legíveis**: usar CSS2DRenderer ou sprites; labels só aparecem em hover ou zoom acima de um threshold para não poluir.
+- **Labels legíveis**: projetar labels HTML com `Vector3.project` conforme `references/THREE_PATTERNS.md`, ou usar sprites; mostrá-los somente em hover ou proximidade para não poluir.
 - **Loader visível**: cena começa com overlay "Carregando cena 3D..." que some quando o `requestAnimationFrame` da primeira frame termina.
-- **Fallback gracioso**: se Three.js não carregar (sem internet), mostrar mensagem "Esta visualização requer carregar a biblioteca Three.js. Conecte-se à internet e recarregue."
+- **Falha de asset**: se Three.js ou OrbitControls estiver ausente ou inválido, informar o caminho e orientar a preparar os assets pelo Publisher antes de gerar novamente. Não buscar bibliotecas online durante a geração ou visualização.
 - **Acessibilidade básica**: navegação por teclado nos botões da sidebar; foco visível.
 - **Idioma**: comentários e textos visíveis em pt-br. Sem travessão.
 
@@ -160,4 +160,4 @@ Quando invocada fora do contexto do `/reversa-docs`, perguntar caminho de destin
 
 ## Tratamento de erros
 
-Consultar `references/ERRORS.md` para cenários comuns (CDN inacessível, JSON malformado, projeto vazio, WebGL não suportado, etc).
+Consultar `references/ERRORS.md` para cenários comuns (asset local ausente, JSON malformado, projeto vazio, WebGL não suportado, etc).

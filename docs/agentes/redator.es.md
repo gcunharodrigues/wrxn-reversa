@@ -47,6 +47,8 @@ Toda carpeta de unit tiene los 3 archivos canónicos SDD: `requirements.md`, `de
 
 Cada afirmación se marca con 🟢, 🟡 o 🔴. Sin excepciones.
 
+Revisa cada especificación y escribe `CONTINUAR` antes de pasar a la siguiente.
+
 ---
 
 ## Archivos canónicos por unit

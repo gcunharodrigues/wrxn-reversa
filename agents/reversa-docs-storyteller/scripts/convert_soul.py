@@ -2,7 +2,7 @@
 """
 convert_soul.py — Converte <output_folder>/soul.md em soul.json estruturado.
 
-Esqueleto da Onda 1. Extração rica (entidades, decisões, sinônimos) na TASK-10.
+Read explicit glossary terms and preserve the section structure.
 
 Uso:
     python convert_soul.py --src <output_folder>/soul.md \
@@ -42,6 +42,22 @@ def split_sections(text: str):
     return sections
 
 
+def glossary_terms(sections):
+    terms = {}
+    heading = re.compile(r"^(?:\d+\.\s*)?(?:glossário|glossary|glosario)\b", re.I)
+    entry = re.compile(r"^\s*(?:[-*]\s+)?\*\*([^*]+?)\*\*\s*[:—–-]\s*(\S.*)$")
+    for title, content in sections.items():
+        if not heading.match(title):
+            continue
+        for line in content.splitlines():
+            match = entry.fullmatch(line)
+            if match:
+                term, definition = (part.strip() for part in match.groups())
+                if term:
+                    terms.setdefault(term.casefold(), {"term": term, "definition": definition})
+    return list(terms.values())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--src", required=True, help="Caminho para <output_folder>/soul.md")
@@ -49,18 +65,16 @@ def main():
     args = parser.parse_args()
 
     src = Path(args.src)
-    if not src.exists():
-        print(f"AVISO: {src} não existe. Pulando geração de soul.json.")
-        return
-
-    text = src.read_text(encoding="utf-8")
-    sections = split_sections(text)
+    try:
+        sections = split_sections(src.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError) as error:
+        parser.exit(1, f"Soul extraction failed: {error}\n")
 
     out = {
         "schemaVersion": 1,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "sections": sections,
-        "concepts": [],  # extração rica fica para TASK-10
+        "concepts": glossary_terms(sections),
     }
 
     out_path = Path(args.out)

@@ -64,9 +64,9 @@ python "$storyteller_dir/scripts/convert_soul.py" \
     --out _reversa_docs/assets/data/soul.json
 ```
 
-Se Python indisponível, faça parsing inline: cada seção `##` vira chave em `sections`, e termos em **negrito** + descrição em sequência viram `concepts` no formato `{term, definition}`.
-
-Se `soul.md` ausente, **omita** `glossario.html` e registre em `pagesOmitted`.
+O extrator só lê definições explícitas em uma seção de glossário, no formato `**Termo** — definição`.
+Se `soul.md` faltar, a extração falhar ou não houver conceitos, registre `{page, reason}` em `pagesOmitted` e não gere `glossario.html`.
+Não reutilize um `soul.json` anterior como resultado de uma extração que falhou.
 
 ### 2. Derivar `features-index.json`
 

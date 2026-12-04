@@ -7,13 +7,13 @@
   Dados consumidos: assets/data/metrics.json
 
   Marcadores:
-  - HEAD_EXTRAS: <script src="assets/vendor/highcharts.js"></script>
-                 + <script src="assets/vendor/highcharts-accessibility.js"></script>
-                 + <script src="assets/vendor/highcharts-exporting.js"></script>
-                 + <script src="assets/vendor/highcharts-treemap.js"></script>
-                 + <script src="assets/vendor/highcharts-sankey.js"></script>
-                 (todos baixados pelo Publisher via vendor-pins.yaml,
-                  highcharts@11.4.8)
+  - HEAD_EXTRAS: scripts locais relativos à página, nesta ordem:
+                 assets/vendor/highcharts.js, highcharts-treemap.js,
+                 highcharts-sankey.js e highcharts-accessibility.js (todos em
+                 assets/vendor/, preparados e validados pelo Publisher, versão 11.4.8).
+                 Se o histograma usar séries histogram, ele está indisponível offline
+                 até histogram-bellcurve ser pinado; não substituir silenciosamente.
+                 Exportação desabilitada; nunca usar serviço remoto.
   - CHART_TREEMAP: container do treemap LOC
   - CHART_COMPLEXITY: container das barras top 20
   - CHART_HISTOGRAM: container do histograma

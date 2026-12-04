@@ -51,7 +51,17 @@ Estes exemplos demonstram o padrão de linguagem e estrutura esperados nos promp
     },
     "output_specs": {
       "resolution": "4K",
-      "aspect_ratio": "16:9", — Bebida (Shake)
+      "aspect_ratio": "16:9",
+      "model": "nano-banana-2",
+      "synthid_watermark": true
+    }
+  }
+}
+```
+
+---
+
+## Exemplo 2 — Bebida (Shake)
 
 ```json
 {

@@ -25,9 +25,9 @@ Em um projeto greenfield puro (sem fontes detectadas), o orquestrador pergunta s
 ```
 /reversa-docs                   (orquestrador)
        │
-       ▼ Fase 0: vendor bundle
-       │   baixa Three.js, D3, Highcharts, OrbitControls
-       │   para assets/vendor/ para funcionar via file:// offline
+       ▼ Fase 0: validação dos ativos locais
+       │   verifica os arquivos fixados em assets/vendor/
+       │   sem downloads durante a geração
        │
        ▼ Fase 1
 Mapper        → arquitetura.html (Code City 3D)
@@ -89,7 +89,23 @@ Cada página produzida pelo time respeita quatro invariantes. O Publisher é o g
 1. **Funciona via `file://`**: duplo clique em `index.html` basta. Nenhuma página faz `fetch()` para arquivos locais (CORS bloqueia origin `null`); dados vêm de `window.RV_DATA.<chave>`, injetado por `assets/js/data.js`.
 2. **Funciona offline**: nenhum `<script src="https://...">` para CDN. Toda lib externa fica vendored em `assets/vendor/`.
 3. **Nav reflete `pagesGenerated`**: o marcador `<!-- NAV_LINKS -->` em `viewer.html` é preenchido pelo Publisher lendo `.state.json.pagesGenerated`. Páginas omitidas não aparecem.
-4. **Smoke test antes de declarar sucesso**: o Publisher sobe um `http.server` local, busca cada página e procura padrões de erro. Falhas aparecem em destaque no resumo final.
+4. **Teste antes de declarar sucesso**: o Publisher abre as páginas via `file://` no navegador com requisições externas bloqueadas.
+   Falhas aparecem no resumo final.
+
+---
+
+## Preparação dos ativos offline
+
+Prepare os ativos com conexão antes de chamar `/reversa-docs`.
+Por exemplo, execute na raiz do projeto para preparar a visualização 3D e o selo:
+
+```bash
+node .agents/skills/reversa-docs-publisher/scripts/vendor-assets.mjs prepare _reversa_docs reversa-arquitetura-3d reversa-selo-generativo
+```
+
+Passe `reversa-especialista-d3` para preparar D3 ou `reversa-highcharts-visualizer` para Highcharts.
+Use `--authorize-highcharts` somente se tiver uma licença aplicável do Highcharts.
+A geração verifica os hashes SHA-256 e informa quais ativos faltam, sem baixá-los.
 
 ---
 

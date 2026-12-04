@@ -67,9 +67,11 @@ Does not require Analyst or Mapper as a hard prerequisite: the deck adapts to wh
 
 **Command:** `/reversa-docs-publisher`
 
-Last piece of the pipeline. Integrates the work of the three specialists in a coherent mini-site with a unique generative seal (via the `reversa-selo-generativo` skill), retroactively injects a mini-seal into every page, auto-discovers auxiliary HTMLs left by other Reversa core agents (via the `reversa-category` meta tag), validates links and runs a real smoke test (boots `http.server`, fetches each page, greps for error patterns) before declaring success.
+The Publisher combines the specialists' pages, adds the generative seal, and indexes auxiliary HTML by its `reversa-category` metadata.
+It validates links and checks each page in an offline browser before reporting success.
 
-Owns the **vendor bundle**: downloads Three.js, D3, Highcharts and modules into `assets/vendor/` based on `references/vendor-pins.yaml`, with CDN retry. This is what makes the mini-site work via `file://` and offline.
+Verifies the pinned libraries in `assets/vendor/` before generation.
+Use the [offline preparation procedure](index.md#prepare-offline-assets) to download them separately.
 
 **Produces:** `index.html` (hero + seal + nav), `assets/js/data.js` (injects `window.RV_DATA`), `assets/vendor/*`, and final telemetry in `.state.json`.
 
@@ -102,4 +104,5 @@ You rarely need to call an isolated agent. `/reversa-docs` orchestrates everythi
 /reversa-docs-publisher          # regenerate index + seal + nav, re-run smoke test
 ```
 
-Each standalone agent runs the Publisher's Phase 0 (vendor bundle) as a preamble when `assets/vendor/` is empty, so a single-agent call still produces a working page.
+Each standalone agent checks the assets it needs.
+If validation fails, it reports the missing or invalid asset and omits the affected page.

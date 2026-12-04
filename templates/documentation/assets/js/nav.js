@@ -68,7 +68,6 @@
         } catch (e) {
             /* localStorage indisponível, ignora */
         }
-        updateThemeButtonLabel(style);
     }
 
     function restoreTheme() {
@@ -81,17 +80,6 @@
         } catch (e) {
             /* ignora */
         }
-        const initial = document.body.getAttribute("data-style") || "sober";
-        updateThemeButtonLabel(initial);
-    }
-
-    function updateThemeButtonLabel(style) {
-        const btn = document.querySelector(".theme-toggle .theme-toggle-label");
-        if (btn) btn.textContent = capitalize(style);
-    }
-
-    function capitalize(s) {
-        return s.charAt(0).toUpperCase() + s.slice(1);
     }
 
     function attachThemeToggle() {

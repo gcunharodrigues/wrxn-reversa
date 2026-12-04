@@ -54,15 +54,13 @@ Tour não é um modo isolado, é uma **camada animada** que se sobrepõe a qualq
 
 ## Algoritmo de interpolação
 
-Entre dois waypoints, a câmera interpola posição e alvo com easing.
+Entre dois waypoints, a câmera interpola posição e alvo com easing. Carregue os scripts clássicos locais do setup em `THREE_PATTERNS.md` antes deste código.
 
 ```javascript
-import { CatmullRomCurve3 } from "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js";
-
 const positions = waypoints.map((w) => new THREE.Vector3(...w.camera.position));
 const targets = waypoints.map((w) => new THREE.Vector3(...w.camera.target));
-const positionCurve = new CatmullRomCurve3(positions);
-const targetCurve = new CatmullRomCurve3(targets);
+const positionCurve = new THREE.CatmullRomCurve3(positions);
+const targetCurve = new THREE.CatmullRomCurve3(targets);
 
 let startTime = null;
 function playTour() {
@@ -84,12 +82,14 @@ function animateTour() {
     const pos = positionCurve.getPoint(t);
     const tgt = targetCurve.getPoint(t);
     camera.position.copy(pos);
+    controls.target.copy(tgt);
     camera.lookAt(tgt);
 
     updateOverlay(elapsed);
     updateHighlights(elapsed);
 
     renderer.render(scene, camera);
+    updateLabels(); // quando houver labels HTML projetados
     requestAnimationFrame(animateTour);
 }
 ```

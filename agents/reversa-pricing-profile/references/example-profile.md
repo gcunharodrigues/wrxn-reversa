@@ -1,12 +1,13 @@
 # Perfil de Cobranca
 
 **Criado em:** 2026-05-06 14:32 UTC
-**Versao do schema:** 1.1
+**Versao do schema:** 1.2
 
 ## Identificacao
 
 | Campo | Valor |
 |---|---|
+| Modo do perfil | Experiente |
 | Pais | Brasil (BR) |
 | Moeda local | Real Brasileiro (BRL) |
 | Senioridade | senior |
@@ -40,6 +41,10 @@
 | Modelos de cobranca | escopo_fechado, time_and_materials |
 | Perfil de cliente | pequena_empresa |
 | Cobranca em moeda estrangeira | Nao |
+
+A taxa hora usa a renda e as horas informadas pelo usuário.
+Margem, regime tributário e modelos de cobrança também têm origem `digitado`.
+Não há pesquisa de taxa hora associada ao perfil.
 
 ## Disclaimer
 

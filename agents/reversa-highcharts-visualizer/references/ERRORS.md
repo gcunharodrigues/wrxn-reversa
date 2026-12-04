@@ -6,7 +6,7 @@
 
 **Ação:** Configurar `noData` module ou verificar os dados antes de criar o gráfico:
 ```javascript
-// Incluir: modules/no-data-to-display.js
+// Incluir após o core: assets/vendor/highcharts-no-data-to-display.js
 lang: { noData: 'Nenhum dado disponível para exibir' },
 noData: { style: { fontWeight: 'bold', fontSize: '16px', color: '#666' } }
 ```
@@ -21,22 +21,25 @@ Avisar o usuário:
 **Ação:** Validar dados com `scripts/parse_data.py` antes de embutir. O script converte automaticamente
 strings numéricas ("1.234,56" → 1234.56) e datas em múltiplos formatos.
 
-## Módulo CDN não carrega
+## Asset local ausente ou inválido
 
-**Sintoma:** Erro "Highcharts is not defined" ou tipo de gráfico não reconhecido.
+**Sintoma:** arquivo `assets/vendor/highcharts.js` ou módulo necessário ausente ou com hash divergente; o gráfico pode não ser reconhecido.
 
-**Ação:** Verificar ordem dos scripts. O core `highcharts.js` deve vir primeiro, depois os módulos.
-Para Stock/Maps/Gantt, usar o respectivo script principal (highstock.js, highmaps.js, highcharts-gantt.js)
-**no lugar de** highcharts.js, não junto.
-
-Ordem correta:
+**Ação:** informar o caminho exato e pedir ao Publisher a preparação dos assets enquanto há conexão.
+Validar os arquivos contra `vendor-pins.yaml` antes de gerar; registrar `vendorMissing` e não
+reportar a página como renderizada. Não baixar durante a geração nem recorrer a CDN.
+Verificar também a ordem: core, dependências, módulo de gráfico, accessibility, boost por último.
+Por exemplo:
 ```html
-<script src="https://code.highcharts.com/highcharts.js"></script>
-<script src="https://code.highcharts.com/highcharts-more.js"></script>
-<script src="https://code.highcharts.com/modules/solid-gauge.js"></script>
-<script src="https://code.highcharts.com/modules/exporting.js"></script>
-<script src="https://code.highcharts.com/modules/accessibility.js"></script>
+<script src="assets/vendor/highcharts.js"></script>
+<script src="assets/vendor/highcharts-treemap.js"></script>
+<script src="assets/vendor/highcharts-sunburst.js"></script>
+<script src="assets/vendor/highcharts-accessibility.js"></script>
 ```
+
+Exportação de imagens por serviço remoto é proibida. Mantenha `exporting.enabled: false`
+até verificar CSV/tabela localmente; se habilitados, carregue exporting antes de export-data,
+limite o menu a essas opções e defina `fallbackToExportServer: false`.
 
 ## Gráfico não responsivo
 
@@ -58,7 +61,7 @@ chart: {
 **Sintoma:** Gráfico travando ou demorando para renderizar com >10.000 pontos.
 
 **Ação:**
-1. Incluir `modules/boost.js`
+1. Incluir `assets/vendor/highcharts-boost.js` por último
 2. Setar `boostThreshold: 5000` na série
 3. Desabilitar animações: `plotOptions: { series: { animation: false } }`
 4. Desabilitar markers: `marker: { enabled: false }`

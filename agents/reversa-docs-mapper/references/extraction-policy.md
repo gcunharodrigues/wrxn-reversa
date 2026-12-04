@@ -10,30 +10,39 @@ Use o JSON existente quando **todas** as condições forem verdadeiras:
 2. `mtime` do JSON é maior que o `mtime` máximo entre todos os arquivos fonte relevantes:
    - Para `modules.json`: maior `mtime` dentro do código fonte (excluindo `.reversa/`, `_reversa_sdd/`, `node_modules/`, `.git/`).
    - Para `deps.json`: maior `mtime` do código fonte E do `modules.json`.
-3. O `schemaVersion` do JSON é compatível com a versão atual (1).
+3. O `schemaVersion` é 1 e o JSON foi produzido após a versão instalada do script correspondente.
 
 ## Cache miss (regenerar)
 
 Em qualquer outro caso, invoque o script Python correspondente:
+Defina `mapper_dir` como a pasta da skill instalada.
 
 ```bash
-python templates/documentation/scripts/extract_modules.py \
+python "$mapper_dir/scripts/extract_modules.py" \
     --root . \
     --out _reversa_docs/assets/data/modules.json
 
-python templates/documentation/scripts/extract_deps.py \
+python "$mapper_dir/scripts/extract_deps.py" \
+    --root . \
     --modules _reversa_docs/assets/data/modules.json \
     --out _reversa_docs/assets/data/deps.json
 ```
 
-## Python indisponível
+## Cobertura e omissões
 
-Faça extração inline na engine de IA:
+`modules.json` inventaria os arquivos fonte suportados.
+A métrica `complexity` é uma estimativa por pontos de decisão na AST do Python.
+Para outros idiomas, omita `complexity`.
 
-1. Use Glob para listar arquivos por extensão (`*.py`, `*.js`, `*.ts`, `*.go`, `*.java`).
-2. Use Read para contar linhas não-vazias de cada arquivo.
-3. Monte estrutura idêntica ao schema `modules.json` (ver `specs/reversa-docs/design.md`).
-4. Para `deps.json`, na falta de parser AST, comece com `nodes` populado e `edges: []`. Marque em `.config.json.pagesPlanned` que dependencies não foram extraídas.
+`deps.json` resolve imports Python locais a partir da raiz do projeto.
+Só inclua arestas demonstradas pelo código.
+Arquivos sem dependências internas produzem um grafo vazio válido.
+Arquivos sem Python produzem código de saída 3 para a extração de dependências.
+Entrada ausente ou inválida não substitui o JSON anterior.
+
+Se faltar Python ou o dado estiver indisponível, registre `{page, reason}` em `.config.json.pagesOmitted` para a página que depende dele.
+Não grave um grafo vazio para representar falha ou falta de suporte.
+Mantenha `pagesPlanned` como uma lista de caminhos.
 
 ## Forçar regeneração
 

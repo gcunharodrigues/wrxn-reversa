@@ -1,6 +1,13 @@
-> This catalog is installed with the skill and does not depend on the npm package location.
+---
+schemaVersion: 1
+kind: paradigm_catalog
+description: Catálogo consultivo de paradigmas de programação, mapeamento de stacks ao paradigma natural, e gaps típicos por par (origem → destino). Usado pelo Paradigm Advisor.
+---
 
-# Paradigm Catalog (cópia local)
+# Paradigm Catalog
+
+> Conhecimento estruturado sobre paradigmas e como eles se relacionam com stacks comuns.
+> Atualizar este catálogo é tarefa de manutenção independente do agente Paradigm Advisor.
 
 ## Catálogo de paradigmas
 
@@ -10,7 +17,7 @@
 - **Sinais em `_reversa_sdd/`**: domínio descrito como "funções", fluxos lineares em `process_flows`, ausência de aggregates explícitos.
 
 ### OO clássico
-- **Características**: hierarquia de classes, herança forte, padrão Active Record, lógica acoplada aos modelos.
+- **Características**: hierarquia de classes, herança forte, padrão Active Record, lógica acoplada aos modelos, framework dita estrutura.
 - **Exemplos no legado**: Rails monolítico, Django tradicional, Java EE pré-DI, .NET WebForms / clássico.
 - **Sinais em `_reversa_sdd/`**: classes com responsabilidades amplas, herança em domain model, controllers anêmicos chamando métodos do modelo.
 
@@ -70,3 +77,25 @@
 | event-driven → procedural síncrono | desnatural; só faz sentido para sistemas pequenos | colapsar handlers em chamadas diretas; perda de desacoplamento; consistência forte volta |
 | dataflow → event-driven | DAG declarativa → coreografia mutável | controle fica menos previsível; ordem precisa ser garantida por chave |
 | actor model → OO com DI | mensagens entre atores → chamadas síncronas | perda de isolamento de falha; supervisão precisa virar try/catch ou retry orquestrado |
+
+## Função utilitária (uso pelo Paradigm Advisor)
+
+Pseudo-procedimento que o agente segue ao consultar o catálogo:
+
+1. Receber `paradigma_legado` (detectado) e `stack_alvo` (do brief).
+2. Olhar `Mapeamento stack → paradigma natural`, registrar `paradigma_alvo` e `alternativas`.
+3. Comparar `paradigma_legado` com `paradigma_alvo`:
+   - Se iguais: retornar `gap = nenhum`, `implicações = []`.
+   - Se diferentes: olhar `Tabela de gaps típicos por par` e retornar `implicações`.
+4. Se híbrido no legado: aplicar passo 3 para cada componente e retornar lista combinada.
+
+## Cenários de teste do catálogo (para validação)
+
+1. legado procedural + stack Node → gap = procedural → event-driven, implicações = [sincronia/assincronismo, idempotência, retry/DLQ, ordem]
+2. legado OO clássico + stack .NET 8 → gap = OO clássico → OO com DI, implicações = [herança/composição, repository, mocks]
+3. legado OO clássico + stack Go → gap = OO clássico → CSP, implicações = [interfaces idiomáticas, channels para coordenação, perda de herança]
+4. legado funcional + stack Elixir → gap = funcional → actor model, implicações = [estado distribuído, supervisão, mensagens]
+5. legado event-driven + stack Node → gap = nenhum
+6. legado COBOL batch + stack TypeScript serverless → gap extremo, implicações múltiplas: batch → event-driven, procedural → tipagem rica, ausência de loops longos → invocações curtas
+7. legado Rails monolítico + stack Hanami → gap = OO clássico (Active Record) → OO com DI, implicações = [repository, dry-monads opcional]
+8. legado híbrido (Rails + Sidekiq) + stack Node → híbrido decomposto: parte síncrona Rails → Node sync; parte async Sidekiq → Node fila moderna

@@ -1,149 +1,311 @@
-# vendor-pins.yaml
-#
-# Matriz oficial de bibliotecas de terceiros usadas pelas páginas geradas pelo
-# Time Reversa Docs. O Publisher consome este arquivo no passo "Bundle vendor
-# local" para baixar cada lib em assets/vendor/ antes de renderizar qualquer
-# página, garantindo que o mini-site funcione 100% offline e via file://.
-#
-# Regras:
-#  - "version" é o pin canônico. Não mude major/minor sem revisar todas as
-#    skills que dependem da combinação (Code City, force-directed, dashboards).
-#  - "format" pode ser "iife" (compatível com <script src>) ou "esm" (precisa
-#    de importmap + <script type=module>). Hoje fixamos tudo em IIFE para que
-#    duplo clique no Windows funcione sem dependência de bundler.
-#  - "compatible_with" declara dependências entre libs. Use para detectar
-#    combinações inválidas (ex: OrbitControls de r158 não roda como IIFE).
-#  - "files[].url" é a primeira tentativa. Se ela falhar (HEAD != 200), o
-#    Publisher percorre "fallbacks" na ordem. Sempre prefira pelo menos 2
-#    CDNs por arquivo: unpkg + jsdelivr cobrem 99% das falhas observadas.
-#  - "local" é o caminho relativo dentro de _reversa_docs/. Os
-#    templates HTML referenciam exatamente esse caminho via <script src>.
-
-schema_version: 1
-
-libs:
-
-  three:
-    version: "0.147.0"
-    format: iife
-    notes: >
-      Travado em 0.147 porque é a última release que ainda publica OrbitControls
-      em formato IIFE (examples/js/controls/). A partir de 0.150 só existe a
-      versão ES module em examples/jsm/, que exige importmap. Migrar para 0.158+
-      com importmap é trabalho futuro e está documentado no Erro 3 do relatório
-      de campo (specs/erros_em_docs.md).
-    files:
-      - url: "https://unpkg.com/three@0.147.0/build/three.min.js"
-        local: "assets/vendor/three.min.js"
-        fallbacks:
-          - "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"
-          - "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.147.0/three.min.js"
-
-  orbit_controls:
-    version: "0.147.0"
-    format: iife
-    compatible_with: ["three@0.147.0"]
-    notes: >
-      Versão IIFE de OrbitControls, descontinuada a partir de three@0.150.
-      Mantida via raw.githubusercontent (mais estável que mirrors de CDN para
-      arquivos que não fazem parte do bundle oficial npm).
-    files:
-      - url: "https://raw.githubusercontent.com/mrdoob/three.js/r147/examples/js/controls/OrbitControls.js"
-        local: "assets/vendor/OrbitControls.js"
-        fallbacks:
-          - "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r147/examples/js/controls/OrbitControls.js"
-
-  d3:
-    version: "7.8.5"
-    format: iife
-    files:
-      - url: "https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js"
-        local: "assets/vendor/d3.v7.min.js"
-        fallbacks:
-          - "https://unpkg.com/d3@7.8.5/dist/d3.min.js"
-          - "https://d3js.org/d3.v7.min.js"
-
-  highcharts:
-    version: "11.4.8"
-    format: iife
-    notes: >
-      Core do Highcharts. Os módulos (treemap, sankey, etc) devem ser da MESMA
-      versão para não disparar warning de compat no console.
-    files:
-      - url: "https://code.highcharts.com/11.4.8/highcharts.js"
-        local: "assets/vendor/highcharts.js"
-        fallbacks:
-          - "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js"
-          - "https://unpkg.com/highcharts@11.4.8/highcharts.js"
-
-  highcharts_accessibility:
-    version: "11.4.8"
-    format: iife
-    compatible_with: ["highcharts@11.4.8"]
-    files:
-      - url: "https://code.highcharts.com/11.4.8/modules/accessibility.js"
-        local: "assets/vendor/highcharts-accessibility.js"
-        fallbacks:
-          - "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/accessibility.js"
-
-  highcharts_exporting:
-    version: "11.4.8"
-    format: iife
-    compatible_with: ["highcharts@11.4.8"]
-    files:
-      - url: "https://code.highcharts.com/11.4.8/modules/exporting.js"
-        local: "assets/vendor/highcharts-exporting.js"
-        fallbacks:
-          - "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/exporting.js"
-
-  highcharts_treemap:
-    version: "11.4.8"
-    format: iife
-    compatible_with: ["highcharts@11.4.8"]
-    files:
-      - url: "https://code.highcharts.com/11.4.8/modules/treemap.js"
-        local: "assets/vendor/highcharts-treemap.js"
-        fallbacks:
-          - "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/treemap.js"
-
-  highcharts_sankey:
-    version: "11.4.8"
-    format: iife
-    compatible_with: ["highcharts@11.4.8"]
-    files:
-      - url: "https://code.highcharts.com/11.4.8/modules/sankey.js"
-        local: "assets/vendor/highcharts-sankey.js"
-        fallbacks:
-          - "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/sankey.js"
-
-  highcharts_timeline:
-    version: "11.4.8"
-    format: iife
-    compatible_with: ["highcharts@11.4.8"]
-    notes: >
-      Usado pelo Analyst quando há chronicle.md para gerar timeline.html.
-    files:
-      - url: "https://code.highcharts.com/11.4.8/modules/timeline.js"
-        local: "assets/vendor/highcharts-timeline.js"
-        fallbacks:
-          - "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/timeline.js"
-
-# Combinações declaradamente inválidas. O Publisher rejeita estas combinações
-# se alguém tentar mudar via override.
-invalid_combinations:
-  - three: "0.158.0"
-    orbit_controls: "0.147.0"
-    reason: "OrbitControls IIFE foi removido em three@0.150+. Use three@0.147 com OrbitControls r147 ou migre tudo para ESM com importmap."
-  - three: "0.147.0"
-    orbit_controls: "0.158.0"
-    reason: "API de OrbitControls mudou na trilha ESM-only; r158 não roda como IIFE."
-
-# Tabela de uso: qual skill usa qual lib. Mantenha sincronizada quando
-# adicionar/remover skills ou libs. O Publisher usa isso para decidir o que
-# baixar mesmo quando uma página específica é regenerada isolada.
-usage:
-  reversa-arquitetura-3d: [three, orbit_controls]
-  reversa-especialista-d3: [d3]
-  reversa-highcharts-visualizer:
-    [highcharts, highcharts_accessibility, highcharts_exporting,
-     highcharts_treemap, highcharts_sankey, highcharts_timeline]
+{
+  "schema_version": 2,
+  "libs": {
+    "three": {
+      "version": "0.147.0",
+      "format": "iife",
+      "license": "MIT",
+      "requires": [],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+          "fallbacks": [
+            "https://unpkg.com/three@0.147.0/build/three.min.js"
+          ],
+          "local": "assets/vendor/three.min.js",
+          "sha256": "f34446bf875b5fb0dcd93819ffe1d9e182d46634ee855f5d904c6c4ac7cdbc95"
+        }
+      ]
+    },
+    "orbit_controls": {
+      "version": "0.147.0",
+      "format": "iife",
+      "license": "MIT",
+      "requires": [
+        "three"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
+          "fallbacks": [
+            "https://unpkg.com/three@0.147.0/examples/js/controls/OrbitControls.js"
+          ],
+          "local": "assets/vendor/OrbitControls.js",
+          "sha256": "b4c6e53f98538535b11fd6655627d47fb5877b3ad972568bff0a7026c4b6d5c4"
+        }
+      ]
+    },
+    "d3": {
+      "version": "7.8.5",
+      "format": "iife",
+      "license": "ISC",
+      "requires": [],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/d3@7.8.5/dist/d3.min.js",
+          "fallbacks": [
+            "https://unpkg.com/d3@7.8.5/dist/d3.min.js"
+          ],
+          "local": "assets/vendor/d3.v7.min.js",
+          "sha256": "d6b03aefc9f6c44c7bc78713679c78c295028fa914319119e5cc4b4954855b1c"
+        }
+      ]
+    },
+    "p5": {
+      "version": "1.9.0",
+      "format": "iife",
+      "license": "LGPL-2.1-only",
+      "requires": [],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/p5@1.9.0/lib/p5.min.js",
+          "fallbacks": [
+            "https://unpkg.com/p5@1.9.0/lib/p5.min.js"
+          ],
+          "local": "assets/vendor/p5.min.js",
+          "sha256": "726ac96626b93f5bcaff83a910b6c60d3a9728f063e0eb73b5d0819ffc356915"
+        }
+      ]
+    },
+    "highcharts": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/highcharts.js"
+          ],
+          "local": "assets/vendor/highcharts.js",
+          "sha256": "80cafa61d2c775dc8044bcada6f04a2fcafe60ce354faed979b0ce34cc18dded"
+        }
+      ]
+    },
+    "highcharts_more": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/highcharts-more.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/highcharts-more.js"
+          ],
+          "local": "assets/vendor/highcharts-more.js",
+          "sha256": "d3880146c3c14ef2e3c0c42cbf54b03f8e1082542010f77eba81b2a9f445ab2d"
+        }
+      ]
+    },
+    "highcharts_accessibility": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/accessibility.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/accessibility.js"
+          ],
+          "local": "assets/vendor/highcharts-accessibility.js",
+          "sha256": "90a4e8c42e0e6d1c9d344534484f7afb1eb981c83bf7a43f69fa7460fa521660"
+        }
+      ]
+    },
+    "highcharts_exporting": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/exporting.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/exporting.js"
+          ],
+          "local": "assets/vendor/highcharts-exporting.js",
+          "sha256": "1d021813b2266da54b5459a953b6af5557c1345391f59403bd06dec4e6d9de8e"
+        }
+      ]
+    },
+    "highcharts_export_data": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts",
+        "highcharts_exporting"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/export-data.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/export-data.js"
+          ],
+          "local": "assets/vendor/highcharts-export-data.js",
+          "sha256": "eb824da187957f8040bfd135668961ba030ab97003c4cbb4047ef09c4a8d602b"
+        }
+      ]
+    },
+    "highcharts_treemap": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/treemap.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/treemap.js"
+          ],
+          "local": "assets/vendor/highcharts-treemap.js",
+          "sha256": "a15844b567cacdcd2ec483a3ce6c31d6762b967575d6eca1319dcfd06ef4d8ec"
+        }
+      ]
+    },
+    "highcharts_sankey": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/sankey.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/sankey.js"
+          ],
+          "local": "assets/vendor/highcharts-sankey.js",
+          "sha256": "4750144950cc735e3fd4ca32a92a46769833b306a894f02ff977d3d62163cedb"
+        }
+      ]
+    },
+    "highcharts_timeline": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/timeline.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/timeline.js"
+          ],
+          "local": "assets/vendor/highcharts-timeline.js",
+          "sha256": "405176d86db2522b0b7379e8f019becd266fe9335e6657cce8af98e764205e41"
+        }
+      ]
+    },
+    "highcharts_heatmap": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/heatmap.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/heatmap.js"
+          ],
+          "local": "assets/vendor/highcharts-heatmap.js",
+          "sha256": "3da77862d3140bc679f826d56b59406cd98ed1bf818e7c624cee18a7070e74b9"
+        }
+      ]
+    },
+    "highcharts_sunburst": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts",
+        "highcharts_treemap"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/sunburst.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/sunburst.js"
+          ],
+          "local": "assets/vendor/highcharts-sunburst.js",
+          "sha256": "22ccbf74c014ef666286235ce37a3a544784fe96efbcc6bf681fe9fe877af0e9"
+        }
+      ]
+    },
+    "highcharts_no_data_to_display": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/no-data-to-display.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/no-data-to-display.js"
+          ],
+          "local": "assets/vendor/highcharts-no-data-to-display.js",
+          "sha256": "7d0e7f7c39f5d5ee0ca0069eb14eb79f867f8d2e2f6e34b1be35770444888b4f"
+        }
+      ]
+    },
+    "highcharts_boost": {
+      "version": "11.4.8",
+      "format": "iife",
+      "license": "https://www.highcharts.com/license",
+      "requires": [
+        "highcharts"
+      ],
+      "files": [
+        {
+          "url": "https://cdn.jsdelivr.net/npm/highcharts@11.4.8/modules/boost.js",
+          "fallbacks": [
+            "https://unpkg.com/highcharts@11.4.8/modules/boost.js"
+          ],
+          "local": "assets/vendor/highcharts-boost.js",
+          "sha256": "6991f64f11c332acbb506c7136f8982ce1329283f5aa3ca3ea6c3812df33d98c"
+        }
+      ]
+    }
+  },
+  "usage": {
+    "reversa-arquitetura-3d": [
+      "orbit_controls"
+    ],
+    "reversa-especialista-d3": [
+      "d3"
+    ],
+    "reversa-selo-generativo": [
+      "p5"
+    ],
+    "reversa-highcharts-visualizer": [
+      "highcharts_more",
+      "highcharts_accessibility",
+      "highcharts_exporting",
+      "highcharts_export_data",
+      "highcharts_treemap",
+      "highcharts_sankey",
+      "highcharts_timeline",
+      "highcharts_heatmap",
+      "highcharts_sunburst",
+      "highcharts_no_data_to_display",
+      "highcharts_boost"
+    ]
+  }
+}

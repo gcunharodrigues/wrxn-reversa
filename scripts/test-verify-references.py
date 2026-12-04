@@ -71,6 +71,24 @@ class ReferencesTest(unittest.TestCase):
         result = self.run_gate()
         self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
 
+    def test_catalog_parity(self):
+        canonical = "templates/migration/catalogs/paradigm_catalog.md"
+        installed = "agents/reversa-paradigm-advisor/references/paradigm-catalog.md"
+        self.put(canonical, "# Current catalog\n")
+        self.put(installed, "# Old catalog\n")
+        result = self.run_gate()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{installed}: expected an exact copy of {canonical}", result.stdout)
+        self.put(installed, "# Current catalog\n")
+        self.assertEqual(self.run_gate().returncode, 0)
+
+    def test_claude_definition_link_resolves_in_installed_layout(self):
+        path = "templates/impeccable-agents/claude-code/impeccable-reviewer.md"
+        self.put(path, "[Review](../skills/impeccable/reference/review.md)\n")
+        self.diagnose(f"{path}:1", "../skills/impeccable/reference/review.md", "a shipped Impeccable skill reference")
+        self.put("agents/impeccable/reference/review.md", "# Review\n")
+        self.assertEqual(self.run_gate().returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -67,9 +67,11 @@ Não exige Analyst ou Mapper como pré-requisito hard: o deck adapta-se às pág
 
 **Comando:** `/reversa-docs-publisher`
 
-Última peça do pipeline. Integra o trabalho dos três especialistas em um mini-site coerente com selo generativo único (via skill `reversa-selo-generativo`), injeta mini-selo retroativamente em cada página, faz auto-discovery de HTMLs auxiliares deixados por outros agentes do core Reversa (via meta tag `reversa-category`), valida links e roda um smoke test real (sobe `http.server`, busca cada página, procura padrões de erro) antes de declarar sucesso.
+O Publisher reúne as páginas dos especialistas, inclui o selo generativo e indexa HTMLs auxiliares pela meta tag `reversa-category`.
+Ele valida os links e verifica cada página em um navegador offline antes de relatar sucesso.
 
-É dono do **vendor bundle**: baixa Three.js, D3, Highcharts e módulos para `assets/vendor/` com base em `references/vendor-pins.yaml`, com retry de CDN. É isso que faz o mini-site funcionar via `file://` e offline.
+Verifica as bibliotecas fixadas em `assets/vendor/` antes da geração.
+Use a [preparação dos ativos offline](index.md#preparacao-dos-ativos-offline) para baixá-las separadamente.
 
 **Produz:** `index.html` (hero mais selo mais nav), `assets/js/data.js` (injeta `window.RV_DATA`), `assets/vendor/*` e telemetria final em `.state.json`.
 
@@ -102,4 +104,5 @@ Você quase nunca precisa chamar um agente isolado. `/reversa-docs` orquestra tu
 /reversa-docs-publisher          # regenera index mais selo mais nav, re-roda smoke test
 ```
 
-Cada agente avulso roda a Fase 0 do Publisher (vendor bundle) como preâmbulo quando `assets/vendor/` está vazio, então uma chamada single-agent ainda produz página funcional.
+Cada agente avulso verifica os ativos de que precisa.
+Se a validação falhar, ele informa o ativo ausente ou inválido e omite a página afetada.

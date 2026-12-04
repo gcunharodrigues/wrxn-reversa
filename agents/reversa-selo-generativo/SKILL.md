@@ -100,7 +100,7 @@ Estrutura do HTML resultante:
 <head>
     <meta charset="UTF-8">
     <title>Selo: <!-- PROJECT_NAME --></title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <script src="assets/vendor/p5.min.js"></script>
     <style>
         body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--seal-bg, #0a0a14); }
         #seal-container { display: block; }
@@ -127,8 +127,8 @@ Estrutura do HTML resultante:
 
 **Regras fundamentais**:
 
-1. **HTML standalone**: arquivo único, p5.js via CDN, nada externo.
-2. **p5.js 1.9.0+**: usar `https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js`.
+1. **HTML offline**: embutir código e configuração na página e manter `assets/vendor/p5.min.js` junto ao output, relativo ao HTML. Não fazer requisições remotas nem `fetch()` local.
+2. **p5.js 1.9.0**: usar o arquivo local preparado e validado pelo Publisher conforme `reversa-docs-publisher/references/vendor-pins.yaml`. Fora do Publisher, preparar o mesmo arquivo antes de gerar; não usar fallback remoto.
 3. **Seeded sempre**: `randomSeed(seedInt)` e `noiseSeed(seedInt)` no primeiro setup, antes de qualquer chamada a `random()` ou `noise()`.
 4. **Conversão de hash hex para int**: pegar primeiros 16 chars hex, converter via `parseInt(hex.slice(0, 16), 16)`.
 5. **Canvas quadrado**: tamanho default 800x800, mas parametrizável.
@@ -146,7 +146,7 @@ Em selos menores (<200px), aplicar simplificações automáticas:
 
 ### 6. Salvar e entregar
 
-Output é HTML standalone. O canvas pode ser exportado como PNG via botão (opcional) ou como SVG para uso em headers (recomendado para mini-selos: SVG escala perfeitamente).
+Output é HTML acompanhado do asset local preparado. O canvas pode ser exportado como PNG via botão (opcional) ou como SVG para uso em headers (recomendado para mini-selos: SVG escala perfeitamente).
 
 ```javascript
 function exportSVG() {

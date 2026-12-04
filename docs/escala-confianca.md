@@ -2,7 +2,7 @@
 
 One of the most important parts of Reversa is honesty. The system doesn't pretend to know what it doesn't know.
 
-Every statement generated in the specifications is marked with one of the three levels below. No exceptions.
+Specifications use the three confidence levels below.
 
 ---
 
@@ -13,6 +13,11 @@ Every statement generated in the specifications is marked with one of the three 
 | 🟢 | **CONFIRMED** | Extracted directly from code, with file and line as evidence. Can be cited. |
 | 🟡 | **INFERRED** | Deduced from patterns, naming, or context. Probably right, but might be wrong. |
 | 🔴 | **GAP** | Not determinable from code analysis. Requires human validation. |
+
+### Migration extension
+
+Migration artifacts can also use `⚠️ AMBÍGUO` when the evidence supports more than one interpretation.
+A human makes the decision and records it in `ambiguity_log.md`.
 
 ---
 

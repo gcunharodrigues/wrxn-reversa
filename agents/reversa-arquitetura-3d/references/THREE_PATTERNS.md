@@ -1,14 +1,19 @@
 # Padrões Three.js para Visualização de Arquitetura
 
-Referência rápida de setup, materiais e técnicas comuns a todos os modos da skill. Three.js v0.158+, ESM via CDN.
+Referência rápida de setup, materiais e técnicas comuns a todos os modos da skill. Three.js 0.147.0 e OrbitControls clássico, preparados localmente pelo Publisher.
 
 ---
 
 ## Setup base da cena
 
+Carregar os scripts clássicos nesta ordem, com caminhos relativos ao HTML gerado:
+
+```html
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vendor/OrbitControls.js"></script>
+```
+
 ```javascript
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js";
-import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/controls/OrbitControls.js";
 
 const container = document.getElementById("scene-container");
 const width = container.clientWidth;
@@ -33,7 +38,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 
 // Controles
-const controls = new OrbitControls(camera, renderer.domElement);
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 20;
@@ -70,10 +75,12 @@ scene.add(dir);
 function tick() {
     controls.update();
     renderer.render(scene, camera);
+    updateLabels(); // inclua a seção de labels abaixo quando necessário
     requestAnimationFrame(tick);
 }
-tick();
 ```
+
+Inicie `tick()` depois de criar a cena e, quando usados, os labels abaixo. Sem labels, omita `updateLabels()`.
 
 ## Handler de resize
 
@@ -112,31 +119,52 @@ if (instanced.instanceColor) instanced.instanceColor.needsUpdate = true;
 scene.add(instanced);
 ```
 
-## Labels em CSS2D (legíveis sempre)
+## Labels HTML projetados
+
+Este exemplo usa o `container`, `renderer`, `scene` e `camera` do setup acima. Coloque o overlay sobre o canvas e chame `updateLabels()` a cada frame, inclusive durante o tour. As coordenadas usam o retângulo real do canvas, mesmo após resize; pontos fora do volume da câmera ficam ocultos.
 
 ```javascript
-import { CSS2DRenderer, CSS2DObject } from "https://cdn.jsdelivr.net/npm/three@0.158.0/examples/jsm/renderers/CSS2DRenderer.js";
+container.style.position = "relative";
+const labelLayer = document.createElement("div");
+Object.assign(labelLayer.style, {
+    position: "absolute", inset: "0", pointerEvents: "none", overflow: "hidden"
+});
+container.appendChild(labelLayer);
+const labels = [];
+const worldPosition = new THREE.Vector3();
+const projected = new THREE.Vector3();
 
-const labelRenderer = new CSS2DRenderer();
-labelRenderer.setSize(width, height);
-labelRenderer.domElement.style.position = "absolute";
-labelRenderer.domElement.style.top = "0";
-labelRenderer.domElement.style.pointerEvents = "none";
-container.appendChild(labelRenderer.domElement);
+function addLabel(text, object, maxDistance = 200) {
+    const element = document.createElement("div");
+    element.className = "label-3d";
+    element.textContent = text;
+    Object.assign(element.style, { position: "absolute", transform: "translate(-50%, -50%)" });
+    labelLayer.appendChild(element);
+    labels.push({ element, object, maxDistance });
+}
 
-function addLabel(text, position) {
-    const div = document.createElement("div");
-    div.className = "label-3d";
-    div.textContent = text;
-    const label = new CSS2DObject(div);
-    label.position.copy(position);
-    return label;
+function updateLabels() {
+    scene.updateMatrixWorld();
+    camera.updateMatrixWorld();
+    const canvasRect = renderer.domElement.getBoundingClientRect();
+    const layerRect = labelLayer.getBoundingClientRect();
+    for (const { element, object, maxDistance } of labels) {
+        object.getWorldPosition(worldPosition);
+        projected.copy(worldPosition).project(camera);
+        const visible = worldPosition.distanceTo(camera.position) < maxDistance &&
+            projected.x >= -1 && projected.x <= 1 &&
+            projected.y >= -1 && projected.y <= 1 &&
+            projected.z >= -1 && projected.z <= 1;
+        element.style.display = visible ? "" : "none";
+        if (visible) {
+            element.style.left = `${canvasRect.left - layerRect.left + (projected.x + 1) * canvasRect.width / 2}px`;
+            element.style.top = `${canvasRect.top - layerRect.top + (1 - projected.y) * canvasRect.height / 2}px`;
+        }
+    }
 }
 ```
 
-No `tick()`, chamar `labelRenderer.render(scene, camera)` junto com o renderer principal.
-
-**Regra**: mostrar labels apenas quando o nó está próximo da câmera (distância < threshold) ou em hover, para evitar poluição.
+Associe cada label a um objeto da cena com `addLabel("Nome", objeto)`. A distância limita a poluição visual; para hover, controle a visibilidade conforme a seleção.
 
 ## Raycaster para hover e clique
 
@@ -217,5 +245,5 @@ function clearScene() {
 | BoxGeometry independentes | 200 | Migrar para InstancedMesh |
 | InstancedMesh de cubos | 5.000 | Aplicar agrupamento por pasta |
 | Linhas (LineSegments) | 10.000 segmentos | Usar Line2 (fat lines) ou agrupar |
-| Sprites/labels CSS2D | 100 visíveis | Mostrar só sob hover ou proximidade |
+| Sprites/labels HTML | 100 visíveis | Mostrar só sob hover ou proximidade |
 | Polígonos texturizados | 50.000 tris | Reduzir LOD ou desativar sombras |

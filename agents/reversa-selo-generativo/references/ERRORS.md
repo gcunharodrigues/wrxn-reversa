@@ -4,30 +4,24 @@ Cenários comuns na skill `selo-generativo` e como tratá-los.
 
 ---
 
-## ERR-01: p5.js indisponível (CDN inacessível)
+## ERR-01: p5.js local indisponível
 
-**Causa**: usuário offline na primeira execução, ou CDN bloqueado.
+**Causa**: `assets/vendor/p5.min.js` está ausente, foi alterado ou não acompanha o HTML.
 
-**Detecção**: variável `p5` global não definida após o `<script>` do CDN.
+**Detecção e tratamento**: antes da geração, o Publisher valida o arquivo e seu hash no registro de pins. Se estiver ausente ou divergente, registrar `vendorMissing`, informar o caminho e orientar a executar a fase conectada de preparação de assets do Publisher. Não marcar a página como renderizada. Após preparar e validar, gerar offline, sem CDN ou recarga online.
 
-**Tratamento**:
+Como diagnóstico adicional ao abrir um HTML já distribuído:
 
 ```javascript
-window.addEventListener("load", () => {
-    if (typeof p5 === "undefined") {
-        document.getElementById("seal-container").innerHTML = `
-            <div class="seal-fallback" style="width: ${SIZE}px; height: ${SIZE}px;
-                 background: ${palette.bg}; display: flex; align-items: center;
-                 justify-content: center; border-radius: 50%; color: ${palette.fg};">
-                <span>Selo indisponível</span>
-            </div>`;
-        return;
-    }
-    // setup normal aqui
-});
+if (typeof p5 === "undefined") {
+    const panel = document.getElementById("seal-container");
+    panel.textContent = "Selo indisponível: assets/vendor/p5.min.js. Prepare os assets pelo Publisher e gere novamente.";
+} else {
+    startSeal();
+}
 ```
 
-Fallback: SVG mínimo (círculo + cor de fundo da paleta) inline, sem dependência de p5.
+O diagnóstico pode acompanhar um SVG mínimo inline, sem dependência de p5; não deve ocultar a falta do asset.
 
 ---
 

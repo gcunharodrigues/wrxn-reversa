@@ -133,11 +133,11 @@ Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo
 
 ### 5. Execução sequencial dos 4 agentes
 
-**Fase 0 (vendor bundle), antes do Mapper**: execute o Passo 0 de `reversa-docs-publisher/SKILL.md` na pasta irmã e leia `reversa-docs-publisher/references/vendor-pins.yaml` para popular `assets/vendor/`.
-As páginas usam essas bibliotecas locais quando abertas pelo usuário.
+**Fase 0 (ativos locais), antes do Mapper**: execute a validação offline do Passo 0 de `reversa-docs-publisher/SKILL.md`.
+Não baixe arquivos nesta fase.
 Resolva `templates/documentation/` a partir da fonte do Reversa ou do pacote npm extraído, não da raiz do projeto instalado.
 
-Em modo isolado (usuário chamou `/reversa-docs-mapper` sem orquestrador), o agente isolado deve executar o mesmo Passo 0 do Publisher como preâmbulo do próprio processo, se `assets/vendor/` estiver vazio.
+Em modo isolado, o agente valida os pins das páginas que vai gerar, mesmo quando `assets/vendor/` já existe.
 
 Depois do vendor bundle, execute em sequência **Mapper → Analyst → Storyteller → Publisher**.
 
@@ -171,7 +171,7 @@ Se o usuário digitar `cancelar`, grave o estado atual em `_reversa_docs/.state.
 > Smoke test: [verde / FALHOU: lista de páginas com problema]
 >
 > Como abrir:
-> - **Duplo clique funciona**: o Publisher embedou dados em `assets/js/data.js` e baixou Three.js, D3 e Highcharts em `assets/vendor/`. Não precisa de servidor para abrir.
+> - **Duplo clique funciona** nas páginas verificadas: dados em `assets/js/data.js` e ativos locais em `assets/vendor/`.
 >   - Windows: `start _reversa_docs/index.html`
 >   - macOS: `open _reversa_docs/index.html`
 >   - Linux: `xdg-open _reversa_docs/index.html`
@@ -212,7 +212,7 @@ Ao final do pipeline (sucesso ou falha parcial), grave em `_reversa_docs/.state.
 - `pagesGenerated` (array)
 - `pagesOmitted` (array de `{page, reason}`)
 - `auxiliaryHtmlsDiscovered` (int)
-- `cdnFallbackUsed` (boolean)
+- `vendorMissing` (array de `{asset, reason}`)
 
 Nenhuma coleta remota. Tudo fica no projeto do usuário.
 
@@ -234,9 +234,10 @@ Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da et
 Essas invariantes valem para Mapper, Analyst, Storyteller e Publisher. O Publisher é o guardião final, mas qualquer agente que violar quebra a invariante:
 
 1. **Funciona via `file://`**: usuário abre `index.html` com duplo clique e tudo funciona. Nenhuma página faz `fetch()` para arquivos locais (CORS bloqueia origin `null`). Dados vêm de `window.RV_DATA.<chave>`, injetado pelo `assets/js/data.js` que o Publisher gera no passo 3.
-2. **Funciona offline**: nenhuma página tem `<script src="https://...">` para CDN. O Publisher baixa as bibliotecas em `assets/vendor/` conforme `reversa-docs-publisher/references/vendor-pins.yaml`.
+2. **Funciona offline**: as páginas referenciam apenas os ativos locais verificados em `assets/vendor/`.
 3. **Nav reflete `pagesGenerated`**: o `<!-- NAV_LINKS -->` do `viewer.html` é preenchido pelo Publisher no passo 4, lendo `.state.json.pagesGenerated`. Páginas omitidas não aparecem no nav. Mapper, Analyst e Storyteller **deixam o marcador como está**, sem preencher hardcoded.
-4. **Smoke test no Publisher**: o Publisher faz teste real de carregamento (http.server + GET + grep de padrões de erro) antes de declarar sucesso. Falha aparece em destaque no resumo final.
+4. **Smoke test no Publisher**: abra as páginas via `file://` no navegador com requisições externas bloqueadas.
+   Registre falhas no resumo final.
 5. **Scripts Python emitidos sempre começam com preâmbulo de encoding** para evitar `UnicodeEncodeError` em Windows com Python 3.12+ default cp1252:
 
    ```python

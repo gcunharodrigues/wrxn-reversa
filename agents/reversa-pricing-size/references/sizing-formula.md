@@ -135,7 +135,7 @@ complexity_class = L
 size_score = 60
 ```
 
-### Exemplo 3: feature grande (XL)
+### Exemplo 3: feature grande sem ajuste de risco (L)
 
 ```
 tasks.total = 12

@@ -2,6 +2,11 @@
 
 Referência completa dos 40+ tipos de gráfico com orientação de uso e exemplos de opções.
 
+Os exemplos são opções, não páginas completas. Use somente os assets locais pinados
+listados em `SKILL.md`, após preparação e validação pelo Publisher. Tipos que dependem
+de módulos não pinados estão indisponíveis offline até que sejam pinados; não troque
+silenciosamente o gráfico solicitado.
+
 ---
 
 ## 1. Line & Spline
@@ -37,6 +42,8 @@ Referência completa dos 40+ tipos de gráfico com orientação de uso e exemplo
 
 **Variantes:** `area`, `areaspline`, `arearange`, `areasplinerange`
 
+`arearange` e `areasplinerange` requerem `assets/vendor/highcharts-more.js`.
+
 ```javascript
 {
     chart: { type: 'areaspline' },
@@ -68,6 +75,8 @@ plotOptions: {
 **Quando usar:** Comparação entre categorias discretas. Column = vertical, Bar = horizontal.
 
 **Variantes:** `column`, `bar`, `columnrange`, `columnpyramid`
+
+`columnrange` requer `assets/vendor/highcharts-more.js`; `columnpyramid` está indisponível offline até seu módulo ser pinado.
 
 ```javascript
 {
@@ -153,7 +162,7 @@ plotOptions: {
 
 **Quando usar:** Correlação entre duas variáveis (scatter), três variáveis (bubble).
 
-**Requer:** `highcharts-more.js` para bubble.
+**Requer:** `assets/vendor/highcharts-more.js` para bubble; scatter usa o core.
 
 ```javascript
 // Scatter
@@ -175,7 +184,7 @@ plotOptions: {
 
 **Quando usar:** Matriz de valores, padrões em duas dimensões, calendários de atividade.
 
-**Requer:** `modules/heatmap.js`
+**Requer:** `assets/vendor/highcharts-heatmap.js` após o core.
 
 ```javascript
 {
@@ -199,7 +208,7 @@ plotOptions: {
 
 **Quando usar:** Hierarquias, proporção dentro de categorias, orçamentos.
 
-**Requer:** `modules/treemap.js`, `modules/sunburst.js`
+**Requer:** `assets/vendor/highcharts-treemap.js`; para sunburst, carregue também `assets/vendor/highcharts-sunburst.js` depois de treemap.
 
 ```javascript
 // Treemap
@@ -234,7 +243,7 @@ plotOptions: {
 
 **Quando usar:** KPIs, progresso, indicadores de status, velocímetros.
 
-**Requer:** `highcharts-more.js`, `modules/solid-gauge.js`
+**Disponibilidade:** gauge requer `assets/vendor/highcharts-more.js`. Solid gauge está indisponível offline até `solid-gauge` ser pinado; o exemplo abaixo não deve ser usado antes disso.
 
 ```javascript
 // Solid Gauge (estilo moderno)
@@ -261,7 +270,7 @@ plotOptions: {
 
 **Quando usar:** Fluxos, transferências, relações entre entidades.
 
-**Requer:** `modules/sankey.js`, `modules/dependency-wheel.js`
+**Disponibilidade:** sankey requer `assets/vendor/highcharts-sankey.js`. Dependency wheel está indisponível offline até seu módulo ser pinado.
 
 ```javascript
 // Sankey
@@ -283,7 +292,7 @@ plotOptions: {
 
 **Quando usar:** Funis de conversão, processos sequenciais com perda.
 
-**Requer:** `modules/funnel.js`
+**Indisponível offline:** requer `funnel`, ainda não pinado.
 
 ```javascript
 {
@@ -304,7 +313,7 @@ plotOptions: {
 
 **Quando usar:** Frequência de palavras, tags, termos populares.
 
-**Requer:** `modules/wordcloud.js`
+**Indisponível offline:** requer `wordcloud`, ainda não pinado.
 
 ```javascript
 {
@@ -325,7 +334,7 @@ plotOptions: {
 
 **Quando usar:** Relações entre entidades, grafos, redes sociais.
 
-**Requer:** `modules/networkgraph.js`
+**Indisponível offline:** requer `networkgraph`, ainda não pinado.
 
 ```javascript
 {
@@ -348,7 +357,7 @@ plotOptions: {
 
 **Quando usar:** Distribuição estatística, quartis, outliers.
 
-**Requer:** `highcharts-more.js`, `modules/histogram-bellcurve.js`
+**Disponibilidade:** box plot requer `assets/vendor/highcharts-more.js`. Histogram e bell curve estão indisponíveis offline até `histogram-bellcurve` ser pinado.
 
 ```javascript
 // Box Plot
@@ -369,7 +378,7 @@ plotOptions: {
 
 **Quando usar:** Dados financeiros, séries temporais com range selector, navigator.
 
-**Requer:** `stock/highstock.js` (substitui highcharts.js)
+**Indisponível offline:** requer Highstock, ainda não pinado.
 
 ```javascript
 Highcharts.stockChart('container', {
@@ -388,7 +397,7 @@ Highcharts.stockChart('container', {
 
 **Quando usar:** Dados geográficos, mapas coropléticos.
 
-**Requer:** `maps/highmaps.js` (substitui highcharts.js) + mapa GeoJSON
+**Indisponível offline:** requer Highmaps, ainda não pinado, e mapa GeoJSON local.
 
 ---
 
@@ -396,19 +405,19 @@ Highcharts.stockChart('container', {
 
 **Quando usar:** Planejamento, cronogramas, gestão de projetos.
 
-**Requer:** `gantt/highcharts-gantt.js` (substitui highcharts.js)
+**Indisponível offline:** requer Highcharts Gantt, ainda não pinado.
 
 ---
 
 ## 17. Outros Tipos
 
-- **Lollipop**: `modules/lollipop.js` — barras com dot no final
-- **Dumbbell**: `modules/dumbbell.js` — antes/depois, range entre dois pontos
-- **Timeline**: `modules/timeline.js` — eventos ao longo do tempo
-- **Venn**: `modules/venn.js` — diagramas de Venn
-- **Waterfall**: tipo `waterfall` — decomposição de valores
-- **Polar / Spider**: usando `chart: { polar: true }` — comparação multidimensional
-- **3D Charts**: usando `highcharts-3d.js` — versões 3D de column, pie, scatter
+- **Lollipop**: indisponível offline até `lollipop` ser pinado.
+- **Dumbbell**: indisponível offline até `dumbbell` e suas dependências serem pinados.
+- **Timeline**: `assets/vendor/highcharts-timeline.js` — eventos ao longo do tempo.
+- **Venn**: indisponível offline até `venn` ser pinado.
+- **Waterfall**: indisponível offline até `waterfall` ser pinado.
+- **Polar / Spider**: requer `assets/vendor/highcharts-more.js`.
+- **3D Charts**: indisponível offline até `highcharts-3d` ser pinado.
 
 ---
 
@@ -429,7 +438,7 @@ Highcharts.stockChart('container', {
 
 ## Drilldown
 
-**Requer:** `modules/drilldown.js`
+**Indisponível offline:** requer `drilldown`, ainda não pinado.
 
 ```javascript
 {

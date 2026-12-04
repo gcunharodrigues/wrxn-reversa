@@ -38,13 +38,13 @@ Primeiro agente do pipeline `/reversa-docs`. Pode ser invocado isolado para rege
 - `_reversa_docs/assets/data/modules.json`
 - `_reversa_docs/assets/data/deps.json`
 
-Schemas formais em `specs/reversa-docs/design.md`, seção "JSONs intermediários em assets/data/".
+Os extratores instalados mantêm `schemaVersion: 1`. Arestas usam `{source, target}` e `cycles` contém grupos de IDs.
 
 ## Antes de começar
 
 1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
 2. Leia `_reversa_docs/.config.json`. Se não existir, conduza a entrevista mínima.
-3. Verifique `templates/documentation/scripts/extract_modules.py` e `extract_deps.py` acessíveis.
+3. Resolva `scripts/extract_modules.py` e `scripts/extract_deps.py` a partir da pasta desta skill instalada.
 
 ## Entrevista mínima (apenas isolado e sem .config.json)
 
@@ -68,21 +68,9 @@ Cria `.config.json` mínimo com apenas `interview.visualStyle` preenchido.
 
 Leia `references/extraction-policy.md` para a política de cache. Resumo:
 
-- Se `assets/data/modules.json` existe e é mais recente que `mtime` máximo do código fonte, **reuse**.
-- Senão, invoque:
-  ```
-  python templates/documentation/scripts/extract_modules.py \
-      --root . \
-      --out _reversa_docs/assets/data/modules.json
-  ```
-- Mesmo para `deps.json`:
-  ```
-  python templates/documentation/scripts/extract_deps.py \
-      --modules _reversa_docs/assets/data/modules.json \
-      --out _reversa_docs/assets/data/deps.json
-  ```
-
-Se Python não estiver disponível, gere os JSONs lendo o código fonte direto via Glob + Read e aplique a mesma estrutura definida nos schemas.
+Use a política de cache antes de executar os extratores em `scripts/` nesta pasta instalada.
+Em caso de erro ou formato não suportado, siga a regra de omissão da referência.
+Não use um arquivo anterior como se fosse resultado desta execução.
 
 ### 2. Gerar `arquitetura.html` (Code City 3D)
 
@@ -96,7 +84,9 @@ Se Python não estiver disponível, gere os JSONs lendo o código fonte direto v
    - Preencha marcadores: `<!-- TITLE -->` = "Arquitetura 3D", `<!-- PAGE_ID -->` = "arquitetura", `<!-- REVERSA_CATEGORY -->` = "diagram", `<!-- REVERSA_PRODUCER_AGENT -->` = "reversa-docs-mapper", `<!-- REVERSA_TEMPLATE -->` = "arquitetura", `<!-- VISUAL_STYLE -->` = (valor do config), `<!-- GENERATED_AT -->` = ISO-8601 atual.
    - **Deixe `<!-- NAV_LINKS -->` como está**. O Publisher backpatcha no final lendo `pagesGenerated`.
    - Coloque o `<canvas>` e o `<script>` Three.js dentro de `<!-- PAYLOAD -->`.
-   - Coloque `<script src="assets/vendor/three.min.js"></script>` + `<script src="assets/vendor/OrbitControls.js"></script>` em `<!-- HEAD_EXTRAS -->`. Essas libs são baixadas pela Fase 0 do orquestrador `/reversa-docs` (que executa o Passo 0 do Publisher antes do Mapper rodar). Em modo isolado, este agente executa o mesmo procedimento se `assets/vendor/` estiver vazio. Se rede falhar e libs ficarem ausentes, registre em `.state.json.vendorMissing` e gere placeholder de aviso em vez da página.
+   - Coloque `<script src="assets/vendor/three.min.js"></script>` e `<script src="assets/vendor/OrbitControls.js"></script>` em `<!-- HEAD_EXTRAS -->`.
+   - Em modo isolado, valide os pins pelo Passo 0 do Publisher, sem downloads.
+   - Se a validação falhar, registre o ativo em `vendorMissing` e a página em `pagesOmitted`.
    - **NUNCA** use `fetch("assets/data/modules.json")`. O script inline lê `window.RV_DATA.modules` e `window.RV_DATA.deps` (injetado pelo `assets/js/data.js` que o Publisher gera). Páginas com `fetch()` local quebram quando o usuário abre via `file://` (CORS).
    - Use o template `templates/documentation/pages/arquitetura.html.tpl` como referência de estrutura do PAYLOAD.
 4. Adicione sidebar com `data-param` controlando: escala vertical, intensidade da luz, paleta. Use o helper `templates/documentation/assets/js/sidebar.js` (já incluso pelo viewer).
@@ -106,9 +96,10 @@ Se Python não estiver disponível, gere os JSONs lendo o código fonte direto v
 
 1. Carregue `modules.json` e `deps.json`.
 2. Invoque a skill `especialista-d3` em modo `force-directed` passando os mesmos dados.
-3. Aplique o chassis `viewer.html` igual ao anterior, usando `templates/documentation/pages/modulos.html.tpl` como guia. Em `<!-- HEAD_EXTRAS -->` use `<script src="assets/vendor/d3.v7.min.js"></script>` (Publisher baixa via `vendor-pins.yaml`, d3@7.8.5).
+3. Aplique o chassis `viewer.html` e use `templates/documentation/pages/modulos.html.tpl` como guia.
+   Em `<!-- HEAD_EXTRAS -->`, use o pin D3 validado: `<script src="assets/vendor/d3.v7.min.js"></script>`.
 4. **NUNCA** use `fetch("assets/data/modules.json")` no script da página. Leia `window.RV_DATA.modules` e `window.RV_DATA.deps`. Em modo standalone (Mapper invocado sozinho sem Publisher), embed os JSONs via `<script id="data" type="application/json">{...}</script>`.
-5. Highlight em vermelho para nós que aparecem em `deps.json.cycles`.
+5. Destaque em vermelho os IDs que pertencem a algum grupo de `deps.json.cycles`.
 6. Sidebar com filtros: linguagem, tipo, força de repulsão, distância mínima.
 7. Salve em `_reversa_docs/modulos.html`.
 

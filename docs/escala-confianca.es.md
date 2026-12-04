@@ -2,7 +2,7 @@
 
 Una de las partes más importantes de Reversa es la honestidad. El sistema no finge saber lo que no sabe.
 
-Cada afirmación generada en las especificaciones se marca con uno de los tres niveles. Sin excepciones.
+Las especificaciones usan los tres niveles de confianza siguientes.
 
 ---
 
@@ -13,6 +13,11 @@ Cada afirmación generada en las especificaciones se marca con uno de los tres n
 | 🟢 | **CONFIRMADO** | Extraído directamente del código, con archivo y línea como evidencia. Se puede citar. |
 | 🟡 | **INFERIDO** | Deducido de patrones, nomenclatura o contexto. Probablemente correcto, pero podría estar equivocado. |
 | 🔴 | **BRECHA** | No determinable por el análisis del código. Requiere validación humana. |
+
+### Extensión para migración
+
+Los artefactos de migración también pueden usar `⚠️ AMBÍGUO` cuando la evidencia admite más de una interpretación.
+Una persona toma la decisión y la registra en `ambiguity_log.md`.
 
 ---
 

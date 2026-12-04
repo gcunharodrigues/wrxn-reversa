@@ -14,8 +14,8 @@ metadata:
 
 # Highcharts Visualizer
 
-Cria visualizações de dados profissionais usando Highcharts.js. Gera sempre **HTML standalone**
-(arquivo único, self-contained) com gráficos interativos, animados, responsivos e acessíveis.
+Cria visualizações interativas com HTML e dados incorporados, acompanhados dos arquivos
+locais em `assets/vendor/` relativos a cada página gerada.
 
 ## Fluxo de Trabalho
 
@@ -62,6 +62,8 @@ com orientação de quando usar cada um.
 | Projeto / planejamento | gantt chart |
 | Funil / conversão | funnel, pyramid |
 
+Tipos que exigem módulos não pinados estão indisponíveis offline; consulte a disponibilidade no catálogo antes de sugeri-los.
+
 Se o usuário não especificou o tipo, sugerir 2-3 opções que melhor representam os dados.
 
 ### 4. Gerar o Código
@@ -70,39 +72,32 @@ Consultar `references/HIGHCHARTS_PATTERNS.md` para padrões de código testados.
 
 **Regras fundamentais:**
 
-1. **HTML standalone**: arquivo único `.html`. Quando rodada pelo Time Reversa Docs, Highcharts vem de `assets/vendor/` (baixado pelo Publisher via `vendor-pins.yaml`). Quando rodada isoladamente, aceita CDN como fallback mas o caminho preferido é local.
-2. **Versão pinada**: `highcharts@11.4.8`. Core e módulos precisam ser da mesma versão.
-3. **Módulos por demanda**: só incluir scripts extras quando necessário (ver tabela de módulos).
-4. **Accessibility sempre**: sempre incluir `assets/vendor/highcharts-accessibility.js`.
-5. **Exporting sempre**: sempre incluir `assets/vendor/highcharts-exporting.js`.
-6. **Responsivo**: o gráfico deve se adaptar ao container/viewport.
-7. **Tema consistente**: aplicar cores coesas e tipografia profissional.
-8. **Animação**: habilitar animações de entrada e transições suaves.
-9. **Tooltips ricos**: tooltips formatados, com unidades e contexto.
-10. **Dados grandes**: para >10K pontos, incluir `modules/boost.js` (precisa entrar no `vendor-pins.yaml`).
-11. **Sem `fetch()` para arquivos locais**: dados vêm de `window.RV_DATA.metrics` (ou `window.RV_DATA.timeline`), carregado por `assets/js/data.js`.
+1. **Assets locais**: preparar os arquivos pelo Publisher enquanto houver conexão e validar os bytes contra `vendor-pins.yaml` antes de gerar. Nunca usar CDN ou fontes remotas na página, inclusive fora do Docs.
+2. **Versão pinada**: `highcharts@11.4.8`; core e módulos devem ter a mesma versão e acompanhar a saída ao movê-la.
+3. **Ordem**: carregar core primeiro, dependências antes dos módulos dependentes, accessibility após os módulos de gráfico e boost por último.
+4. **Exportação**: desabilitada por padrão. Não usar serviço remoto; apenas CSV/tabela de dados podem ser expostos após verificação local. Se habilitados, carregar exporting antes de export-data, restringir o menu a `downloadCSV` e `viewData` e definir `exporting.fallbackToExportServer: false`.
+5. **Responsividade, tema e tooltips**: adaptar ao viewport e apresentar dados com contexto.
+6. **Dados grandes**: para >10K pontos, considerar o módulo boost local.
+7. **Sem `fetch()` local**: páginas Docs usam `window.RV_DATA.metrics` ou `window.RV_DATA.timeline`, carregado por `assets/js/data.js`.
 
-**Módulos necessários por tipo de gráfico (preferência: caminho local em `assets/vendor/`):**
+**Arquivos pinados** (caminhos relativos à página HTML):
 
-| Recurso | Local (quando rodado pelo time Docs) | Fallback CDN |
-|---------|--------------------------------------|--------------|
-| Core (obrigatório) | `assets/vendor/highcharts.js` | `https://code.highcharts.com/11.4.8/highcharts.js` |
-| Accessibility (obrigatório) | `assets/vendor/highcharts-accessibility.js` | `.../11.4.8/modules/accessibility.js` |
-| Exporting (obrigatório) | `assets/vendor/highcharts-exporting.js` | `.../11.4.8/modules/exporting.js` |
-| Treemap | `assets/vendor/highcharts-treemap.js` | `.../11.4.8/modules/treemap.js` |
-| Sankey | `assets/vendor/highcharts-sankey.js` | `.../11.4.8/modules/sankey.js` |
-| Timeline | `assets/vendor/highcharts-timeline.js` | `.../11.4.8/modules/timeline.js` |
-| Outros (Sunburst, Heatmap, Funnel, etc) | adicionar em `vendor-pins.yaml` antes de usar | `.../11.4.8/modules/<modulo>.js` |
-| Stock (candlestick, OHLC) | adicionar em `vendor-pins.yaml` antes de usar | `.../stock/11.4.8/highstock.js` |
-| Maps | adicionar em `vendor-pins.yaml` antes de usar | `.../maps/11.4.8/highmaps.js` |
-| Gantt | adicionar em `vendor-pins.yaml` antes de usar | `.../gantt/11.4.8/highcharts-gantt.js` |
+| Recurso | Arquivo |
+|---------|---------|
+| Core | `assets/vendor/highcharts.js` |
+| Highcharts More | `assets/vendor/highcharts-more.js` |
+| Accessibility | `assets/vendor/highcharts-accessibility.js` |
+| Exporting / dados | `assets/vendor/highcharts-exporting.js`, `assets/vendor/highcharts-export-data.js` |
+| Treemap / Sunburst | `assets/vendor/highcharts-treemap.js`, `assets/vendor/highcharts-sunburst.js` |
+| Sankey / Timeline | `assets/vendor/highcharts-sankey.js`, `assets/vendor/highcharts-timeline.js` |
+| Heatmap | `assets/vendor/highcharts-heatmap.js` |
+| Mensagem sem dados | `assets/vendor/highcharts-no-data-to-display.js` |
+| Boost | `assets/vendor/highcharts-boost.js` |
 
-> Se uma página precisa de módulo que **ainda não está** em `vendor-pins.yaml`, o caminho correto é:
-> 1. Pedir ao Publisher que adicione o pin (commit nessa skill ou abrir issue), com URL primária + fallbacks.
-> 2. Só depois usar o módulo.
-> Apontar diretamente para CDN nas páginas finais é ruptura da invariante "funciona via `file://` sem internet".
-
-Todos os CDNs (fallback) no formato: `https://code.highcharts.com/11.4.8/{path}`.
+Sunburst requer treemap antes dele. Os demais módulos e produtos como Stock, Maps e Gantt
+estão indisponíveis offline até serem pinados; nunca substitua silenciosamente o tipo solicitado.
+Se faltar um arquivo ou o hash divergir, informe seu caminho e peça a preparação ao Publisher;
+não declare a página renderizada nem tente buscar arquivos durante a geração.
 
 ### 5. Salvar e Entregar
 

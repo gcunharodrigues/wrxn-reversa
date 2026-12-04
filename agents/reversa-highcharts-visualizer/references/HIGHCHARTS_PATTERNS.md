@@ -6,6 +6,10 @@ Referência de padrões de código testados para gerar gráficos Highcharts prof
 
 ## Template HTML Completo
 
+Prepare e valide os assets pinados antes da geração. Este exemplo usa caminhos relativos ao
+HTML e pode ser aberto via `file://` com `assets/vendor/` ao seu lado. Exportação fica
+desabilitada até CSV e tabela serem verificados localmente; não há serviço remoto.
+
 ```html
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -14,12 +18,9 @@ Referência de padrões de código testados para gerar gráficos Highcharts prof
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>[Título do Gráfico]</title>
     
-    <!-- Highcharts Core (obrigatório) -->
-    <script src="https://code.highcharts.com/highcharts.js"></script>
-    <!-- Módulos extras conforme necessidade (ver tabela no SKILL.md) -->
-    <script src="https://code.highcharts.com/modules/exporting.js"></script>
-    <script src="https://code.highcharts.com/modules/export-data.js"></script>
-    <script src="https://code.highcharts.com/modules/accessibility.js"></script>
+    <!-- Core primeiro; accessibility após os módulos de gráfico usados -->
+    <script src="assets/vendor/highcharts.js"></script>
+    <script src="assets/vendor/highcharts-accessibility.js"></script>
     
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -56,7 +57,10 @@ Referência de padrões de código testados para gerar gráficos Highcharts prof
     <div id="container"></div>
     <script>
         Highcharts.chart('container', {
-            // Opções do gráfico aqui
+            title: { text: 'Métricas' },
+            xAxis: { categories: ['Jan', 'Fev', 'Mar'] },
+            series: [{ name: 'Total', data: [3, 5, 4] }],
+            exporting: { enabled: false, fallbackToExportServer: false }
         });
     </script>
 </body>
@@ -79,16 +83,8 @@ Highcharts.setOptions({
         thousandsSep: '.',
         loading: 'Carregando...',
         noData: 'Sem dados para exibir',
-        downloadPNG: 'Baixar como PNG',
-        downloadJPEG: 'Baixar como JPEG',
-        downloadPDF: 'Baixar como PDF',
-        downloadSVG: 'Baixar como SVG',
         downloadCSV: 'Baixar como CSV',
-        downloadXLS: 'Baixar como XLS',
         viewData: 'Ver tabela de dados',
-        printChart: 'Imprimir gráfico',
-        viewFullscreen: 'Tela cheia',
-        exitFullscreen: 'Sair da tela cheia',
         contextButtonTitle: 'Menu do gráfico'
     }
 });
@@ -285,7 +281,7 @@ responsive: {
 
 ```javascript
 // Para séries com >10.000 pontos
-// Incluir: <script src="https://code.highcharts.com/modules/boost.js"></script>
+// Incluir por último: <script src="assets/vendor/highcharts-boost.js"></script>
 {
     boost: { useGPUTranslations: true },
     series: [{

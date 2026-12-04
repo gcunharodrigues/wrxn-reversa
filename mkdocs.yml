@@ -97,7 +97,7 @@ plugins:
             Generated outputs: Saídas geradas
             Developing from specs: Desenvolvendo com as specs
             Migration: Migração
-            The 5 agents: Os 5 agentes
+            The 6 agents: Os 6 agentes
             Paradigm shift: Mudança de paradigma
             Strategies: Estratégias
             Brief schema: Schema do brief
@@ -159,7 +159,7 @@ plugins:
             Generated outputs: Salidas generadas
             Developing from specs: Desarrollando con las specs
             Migration: Migración
-            The 5 agents: Los 5 agentes
+            The 6 agents: Los 6 agentes
             Paradigm shift: Cambio de paradigma
             Strategies: Estrategias
             Brief schema: Schema del brief
@@ -233,7 +233,7 @@ nav:
       - The Forward agents: forward/agentes.md
     - Migration Agents:
       - Overview: migracao/index.md
-      - The 5 agents: migracao/agentes.md
+      - The 6 agents: migracao/agentes.md
       - Paradigm shift: migracao/paradigma.md
       - Strategies: migracao/estrategias.md
       - Brief schema: migracao/brief.md

@@ -45,14 +45,15 @@ Globals:
   [ ] 10. openapi/api-v1.yaml
   [ ] 11. traceability/code-spec-matrix.md
 
-Type CONTINUE to start.
+Type `CONTINUAR` to start.
 ```
 
 You approve (or adjust) the plan before any generation begins.
 
 ### 2. Generate one file at a time
 
-For each item: generates the file, saves it, reports what was completed and what comes next, and **stops**. You confirm "CONTINUE" before the next one. This allows you to review each spec before moving on.
+For each item, the Writer saves the file, reports what is complete and what comes next, then stops.
+Review the spec and type `CONTINUAR` before the next item.
 
 ### 3. Globals last
 

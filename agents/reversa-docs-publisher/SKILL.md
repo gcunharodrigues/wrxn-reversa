@@ -43,7 +43,7 @@ Quarto agente do pipeline `/reversa-docs`. Roda por último porque depende das p
 - `_reversa_docs/assets/img/seal.svg` (selo grande do hero)
 - `_reversa_docs/assets/img/seal-mini.svg` (mini-selo do header)
 - `_reversa_docs/assets/js/data.js` (todos os JSONs intermediários embedados em `window.RV_DATA`)
-- `_reversa_docs/assets/vendor/*` (Three.js, OrbitControls, D3, Highcharts e módulos, baixados localmente)
+- `_reversa_docs/assets/vendor/*` (ativos locais preparados explicitamente pelo usuário)
 - `_reversa_docs/.state.json` (atualizado com telemetria final, incluindo `smokeTestFailed`/`smokeTestErrors`)
 - Todas as páginas existentes têm `<!-- MINI_SEAL_SVG -->` substituído pelo mini-selo e `<!-- NAV_LINKS -->` substituído pelo menu derivado de `pagesGenerated`.
 
@@ -52,13 +52,13 @@ Quarto agente do pipeline `/reversa-docs`. Roda por último porque depende das p
 Estas invariantes valem para **todas** as páginas geradas pelo time Reversa Docs e o Publisher é responsável por verificá-las antes do resumo final:
 
 1. **Funciona via `file://`**: o usuário deve conseguir abrir `index.html` com duplo clique. Nenhuma página pode depender de `fetch()` para arquivos locais, porque navegadores modernos bloqueiam `fetch` com origin `null` (CORS). Dados são consumidos via `window.RV_DATA.<chave>` injetado pelo `assets/js/data.js`.
-2. **Funciona offline**: nenhum `<script src="https://...">` apontando para CDN. Todas as libs ficam em `assets/vendor/` baixadas pelo Publisher.
+2. **Funciona offline**: use somente ativos locais verificados em `assets/vendor/`.
 3. **Nav coerente**: o menu reflete apenas páginas que existem em `pagesGenerated`. Páginas omitidas não aparecem no nav (e podem opcionalmente ganhar um placeholder estático, ver passo 9).
-4. **Smoke test verde**: antes do resumo final, todas as páginas passam por um teste de carregamento real via `http.server` local (ver passo 10).
+4. **Smoke test em navegador**: abra as páginas geradas via `file://` com rede externa bloqueada (passo 9).
 
 ## Antes de começar
 
-1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
+1. Leia `.reversa/state.json` para `user_name`, `chat_language` e `doc_language`.
 2. Leia `_reversa_docs/.config.json` para seed, visualStyle, projectName.
 3. Liste páginas existentes em `_reversa_docs/` (excluindo `assets/`, `.config.json`, `.state.json`, `.logs/`, `.backup-*`).
 4. Leia `references/auxiliary_sources.yaml` nesta skill para configuração de varredura.
@@ -69,20 +69,23 @@ Pergunta única (estilo visual). Persiste em `_reversa_docs/.config.json` pelo h
 
 ## Processo
 
-### 0. Bundle vendor local (offline-first)
+### 0. Preparar ativos locais e validar antes de gerar
 
-Antes de qualquer página ser gerada ou validada, garanta que `assets/vendor/` está pronto.
+Resolva `scripts/vendor-assets.mjs` a partir da pasta desta skill instalada.
+O helper lê `references/vendor-pins.yaml`, que registra versão, origem, licença e SHA-256.
+Escolha os identificadores das skills ou dos pins usados nas páginas planejadas.
 
-1. Leia `references/vendor-pins.yaml` nesta skill para versões, formatos e fallbacks.
-2. Para cada entrada que ainda não está em `assets/vendor/<local>`:
-   - Tente a URL primária. Se falhar, percorra `fallbacks` na ordem.
-   - Antes de baixar, faça `HEAD` na URL. Se retornar 200, baixe; se retornar 404 ou erro de rede, vá para o próximo fallback.
-   - Se todos os fallbacks falharem, grave `vendorMissing` em `_reversa_docs/.state.json` pelo helper `write` do dono e siga, mas marque a página correspondente para placeholder de aviso "biblioteca indisponível, conecte-se à internet e rode novamente".
-   - Salve em `assets/vendor/<local>` com o mesmo nome esperado pelos templates.
-3. Se um fallback foi usado (não a URL primária), registre em `.state.json.cdnFallbackUsed = true` e detalhe `cdnFallbackDetails: [{lib, primary, used}]`.
-4. **Sem rede**: se nenhuma URL responde, o Publisher ainda assim segue. Páginas que dependem de vendor ausente recebem placeholder. O resumo final marca isso em vermelho.
+**Preparação explícita, com rede:** execute `node <helper> prepare _reversa_docs <skill-ou-pin>...` somente quando o usuário solicitar a preparação.
+Para baixar Highcharts, acrescente `--authorize-highcharts` depois que o usuário confirmar que tem a licença aplicável.
+Não inclua essas bibliotecas no pacote npm do Reversa.
 
-> Não use estas libs via CDN nas páginas finais. O Publisher reescreve `<!-- HEAD_EXTRAS -->` (e qualquer `<script src="https://...">` que tenha escapado em páginas pré-existentes) para apontar para `assets/vendor/<local>`.
+**Geração offline:** execute `node <helper> verify _reversa_docs <skill-ou-pin>...` antes de gerar.
+O comando `verify` não faz downloads.
+Registre as entradas retornadas em `vendorMissing` no estado do fluxo.
+Para cada página afetada, registre `{page, reason}` em `pagesOmitted` e não a inclua em `pagesGenerated`.
+Informe o caminho do ativo e o comando de preparação.
+Use caminhos relativos à página ao montar `HEAD_EXTRAS`.
+Não inclua fallback de CDN, fonte remota ou exportador remoto.
 
 ### 1. Gerar selo grande (`seal.svg`)
 
@@ -111,7 +114,7 @@ window.RV_DATA = {
   deps: { /* assets/data/deps.json */ },
   metrics: { /* assets/data/metrics.json */ },
   timeline: { /* assets/data/timeline.json */ },
-  glossary: { /* assets/data/glossary.json ou soul.json conforme produzido pelo Storyteller */ },
+  glossary: { /* assets/data/soul.json produzido pelo Storyteller */ },
   featuresIndex: { /* assets/data/features-index.json */ },
   sealSvg: "<svg ...>...</svg>",
   sealMiniSvg: "<svg ...>...</svg>",
@@ -146,6 +149,16 @@ Procedimento:
    | deck | deck.html | Deck |
 5. Salve em `_reversa_docs/assets/js/data.js`.
 6. Garanta que `viewer.html` (e portanto todas as páginas que herdam dele) carrega `<script src="assets/js/data.js"></script>` **antes** de `nav.js`. Se uma página foi gerada por agente anterior sem essa referência, injete a tag logo no início de `<!-- SCRIPTS -->` (ou no `<head>` se necessário) ao reescrever a página no passo 5.
+
+Execute `node <publisher_dir>/scripts/viewer-language.mjs <viewer.html>` na raiz do projeto.
+Use o HTML retornado como chassis inicial ou como fonte para completar os marcadores de idioma em páginas existentes.
+O script lê `doc_language` de `.reversa/state.json` e usa inglês se o idioma não estiver disponível.
+
+| `DOC_LANG` | `LABEL_HOME` | `LABEL_NAV` | `LABEL_THEME` |
+|---|---|---|---|
+| `en` | Home | Documentation sections | Theme |
+| `pt-BR` | Início | Seções da documentação | Tema |
+| `es` | Inicio | Secciones de la documentación | Tema |
 
 > Diretiva absoluta para todos os agentes do time: **nenhuma página pode chamar `fetch("assets/data/...")` ou `fetch("assets/img/...")` ou qualquer URL local**. Os JSONs em `assets/data/` continuam existindo como fonte intermediária e para regeneração granular, mas as páginas HTML só consomem `window.RV_DATA`.
 
@@ -218,25 +231,11 @@ Use o chassis `viewer.html` normal e marque `<meta name="reversa-placeholder" co
 
 ### 9. Smoke test antes do resumo (rede de segurança)
 
-Antes de declarar sucesso, o Publisher faz um teste real de carregamento das páginas. Implementação mínima recomendada (Python stdlib, multi-engine):
-
-```python
-# 1. Subir http.server em porta efêmera apontando para _reversa_docs/
-# 2. Para cada página em pagesGenerated:
-#    a. GET http://localhost:<porta>/<pagina>
-#    b. Verifique HTTP 200.
-#    c. Para cada <script src="..."> relativo (não http/https), faça GET e verifique 200.
-#    d. Faça grep no HTML por padrões conhecidos de erro: "is not defined",
-#       "Failed to fetch", "Erro ao carregar", "Access to fetch", "NetworkError".
-# 3. Se algum check falhar, registre em .state.json:
-#    smokeTestFailed: true
-#    smokeTestErrors: [{page, kind, detail}]
-# 4. Encerre o servidor.
-```
-
-O smoke test cobre os 4 sintomas mais comuns desta categoria: CDN 404, asset local 404, símbolo JS ausente, fetch bloqueado. Não substitui um navegador real (não executa JS), mas pega 80% das regressões observadas em campo.
-
-Se o ambiente não tem Python disponível, faça o equivalente mínimo: para cada `<script src="...">` com path relativo, verifique se o arquivo existe em disco. É um subset, mas cobre os erros 2 e 3.
+Abra cada página em `pagesGenerated` em um navegador via `file://`.
+Use um perfil sem cache e bloqueie requisições externas antes de abrir.
+Verifique o carregamento das dependências locais, erros de JavaScript e a interação principal de cada página.
+Registre qualquer tentativa de acesso remoto ou interação com falha em `smokeTestErrors` e defina `smokeTestFailed`.
+Se não houver navegador disponível, relate a inspeção de arquivos como verificação parcial.
 
 Reporte no resumo final em destaque (vermelho ou prefixo `[FALHOU]`) se `smokeTestFailed = true`.
 
@@ -265,8 +264,6 @@ Schema completo:
   ],
   "auxiliaryHtmlsDiscovered": 3,
   "auxiliaryDiscoveryAborted": false,
-  "cdnFallbackUsed": false,
-  "cdnFallbackDetails": [],
   "vendorMissing": [],
   "smokeTestFailed": false,
   "smokeTestErrors": [],
@@ -313,11 +310,11 @@ Apenas escreve em `_reversa_docs/`. Auto-discovery só **lê** HTMLs em outros d
 > - HTMLs auxiliares descobertos: [K] ([breakdown por categoria])
 > - Links quebrados: [B] (se houver)
 > - Tempo total do pipeline: [T]s
-> - CDN fallback usado: [sim/não]
+> - Ativos locais ausentes ou inválidos: [listar com diagnóstico]
 > - Smoke test: [verde/FALHOU: [lista de falhas]]
 >
 > Como abrir:
-> - **Duplo clique funciona** (Windows: `start _reversa_docs/index.html`, macOS: `open ...`, Linux: `xdg-open ...`). Como o Publisher embedou dados em `assets/js/data.js` e baixou vendor offline, o mini-site abre via `file://` sem CORS.
+> - **Duplo clique funciona** nas páginas verificadas: dados em `assets/js/data.js` e ativos validados em `assets/vendor/`.
 > - **Para hot-reload** durante edição: `python -m http.server 8080` na pasta `_reversa_docs/` e acesse `http://localhost:8080/`.
 >
 > Próximo agente sugerido: [contextual conforme tabela acima]

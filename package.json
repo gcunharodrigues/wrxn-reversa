@@ -1,13 +1,13 @@
 {
   "name": "wrxn-reversa",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Transform legacy systems into executable specifications for AI coding agents",
   "bin": {
     "wrxn-reversa": "bin/reversa.js"
   },
   "type": "module",
   "scripts": {
-    "verify": "python3 scripts/verify-invocation.py && python3 scripts/verify-references.py && python3 scripts/test-verify-references.py && node scripts/test-installer-transport.mjs && node scripts/test-installer-lifecycle.mjs && node scripts/test-session-state.mjs && node scripts/test-reanchor.mjs && node scripts/test-code-express-compat.mjs"
+    "verify": "python3 scripts/verify-invocation.py && python3 scripts/verify-references.py && python3 scripts/test-verify-references.py && python3 scripts/test-doc-extractors.py && node scripts/test-installer-transport.mjs && node scripts/test-installer-lifecycle.mjs && node scripts/test-session-state.mjs && node scripts/test-reanchor.mjs && node scripts/test-code-express-compat.mjs"
   },
   "keywords": [
     "legacy",

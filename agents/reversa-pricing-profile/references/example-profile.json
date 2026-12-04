@@ -1,8 +1,10 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "created_at": "2026-05-06T14:32:00Z",
+  "mode": "experiente",
   "country": "BR",
   "currency": "BRL",
+  "region": null,
   "seniority": "senior",
   "hourly_rate": 100.0,
   "hourly_rate_mode": "derivado",
@@ -19,5 +21,12 @@
   "pricing_models": ["escopo_fechado", "time_and_materials"],
   "client_profile": ["pequena_empresa"],
   "billing_currency": null,
-  "exchange_rate_to_local": null
+  "exchange_rate_to_local": null,
+  "research_ref": null,
+  "field_origins": {
+    "hourly_rate": {"origin": "digitado", "source": null, "researched_at": null},
+    "margin_percent": {"origin": "digitado", "source": null, "researched_at": null},
+    "tax_regime": {"origin": "digitado", "source": null, "researched_at": null},
+    "pricing_models": {"origin": "digitado", "source": null, "researched_at": null}
+  }
 }

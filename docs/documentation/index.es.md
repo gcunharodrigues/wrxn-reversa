@@ -25,9 +25,9 @@ En un proyecto greenfield puro (sin fuentes detectadas), el orquestador pregunta
 ```
 /reversa-docs                   (orquestador)
        │
-       ▼ Fase 0: vendor bundle
-       │   descarga Three.js, D3, Highcharts, OrbitControls
-       │   a assets/vendor/ para que funcione vía file:// offline
+       ▼ Fase 0: validación de los recursos locales
+       │   comprueba los archivos fijados en assets/vendor/
+       │   sin descargas durante la generación
        │
        ▼ Fase 1
 Mapper        → arquitetura.html (Code City 3D)
@@ -89,7 +89,23 @@ Cada página producida por el equipo respeta cuatro invariantes. El Publisher es
 1. **Funciona vía `file://`**: doble clic en `index.html` basta. Ninguna página hace `fetch()` a archivos locales (CORS bloquea origin `null`); los datos vienen de `window.RV_DATA.<clave>`, inyectado por `assets/js/data.js`.
 2. **Funciona offline**: ningún `<script src="https://...">` a CDN. Toda lib externa queda vendored en `assets/vendor/`.
 3. **Nav refleja `pagesGenerated`**: el marcador `<!-- NAV_LINKS -->` en `viewer.html` lo llena el Publisher leyendo `.state.json.pagesGenerated`. Páginas omitidas no aparecen.
-4. **Smoke test antes de declarar éxito**: el Publisher levanta un `http.server` local, busca cada página y revisa patrones de error. Las fallas aparecen destacadas en el resumen final.
+4. **Prueba antes de declarar éxito**: el Publisher abre las páginas mediante `file://` en un navegador con solicitudes externas bloqueadas.
+   Los fallos aparecen en el resumen final.
+
+---
+
+## Preparación de recursos sin conexión
+
+Prepara los recursos con conexión antes de ejecutar `/reversa-docs`.
+Por ejemplo, ejecuta este comando en la raíz del proyecto para preparar la vista 3D y el sello:
+
+```bash
+node .agents/skills/reversa-docs-publisher/scripts/vendor-assets.mjs prepare _reversa_docs reversa-arquitetura-3d reversa-selo-generativo
+```
+
+Pasa `reversa-especialista-d3` para preparar D3 o `reversa-highcharts-visualizer` para Highcharts.
+Usa `--authorize-highcharts` solo si tienes una licencia aplicable de Highcharts.
+La generación verifica los hashes SHA-256 e informa qué recursos faltan sin descargarlos.
 
 ---
 

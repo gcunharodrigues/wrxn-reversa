@@ -25,9 +25,9 @@ In a pure greenfield project (no sources detected), the orchestrator asks whethe
 ```
 /reversa-docs                   (orchestrator)
        │
-       ▼ Phase 0: vendor bundle
-       │   downloads Three.js, D3, Highcharts, OrbitControls
-       │   to assets/vendor/ so file:// works offline
+       ▼ Phase 0: verify prepared local assets
+       │   checks pinned bytes in assets/vendor/
+       │   no downloads during generation
        │
        ▼ Phase 1
 Mapper        → arquitetura.html (Code City 3D)
@@ -89,7 +89,23 @@ Every page the Team produces respects four invariants. The Publisher is the fina
 1. **Works via `file://`**: a double-click on `index.html` is enough. No page issues `fetch()` to local files (CORS blocks origin `null`); data comes from `window.RV_DATA.<key>`, injected by `assets/js/data.js`.
 2. **Works offline**: no `<script src="https://...">` to a CDN. Every external library is vendored in `assets/vendor/`.
 3. **Nav reflects `pagesGenerated`**: the `<!-- NAV_LINKS -->` marker in `viewer.html` is filled by the Publisher reading `.state.json.pagesGenerated`. Omitted pages do not appear.
-4. **Smoke test before declaring success**: the Publisher boots a local `http.server`, fetches each page and greps for error patterns. Failures are surfaced in the final summary.
+4. **Smoke test before declaring success**: the Publisher opens pages via `file://` in a browser with external requests blocked.
+   Failures appear in the final summary.
+
+---
+
+## Prepare offline assets
+
+Run preparation while connected, before you start `/reversa-docs`.
+For example, prepare the 3D view and seal from the project root:
+
+```bash
+node .agents/skills/reversa-docs-publisher/scripts/vendor-assets.mjs prepare _reversa_docs reversa-arquitetura-3d reversa-selo-generativo
+```
+
+Pass `reversa-especialista-d3` for D3 or `reversa-highcharts-visualizer` for Highcharts.
+Use `--authorize-highcharts` only if you have an applicable Highcharts license.
+Generation checks SHA-256 hashes and reports missing assets without downloading them.
 
 ---
 

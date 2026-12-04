@@ -4,27 +4,23 @@ Catálogo de erros comuns na skill `arquitetura-3d` e como tratá-los para prese
 
 ---
 
-## ERR-01: Three.js indisponível (CDN inacessível)
+## ERR-01: Biblioteca 3D local indisponível
 
-**Causa**: usuário está offline na primeira execução, ou CDN bloqueado por firewall corporativo.
+**Causa**: `assets/vendor/three.min.js` ou `assets/vendor/OrbitControls.js` está ausente, foi alterado ou não acompanha o HTML.
 
-**Detecção**: o script `<script type="module">` falha ao importar, ou `THREE` fica `undefined` após o carregamento.
+**Detecção e tratamento**: antes da geração, o Publisher valida os arquivos e seus hashes no registro de pins. Se faltar algum arquivo ou o hash divergir, registrar `vendorMissing`, informar o caminho e orientar a executar a fase conectada de preparação de assets do Publisher. Não marcar a página como renderizada. Depois da preparação e validação, gerar offline; não usar CDN nem recarregar online como fallback.
 
-**Tratamento**:
+Como diagnóstico adicional ao abrir um HTML já distribuído, verificar os globals após os scripts locais:
 
 ```javascript
-try {
-    const mod = await import("https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.module.js");
-    window.THREE = mod;
-} catch (e) {
-    document.getElementById("loader").innerHTML = `
-        <div class="error-panel">
-            <h2>Não foi possível carregar a biblioteca 3D</h2>
-            <p>Esta visualização requer acesso à internet para baixar o Three.js uma vez.
-               Conecte-se à internet e recarregue a página.</p>
-            <p>Detalhe técnico: ${e.message}</p>
-        </div>`;
-    return;
+if (typeof THREE === "undefined" || typeof THREE.OrbitControls !== "function") {
+    const missing = typeof THREE === "undefined"
+        ? "assets/vendor/three.min.js"
+        : "assets/vendor/OrbitControls.js";
+    document.getElementById("loader").textContent =
+        `Biblioteca 3D indisponível: ${missing}. Prepare os assets pelo Publisher e gere novamente.`;
+} else {
+    startScene();
 }
 ```
 

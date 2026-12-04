@@ -99,6 +99,12 @@ def check(root: Path) -> list[str]:
     errors = []
     agents = root / "agents"
     skills = {p.parent.name for p in agents.glob("*/SKILL.md")}
+    catalog = Path("agents/reversa-paradigm-advisor/references/paradigm-catalog.md")
+    canonical = Path("templates/migration/catalogs/paradigm_catalog.md")
+    if (root / canonical).exists() or (root / catalog).exists():
+        if not (root / canonical).is_file() or not (root / catalog).is_file() or (
+                (root / canonical).read_bytes() != (root / catalog).read_bytes()):
+            errors.append(f"{catalog}: expected an exact copy of {canonical}")
 
     @cache
     def source(path):
@@ -167,6 +173,11 @@ def check(root: Path) -> list[str]:
                 return None
             return "an installed path, not a repository-only path"
         if link and not placeholders(name):
+            prefix = "../skills/impeccable/"
+            if path.startswith("templates/impeccable-agents/claude-code/") and name.startswith(prefix):
+                # These definitions are installed in .claude/agents/.
+                local = name.removeprefix(prefix)
+                return None if relative(local) and exists_under(f"agents/impeccable/{local}", "agents/impeccable") else "a shipped Impeccable skill reference"
             if path == "agents/reversa-drafter/SKILL.md" and name == "./personas.md":
                 # This link is emitted into the generated PRD next to personas.md.
                 return None if generated("output", "personas.md") else "the declared generated personas.md"
