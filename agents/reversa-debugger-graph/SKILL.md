@@ -106,5 +106,7 @@ Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo
 
 ## Regra absoluta
 
-**Nunca apague, modifique ou sobrescreva arquivos pré-existentes do projeto.**
-Este skill escreve APENAS em `_reversa_bugs/<contexto>/generated/` e `_reversa_sdd/traceability/bugs.md` (ambos views regeneráveis). Os `bug.md` são somente leitura aqui: inconsistência se reporta, não se conserta.
+**Crie ou sobrescreva apenas as views nomeadas nas etapas 2 e 3, nos destinos ali definidos.**
+Regenere `catalog.jsonl` por inteiro; não acrescente linhas ao catálogo anterior.
+Não apague nenhum arquivo.
+Todos os demais arquivos, incluindo `bug.md`, são somente leitura; relate inconsistências sem corrigi-las.

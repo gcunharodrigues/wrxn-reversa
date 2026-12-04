@@ -116,7 +116,9 @@ Create `<output_folder>/migration/.state.json` through the owner's `write` helpe
 
 When you transition to the next agent, **rewrite the whole object**, do not assign a string. When you move an agent to `completedAgents`, set `currentAgent.agent` to the next in the queue (or `null` at the end), reset `phase` and `status`, and **preserve** `topologyApproved` and `screenModeApproved` (they do not belong to the agent transition).
 
-`status: skipped` is used when an agent completes without producing artifacts because it does not apply (e.g. Screen Translator on a legacy system without UI). The agent is moved to `completedAgents` as usual, with the justification recorded in `ambiguity_log.md`.
+Use `status: skipped` when a phase does not apply.
+A skipped phase can still emit the status records its contract requires.
+Move the agent to `completedAgents` and record the reason in `ambiguity_log.md`.
 
 ### Step 5: Run the 6 agents in sequence
 
@@ -144,7 +146,9 @@ Generic flow:
 3. The orchestrator runs the human pause described in step 6 (matching row of the table).
 4. After approval, the owner writes `currentAgent.<artifact>Approved = true` to `.state.json` through the `write` helper. This is the single source of truth; do **not** duplicate it in the front matter of the artifact.
 5. The orchestrator **re-activates the same agent**. The agent detects that the artifact exists and is approved, and skips straight to Phase 2.
-6. On completing Phase 2, the agent returns control with `status: complete` (or `skipped` in the case of the Screen Translator on a legacy system without UI). The orchestrator runs the matching pause in the table.
+6. On completing Phase 2, the agent returns `status: complete`; run the matching pause in the table.
+   If the Screen Translator detects zero screens, it writes the skip records and returns `status: skipped` without running Phase 1 or Phase 2.
+   In this case, proceed to the Inspector without a pause and do not set `screenModeApproved`.
 7. If the user asks for adjustments in either of the two phases, the orchestrator re-activates the agent and states explicitly which phase must be redone:
    - Designer: `--regenerate-phase=topology` or `--regenerate-phase=architecture`.
    - Screen Translator: `--regenerate-phase=mode` or `--regenerate-phase=generation`.
@@ -257,7 +261,9 @@ The artifacts of this migration agent live in `<output_folder>/migration/`. This
 
 - Write migration artifacts under `<output_folder>/migration/`; the owner session also maintains the migration target section of `<output_folder>/stack.md`.
 - In the owner session, append the decisions collected in the interview to `.reversa/owner-decisions.md`, as specified in step 3.
-- Other extraction artifacts are read-only, except the existing authorized Screen Translator outputs under `<output_folder>/screens/`.
+- Allow the authorized Screen Translator outputs under `<output_folder>/screens/`.
+  With zero screens, the required records are `screens/inventory.json` and `migration/{screen_modernization_decision,target_screens,screen_deviation_log}.md` under `<output_folder>/`.
+  Other extraction artifacts are read-only.
 - Do not modify legacy or target product code.
 - Automatic backup before any destructive operation.
 - The default mode is interactive. `--auto` is explicit and shows the defaults before applying them.

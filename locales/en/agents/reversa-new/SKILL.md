@@ -261,11 +261,18 @@ Express mode executes the same agents as guided mode and, at the end of the spec
 
 ### Single interview
 
+Before building the interview, load the completed handoff as described in “Reusing the ideation” in [`reversa-ideator/SKILL.md`](../reversa-ideator/SKILL.md).
+Without an explicit brief, derive it from the approved option in `decision.md` and the minimum scope in `pre-spec.md`, if present.
+
 Build the interview with only the questions not yet answered (what is already persisted in `state.json` is not asked again). Use the engine's interactive menu mechanism; in engines without support, numbered menus. Blocks, in this order:
 
 1. **Installation data (conditional):** if `user_name` is empty, collect in a single block: user name, chat language, document language, and project name.
-2. **Brief (conditional):** if it did not come as an argument, ask: "What do you want to build? Describe it in one sentence or a short paragraph." Save it to `newproject-brief.md` as in the normal flow.
-3. **Ideation (single block):** before asking, follow “Reusing the ideation” in [`reversa-ideator/SKILL.md`](../reversa-ideator/SKILL.md) to read the completed handoff. Confirm the pre-filled answers and ask only about gaps in the six answers: problem, value, alternatives, audience, metric, and assumptions. Preserve the minimum scope, exclusions, and completion criterion from `pre-spec.md` in the block. Do not treat the criterion as a metric if it does not provide one. Accept “I don't know” as `🟡 [UNDEFINED, validate with user]`.
+2. **Brief (conditional):** ask “What do you want to build?” only if there is no explicit brief and no completed handoff.
+   Save the explicit, derived, or supplied brief to `newproject-brief.md` as in the normal flow.
+3. **Ideation (single block):** confirm the pre-filled answers and ask only about gaps: problem, value, alternatives, audience, metric, and assumptions.
+   Preserve the minimum scope, exclusions, and completion criterion from `pre-spec.md`.
+   Do not treat the criterion as a metric if it does not provide one.
+   Accept “I don't know” as `🟡 [UNDEFINED, validate with user]`.
 4. **Personas:** how many personas (1 to 3, default 1) and, if more than one, the profile of each in one sentence. Context, technical level, end goal, and journey will be inferred from the brief and the ideation block, without new questions.
 5. **PRD coverage:** collect time, budget, compliance, external dependencies, and explicit non-goals.
    For stack choices already necessary for the MVP, let the owner specify a value, approve a recommendation, or delegate a scoped decision.

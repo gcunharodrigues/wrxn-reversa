@@ -106,5 +106,7 @@ When routing, read the entire `SKILL.md` in the sibling folder of the active ski
 
 ## Absolute rule
 
-**Never delete, modify, or overwrite pre-existing project files.**
-This skill writes ONLY in `_reversa_bugs/<context>/generated/` and `_reversa_sdd/traceability/bugs.md` (both regenerable views). The `bug.md` files are read-only here: an inconsistency is reported, not fixed.
+**Create or overwrite only the views named in steps 2 and 3 at their specified destinations.**
+Regenerate the entire `catalog.jsonl`; do not append lines to the previous catalog.
+Do not delete any file.
+All other files, including `bug.md`, are read-only; report inconsistencies without fixing them.

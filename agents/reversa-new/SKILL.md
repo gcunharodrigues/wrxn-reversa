@@ -261,11 +261,18 @@ O modo expresso executa os mesmos agentes do modo guiado e, ao final das specs, 
 
 ### Entrevista única
 
+Antes de montar a entrevista, leia o handoff concluído conforme «Reaproveitamento da ideação» em [`reversa-ideator/SKILL.md`](../reversa-ideator/SKILL.md).
+Na ausência de um brief explícito, derive o brief da opção aprovada em `decision.md` e do escopo mínimo de `pre-spec.md`, quando presente.
+
 Monte a entrevista com apenas as perguntas ainda não respondidas (o que já está persistido em `state.json` não é refeito). Use o mecanismo de menu interativo da engine; em engines sem suporte, menus numerados. Blocos, nesta ordem:
 
 1. **Dados de instalação (condicional):** se `user_name` estiver vazio, colete em um único bloco: nome do usuário, idioma do chat, idioma dos documentos e nome do projeto.
-2. **Brief (condicional):** se não veio como argumento, pergunte: "O que você quer construir? Descreva em uma frase ou parágrafo curto." Salve em `newproject-brief.md` como no fluxo normal.
-3. **Ideação (bloco único):** antes de perguntar, siga «Reaproveitamento da ideação» em [`reversa-ideator/SKILL.md`](../reversa-ideator/SKILL.md) para ler o handoff concluído. Confirme o que foi preenchido e pergunte só pelas lacunas nas seis respostas: problema, valor, alternativas, público, métrica e premissas. Preserve o escopo mínimo, as exclusões e o critério de pronto do `pre-spec.md` no bloco. Não trate o critério como métrica se ele não fornecer uma. Aceite "não sei" como `🟡 [INDEFINIDO, validar com usuário]`.
+2. **Brief (condicional):** pergunte «O que você quer construir?» só se não houver brief explícito nem handoff concluído.
+   Salve o brief explícito, derivado ou informado em `newproject-brief.md` como no fluxo normal.
+3. **Ideação (bloco único):** confirme as respostas pré-preenchidas e pergunte só pelas lacunas: problema, valor, alternativas, público, métrica e premissas.
+   Preserve o escopo mínimo, as exclusões e o critério de pronto do `pre-spec.md`.
+   Não trate o critério como métrica se ele não fornecer uma.
+   Aceite «não sei» como `🟡 [INDEFINIDO, validar com usuário]`.
 4. **Personas:** quantas personas (1 a 3, padrão 1) e, se mais de uma, o perfil de cada em uma frase. Contexto, nível técnico, objetivo final e jornada serão inferidos do brief e do bloco de ideação, sem novas perguntas.
 5. **Cobertura do PRD:** collect time, budget, compliance, external dependencies, and explicit non-goals.
    For stack choices already necessary for the MVP, let the owner specify a value, approve a recommendation, or delegate a scoped decision.
