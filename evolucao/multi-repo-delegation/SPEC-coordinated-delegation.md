@@ -560,3 +560,24 @@ Two recommendations that the owner heard earlier were changed by draft 2, and th
 
 - "Verification by hash snapshot, Git not required" became Q1: the review showed that a snapshot without Git cannot detect every change and cannot undo a violation.
 - "Refuse overlapping scopes in one checkout" became Q2: one delegation per checkout is simpler and safer.
+
+## 16. Changes after the implementation review
+
+The dry runs and an independent code review of 2026-12-04 changed these points.
+
+| Point | Change |
+|---|---|
+| R39, violation menu | A delegation with the status `violation` stays open. The coordinator resolves it with a second `delegate-finish`: after a restore commit, or with `accepted` paths that the owner keeps, or with a cancel |
+| R40 | A change to a file that the installer owns is a violation (`installer_changed`), not a warning. A change to the policy file is a violation (`policy_file`) |
+| R41, R42 | A path changed in any commit since the base counts, even when a later commit reverts it. A head that does not descend from the base is a violation |
+| R24 | `.gitignore`, `.gitattributes`, and `.gitmodules` are subtracted from every scope |
+| R26 | Scope overlap is tested per repository, across every checkout of it |
+| R28 | The state entry keeps a hash of the dispatch record; a changed record refuses the finish |
+| R13 | The template of the actions table is unchanged. The repository column appears only when a registry exists |
+| 6.7 | Each existing skill gained one line that routes to `coordination.md`. The per-phase duties live in that reference, not in the skills |
+| R69 | The hook accepts a folder as an installation only when it holds `.reversa/state.json`, and denies a write to a policy or registry file at any depth |
+
+Stated limit of the verification.
+It detects mistakes and careless work of a worker: writes outside the scope, unapproved deletions, reverted commits, rewritten history.
+It does not contain a worker that deliberately changes Git's own configuration in its checkout (for example `core.worktree`, clean filters, or exclude rules) to hide a change.
+Against that case, the control is the isolation that the harness offers and the owner's review of the worker's commits.

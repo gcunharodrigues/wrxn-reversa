@@ -50,7 +50,7 @@ Creating a new file inside the `scope` does not depend on the policy.
 
 ## 3. Execute the actions
 
-For each action of the brief, in the given order:
+For each action of the brief, in the given order (an action that only writes the test stops at step 2; an action whose test another action already wrote starts at step 3):
 
 1. Inspect the nearest compatible code in this checkout and follow its style.
    For an interface action, keep the reference that you used: file and excerpt.
@@ -66,7 +66,7 @@ For each action of the brief, in the given order:
 | `red` | The test was written and failed; it is the expected end of an action that only writes the test |
 | `unexpected-green` | The new test passed before any code |
 | `blocked-policy` | The policy of this repository refuses the change to a legacy file |
-| `failed` | The action could not be completed for another reason |
+| `failed` | The action could not be completed for another reason, for example because it needs a file outside the `scope`; record the question |
 
 When the policy refuses a change, do not work around it.
 Record a pending question with the path and with the snippet of `.reversa/reversa-config.json` that the owner would edit to open that path.

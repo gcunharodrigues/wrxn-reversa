@@ -43,7 +43,7 @@ When it lists no repository, skip this section.
 |---|---|
 | `reversa-requirements` | Name the repositories that the feature touches, by ID. An unknown repository is an open question for the owner |
 | `reversa-plan` | Name the repository of each decision that touches code. Use a repository ID in the scope column of the stack record and of an engineering exception when it applies to one repository |
-| `reversa-to-do` | Add the `Repositório` column (`Repository` in an English installation) before the target file column, and fill it for every action. See "The actions table" |
+| `reversa-to-do` | Add the `Repositório` column (`Repository` in an English installation) before the target file column, and fill it for every action. This adds one column to the list in the phase skill and in the template. See "The actions table" |
 | `reversa-audit` | In the parallel check, two parallel actions conflict when they share a repository and no parallel checkout is planned, not only when they share a file |
 | `reversa-coding` | Before the execution loop, follow "Before the execution loop". For every action in a satellite that you execute yourself, follow "Execute a satellite action inline" |
 | `reversa-code-express`, `reversa-add`, `reversa-new` | Execute inline. When the actions table has an action outside the hub, add the repository column to it. For an action in a satellite, follow "Execute a satellite action inline" |
@@ -62,7 +62,8 @@ When the hub has no spec for the code of a satellite, say so and stop at the gat
 - The target file column keeps a plain path, relative to the root of the repository of that row.
 - The status column stays last.
 - Two actions marked parallel never share a file.
-  They also never share a repository, unless the plan gives each one its own parallel checkout.
+  They also never share a repository, unless the plan gives a parallel checkout to every group but one; one group may use the main checkout.
+- A file that two parallel actions both need goes into a later, sequential action.
 
 ## Before the execution loop
 
@@ -71,6 +72,8 @@ When the hub has no spec for the code of a satellite, say so and stop at the gat
    One group is one candidate delegation: one checkout, one scope, a list of action IDs.
 2. Keep with you every action that is a gate, that needs a decision not yet taken, or that touches the hub.
 3. Write the scope of each group as one to twenty globs that cover its target files and their tests, and nothing wider than needed.
+   A scope always includes the test path of its actions.
+   Scopes of delegations in one repository must not overlap, in any checkout.
    `*` matches inside one path segment and `**` matches any number of segments.
    No absolute path, no `..`.
 4. For each group that changes or deletes a pre-existing file, read that repository's `.reversa/reversa-config.json`.
@@ -112,7 +115,7 @@ A deletion of a pre-existing file needs its own explicit yes, and only then goes
 
 | Code | What to do |
 |---|---|
-| `unregistered_repository`, `repository_unavailable`, `foreign_checkout` | Give the owner the `repo add` command, or fix the checkout path |
+| `unregistered_repository`, `repository_unavailable`, `foreign_checkout` | Give the owner the `repo add` command, or fix the checkout path. For a parallel checkout, create it first |
 | `hub_checkout` | The hub's main checkout is yours: execute inline, or use a parallel checkout of the hub |
 | `not_git_repository` | Scoped delegation needs Git: execute inline |
 | `dirty_scope` | The scope has uncommitted changes: ask the owner to commit or stash them; never do it alone |
@@ -140,6 +143,7 @@ A deletion of a pre-existing file needs its own explicit yes, and only then goes
 - `inputs` in the brief uses the absolute paths and hashes of `delegation.inputs`, not the hub-relative paths of the request.
 - `actions` carries the description and the acceptance criteria of each action, copied from `actions.md` and the requirements.
 - `decisions` carries every owner decision, stack row, and plan decision that the actions depend on.
+- Write the descriptions in the language of the hub; the worker answers in the language of the brief.
 - `baseline.commit` is the base commit of the first delegation of this feature into that repository.
   Take it from the first line of this feature's `progress.jsonl` that has that `repository`; for the first delegation, use `delegation.base`.
   `baseline.created` may stay empty: the worker checks the commit.
@@ -178,24 +182,42 @@ Delegations finish in any order.
 |---|---|
 | `completed` | Mark each action done in `actions.md` and record it |
 | `partial` | Mark each action by the status the worker gave it. `done` is finished, and so is `red` for an action that only writes the failing test. Every other action goes back to your list |
-| `blocked` | Ask the owner the returned questions, each with the worker's recommended option; then dispatch again or execute inline |
+| `blocked` | Dispatch again or execute inline, after the questions are answered |
 | `violation` | Nothing is accepted yet: show the list and the menu below |
 | `cancelled` | Reopen its actions |
 
-3. On `commit_mismatch`, the return names a commit that the checkout does not have: ask the worker again, or cancel.
-4. A `warnings` entry `installer_changed` means someone ran the installer in that checkout during the delegation.
-   Show the `installer` list and ask the owner whether to accept or discard the delegation.
-5. A `warnings` entry `head_not_descendant` means the checkout's history was rewritten: treat it as a violation.
+3. With any status, ask the owner each entry of `questions`, with the worker's recommended option.
+4. On `commit_mismatch`, the return names a commit that is not the head of the checkout: ask the worker again, or cancel.
+   On `invalid_request`, the return is malformed or the delegation is already finished: check `inspect` before you ask the worker again.
+5. A `warnings` entry `input_changed` on a hub file that you edited yourself during the flight is expected; on any other file, tell the owner that the worker may have used a stale input.
+6. A `warnings` entry `file_list_mismatch` only says that the worker's own list differs from what Git shows: Git decides.
 
 ### The violation menu
 
+A delegation with the status `violation` stays open: its checkout takes no new delegation and the flow cannot be released until you resolve it.
 Show every path in `violations` with its reason, then:
 
-1. Discard the out-of-scope changes (recommended): after an explicit yes, add a commit in that checkout that restores those paths to the base commit, and accept the rest.
-2. Keep them: check the legacy edit policy of that repository for each path, record the wider scope as a decision in the roadmap, and accept the delegation.
-3. Discard the whole delegation: after an explicit yes, add a commit in that checkout that restores every changed path to the base commit, and reopen the actions.
+1. Discard those changes (recommended): after an explicit yes, add a commit in that checkout that restores those paths to the base commit.
+   Then call `delegate-finish` again with the same `id` and the same return: the helper verifies again and gives the final status.
+2. Keep them: check the legacy edit policy of that repository for each path and record the wider scope as a decision in the roadmap.
+   Then call `delegate-finish` again with the same `id`, the same return, and `"accepted": ["<path>", ...]` for the paths that the owner keeps.
+3. Discard the whole delegation: after an explicit yes, add a commit in that checkout that restores every changed path to the base commit, call `delegate-finish` with `"result": null`, and reopen the actions.
 
+| Reason | Meaning |
+|---|---|
+| `outside_scope` | A path outside the scope changed, in the final state or in any commit since the base |
+| `unapproved_deletion` | A pre-existing file was deleted without being in `deletions` |
+| `not_a_file` | A link or another non-file appeared inside the scope |
+| `installer_changed` | A file that the installer owns changed: someone ran the installer, or the worker edited a skill |
+| `policy_file` | The repository's legacy edit policy file changed: only the owner may keep this |
+| `reverted_outside_scope` | Uncommitted work that existed outside the scope before dispatch was undone |
+| `history_rewritten` | The head no longer descends from the base commit: only option 3 applies |
+| `hidden_from_git` | A file was marked so that Git ignores its changes |
+| `too_many_changes` | The change set is over the size limits: only option 3 applies |
+
+A restore to the base commit returns a file to its state before the flow, so the legacy edit policy does not block it; it still needs the owner's explicit yes.
 Never rewrite history to undo a worker's commit.
+Record the head after the last verification as the `commit` of the actions.
 
 ### Cancel
 
@@ -229,10 +251,16 @@ When you execute an action whose repository is a satellite yourself:
   Uncommitted changes of the main checkout are not in it: say so before dispatch.
 - Pass its root as `checkout`, with the repository's ID.
   The hub can have parallel checkouts too, with the ID `hub`; the hub's main checkout stays yours.
+- Use a new branch for a worktree, named after the feature and the delegation, and tell the owner its name.
+  Commits made in the main checkout after the parallel checkout was created are not in it.
+  A parallel checkout serves the delegations of one group until integration.
 - After a verified finish, integrate the worker's commits into the repository's main checkout by applying them in order.
   When an apply conflicts, stop and report the conflicting paths; never resolve a conflict alone.
+  Mark an action of a parallel checkout done only after its commits apply to the main checkout, and add `integrated` (the commit in the main checkout) to its `progress.jsonl` line.
+  When the owner discards a conflicting commit, skip it, keep its action open, and append a corrected `progress.jsonl` line.
   In a satellite, integration is a change to that repository and follows its policy.
 - Remove a parallel checkout that you created, after its delegation is accepted or discarded, and after you show the owner what will be removed.
+  Keep its branch until the owner confirms that it can go.
 
 ## Recovery
 

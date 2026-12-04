@@ -50,7 +50,7 @@ Criar um arquivo novo dentro do `scope` não depende da política.
 
 ## 3. Executar as ações
 
-Para cada ação do brief, na ordem dada:
+Para cada ação do brief, na ordem dada (uma ação que só escreve o teste para no passo 2; uma ação cujo teste já foi escrito por outra ação começa no passo 3):
 
 1. Inspecione o código compatível mais próximo neste checkout e siga o estilo dele.
    Para uma ação de interface, guarde a referência que você usou: arquivo e trecho.
@@ -66,7 +66,7 @@ Para cada ação do brief, na ordem dada:
 | `red` | O teste foi escrito e falhou; é o fim esperado de uma ação que só escreve o teste |
 | `unexpected-green` | O teste novo passou antes de qualquer código |
 | `blocked-policy` | A política deste repositório recusa a mudança em um arquivo legado |
-| `failed` | A ação não pôde ser concluída por outro motivo |
+| `failed` | A ação não pôde ser concluída por outro motivo, por exemplo porque precisa de um arquivo fora do `scope`; registre a pergunta |
 
 Quando a política recusar uma mudança, não contorne.
 Registre uma pergunta pendente com o caminho e com o trecho de `.reversa/reversa-config.json` que o dono editaria para abrir esse caminho.
