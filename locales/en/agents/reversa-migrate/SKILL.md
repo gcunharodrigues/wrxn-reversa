@@ -139,6 +139,9 @@ Some agents operate in phases with a human pause between them. Today, **Designer
 | Designer | `topology` | `topology_decision.md` | `topologyApproved` | `architecture` (Designer Phase 2) |
 | Screen Translator | `mode` | `screen_modernization_decision.md` | `screenModeApproved` | `generation` (target_screens, deviations, golden) |
 
+If the Screen Translator returns `status: skipped` with the zero-screen records, proceed to the Inspector without a pause.
+Do not set `screenModeApproved` or request Phase 2 in this case.
+
 Generic flow:
 
 1. The agent runs Phase 1, writes the decision artifact, and returns control with the signal `phase: <phase-1-name>, status: awaiting_user_approval`.
@@ -147,8 +150,6 @@ Generic flow:
 4. After approval, the owner writes `currentAgent.<artifact>Approved = true` to `.state.json` through the `write` helper. This is the single source of truth; do **not** duplicate it in the front matter of the artifact.
 5. The orchestrator **re-activates the same agent**. The agent detects that the artifact exists and is approved, and skips straight to Phase 2.
 6. On completing Phase 2, the agent returns `status: complete`; run the matching pause in the table.
-   If the Screen Translator detects zero screens, it writes the skip records and returns `status: skipped` without running Phase 1 or Phase 2.
-   In this case, proceed to the Inspector without a pause and do not set `screenModeApproved`.
 7. If the user asks for adjustments in either of the two phases, the orchestrator re-activates the agent and states explicitly which phase must be redone:
    - Designer: `--regenerate-phase=topology` or `--regenerate-phase=architecture`.
    - Screen Translator: `--regenerate-phase=mode` or `--regenerate-phase=generation`.

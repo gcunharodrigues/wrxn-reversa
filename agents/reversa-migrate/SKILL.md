@@ -139,6 +139,9 @@ Alguns agentes operam em fases com pausa humana entre elas. Hoje, **Designer** e
 | Designer | `topology` | `topology_decision.md` | `topologyApproved` | `architecture` (Designer Fase 2) |
 | Screen Translator | `mode` | `screen_modernization_decision.md` | `screenModeApproved` | `generation` (target_screens, deviations, golden) |
 
+Se o Screen Translator retornar `status: skipped` com os registros de zero telas, siga ao Inspector sem pausa.
+Não marque `screenModeApproved` nem peça a Fase 2 nesse caso.
+
 Fluxo genérico:
 
 1. Agente roda Fase 1, escreve o artefato de decisão e devolve controle com sinal `phase: <nome-da-fase-1>, status: awaiting_user_approval`.
@@ -147,8 +150,6 @@ Fluxo genérico:
 4. Após aprovação, o dono grava `currentAgent.<artifact>Approved = true` em `.state.json` pelo helper `write`. Essa é a fonte única de verdade; **não** duplicar no front-matter do artefato.
 5. Orquestrador **re-ativa o mesmo agente**. O agente detecta que o artefato existe e está aprovado, e pula direto para a Fase 2.
 6. Ao concluir a Fase 2, o agente retorna `status: complete`; execute a pausa correspondente na tabela.
-   Se o Screen Translator detectar zero telas, ele grava os registros de omissão e retorna `status: skipped` sem executar a Fase 1 ou a Fase 2.
-   Nesse caso, siga ao Inspector sem pausa e não marque `screenModeApproved`.
 7. Se o usuário pedir ajustes em qualquer das duas fases, orquestrador re-ativa o agente apontando explicitamente qual fase deve ser refeita:
    - Designer: `--regenerate-phase=topology` ou `--regenerate-phase=architecture`.
    - Screen Translator: `--regenerate-phase=mode` ou `--regenerate-phase=generation`.
