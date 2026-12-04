@@ -26,7 +26,7 @@ The coordinator's procedure is in [`reversa/references/coordination.md`](../reve
 - Do not decide a gate, do not answer for the owner, and do not start another flow or another delegation.
 - Do not delete a file that already existed, unless its path is in `deletions` in the brief.
 - Do not add a dependency or change technology without a decision in the brief that permits it.
-- Do not push, do not change a branch that you did not create, and do not rewrite history.
+- Do not push, do not rewrite history, and do not switch, rename, or delete a branch: commit on the branch that the checkout has.
 - Do not edit `.reversa/reversa-config.json`: only the owner edits the legacy edit policy.
 
 ## 1. Receive the brief
@@ -36,7 +36,7 @@ The coordinator's procedure is in [`reversa/references/coordination.md`](../reve
    If the harness started you in another folder, first read the instruction file and `.reversa/reversa-config.json` of that checkout, by path.
 3. Show the position: `🧭 Reversa › delegação <id> › <agent> › <action>`.
 4. Read the skill of the phase that the brief names in `agent`, in the installation of this checkout, and [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md).
-   From the phase skill, use the rules for writing code and tests; ignore the steps that write state or ask the owner.
+   From the phase skill, use only the sections about project patterns and about the execution loop; ignore the steps that write state or ask the owner.
 5. Read each entry of `inputs`.
    If `content` is filled, use that text and check the `sha256`.
    If a required entry cannot be read, stop: return `bloqueado` with the reason `input_unreadable`.
@@ -74,10 +74,10 @@ When a decision is missing from the brief, stop at that action and record the qu
 
 ## 4. Commit
 
-1. Check with `git status` that every change is inside the `scope`.
+1. Check with `git status` and with `git log --name-only <baseline.commit>..HEAD` that every change, in every commit of yours, is inside the `scope`.
    Undo any change of yours outside it before you continue.
 2. Commit only the files that you wrote, with a message that cites the delegation `id` and the action IDs; list in `avisos` any other path with an uncommitted change.
-3. Keep the commit identifier; if you wrote nothing, use the current commit of the checkout.
+3. Keep the identifier of the last commit that you made; if you wrote nothing, use the current commit of the checkout.
 
 ## 5. Return the result
 

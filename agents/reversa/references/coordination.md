@@ -70,7 +70,7 @@ When the hub has no spec for the code of a satellite, say so and stop at the gat
 1. Group the open actions of the coding stage, across every phase of `actions.md`, by repository, then by the parallel mark.
    Keep a test action and the action that makes its test pass in the same group.
    One group is one candidate delegation: one checkout, one scope, a list of action IDs.
-2. Keep with you every action that is a gate, that needs a decision not yet taken, or that touches the hub.
+2. Keep with you every action that is a gate, that needs a decision not yet taken, that touches the hub, or that depends on an action of another group.
 3. Write the scope of each group as one to twenty globs that cover its target files and their tests, and nothing wider than needed.
    A scope always includes the test path of its actions.
    Scopes of delegations in one repository must not overlap, in any checkout.
@@ -136,7 +136,7 @@ A deletion of a pre-existing file needs its own explicit yes, and only then goes
   "inputs": [ { "path": "/abs/hub/_reversa_forward/004-cart/roadmap.md", "sha256": "<hash>", "content": null } ],
   "decisions": [ "OD-1: test first", "D-03: ..." ],
   "baseline": { "commit": "<commit>", "created": [] },
-  "deletions": [], "commit_allowed": true }
+  "deletions": [] }
 ```
 
 - The brief must be complete without the conversation.
@@ -176,7 +176,7 @@ Delegations finish in any order.
 
 2. The helper compares the checkout with the base commit through Git.
    Trust its lists, not the worker's.
-   Read `delegation.status`, `changed`, `deleted`, `violations`, `installer`, `warnings`, `actions`, and `questions`.
+   Read `delegation.status`, `head`, `changed`, `deleted`, `violations`, `accepted`, `installer`, `warnings`, `actions`, and `questions`.
 
 | Status | What to do |
 |---|---|
@@ -187,20 +187,23 @@ Delegations finish in any order.
 | `cancelled` | Reopen its actions |
 
 3. With any status, ask the owner each entry of `questions`, with the worker's recommended option.
-4. On `commit_mismatch`, the return names a commit that is not the head of the checkout: ask the worker again, or cancel.
+4. On `commit_mismatch`, the return names a commit that is not the head of the checkout (on a second finish: not in the history of the head): ask the worker again, or cancel.
    On `invalid_request`, the return is malformed or the delegation is already finished: check `inspect` before you ask the worker again.
 5. A `warnings` entry `input_changed` on a hub file that you edited yourself during the flight is expected; on any other file, tell the owner that the worker may have used a stale input.
 6. A `warnings` entry `file_list_mismatch` only says that the worker's own list differs from what Git shows: Git decides.
 
 ### The violation menu
 
-A delegation with the status `violation` stays open: its checkout takes no new delegation and the flow cannot be released until you resolve it.
+A delegation with the status `violation` stays open: its checkout takes no new delegation and `release` is refused with `pending_delegation` until you resolve it.
 Show every path in `violations` with its reason, then:
 
 1. Discard those changes (recommended): after an explicit yes, add a commit in that checkout that restores those paths to the base commit.
+   When a path already equals the base commit at the head, add no commit.
    Then call `delegate-finish` again with the same `id`, the same return, and `"accepted": ["<path>", ...]` for the restored paths: the commits of the worker still touch them, so the helper needs the owner's decision on record.
    The helper verifies again and gives the final status.
 2. Keep them: check the legacy edit policy of that repository for each path and record the wider scope as a decision in the roadmap.
+   The helper does not check the policy: when it does not cover a kept path, show the owner the snippet to edit in that repository and wait.
+   Do not offer this option for `installer_changed` on a skill file that the worker edited: the installation would differ from its bundle.
    Then call `delegate-finish` again with the same `id`, the same return, and `"accepted": ["<path>", ...]` for the paths that the owner keeps.
 3. Discard the whole delegation: after an explicit yes, add a commit in that checkout that restores every changed path to the base commit, call `delegate-finish` with `"result": null`, and reopen the actions.
 
@@ -240,8 +243,9 @@ The checkout keeps the worker's partial commits: tell the owner where they are.
 When you execute an action whose repository is a satellite yourself:
 
 1. Read that repository's instruction file and `.reversa/reversa-config.json`, and apply its policy to every pre-existing file.
-2. Write only the files of the action, test first.
-3. Commit in that repository and record `repository`, `commit`, and `base` in the `progress.jsonl` line.
+2. Write only the files of the action.
+   Run the planned test of the action first; write no test file that the plan does not list.
+3. Commit in that repository and record `repository`, `commit`, and `base` (the head of that repository before your commit) in the `progress.jsonl` line.
    One commit may serve a test action and the action that makes its test pass.
 4. When the harness cannot write in that repository, mark the action blocked and report it.
 
@@ -254,12 +258,13 @@ When you execute an action whose repository is a satellite yourself:
   Uncommitted changes of the main checkout are not in it: say so before dispatch.
 - Pass its root as `checkout`, with the repository's ID.
   The hub can have parallel checkouts too, with the ID `hub`; the hub's main checkout stays yours.
-- Use a new branch for a worktree, named after the feature and the delegation, and tell the owner its name.
+- Use a new branch for a worktree, named after the feature and the action IDs of the group, and tell the owner its name.
   Commits made in the main checkout after the parallel checkout was created are not in it.
   A parallel checkout serves the delegations of one group until integration.
 - After a verified finish, integrate the worker's commits into the repository's main checkout by applying them in order.
   When an apply conflicts, stop and report the conflicting paths; never resolve a conflict alone.
-  Mark an action of a parallel checkout done only after its commits apply to the main checkout, and add `integrated` (the commit in the main checkout) to its `progress.jsonl` line.
+  When the delegation had a discarded violation, do not apply its commits as they are: apply the net change of its scope paths as one commit, and say so.
+  Mark an action of a parallel checkout done only after its commits apply to the main checkout, and add `integrated` (the head of the main checkout after the last applied commit) to its `progress.jsonl` line.
   When the owner discards a conflicting commit, skip it, keep its action open, and append a corrected `progress.jsonl` line.
   In a satellite, integration is a change to that repository and follows its policy.
 - Remove a parallel checkout that you created, after its delegation is accepted or discarded, and after you show the owner what will be removed.
@@ -280,4 +285,5 @@ When you execute an action whose repository is a satellite yourself:
 A delegation is in flight while its `status` is `dispatched`; `inspect` also lists the finished ones.
 A `transfer` moves every scoped delegation in flight to the new owner.
 Record the owner's yes to a delegation in the roadmap's decisions, with the delegation ID.
+When the roadmap is an input of a delegation in flight, that edit gives an expected `input_changed` warning at finish.
 Do not retry an uncertain dispatch before you reconcile it.

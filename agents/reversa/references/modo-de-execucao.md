@@ -78,6 +78,7 @@ An in-flight delegate blocks release and transfer. If dispatch ended without a v
 The section below delegates one phase to one checkout of the same project, with an exact file list.
 To delegate actions to a registered repository or to a parallel checkout, with a write scope that the helper verifies through Git, follow [`coordination.md`](coordination.md).
 That form uses the `REVERSA-DELEGAÇÃO v2` and `REVERSA-RETORNO v2` messages and allows several delegations in flight.
+It leaves the position status as you set it; `inspect` shows `waiting_delegate` only when you are `ready` and delegations are in flight.
 A recorded `OD-10` that approves the plan's delegations counts as the explicit authorization for them.
 The two forms are never in flight together.
 A session in a satellite checkout never claims a flow: the helper refuses with `satellite_checkout`.

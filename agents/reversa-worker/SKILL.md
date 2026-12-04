@@ -26,7 +26,7 @@ O procedimento do coordenador está em [`reversa/references/coordination.md`](..
 - Não decida um gate, não responda pelo dono e não inicie outro fluxo ou outra delegação.
 - Não apague um arquivo que já existia, a menos que o caminho esteja em `deletions` no brief.
 - Não adicione uma dependência nem troque de tecnologia sem uma decisão no brief que permita.
-- Não faça push, não troque de branch que você não criou e não reescreva o histórico.
+- Não faça push, não reescreva o histórico e não troque, renomeie nem apague um branch: faça commit no branch em que o checkout está.
 - Não edite `.reversa/reversa-config.json`: só o dono edita a política de edição do legado.
 
 ## 1. Receber o brief
@@ -36,7 +36,7 @@ O procedimento do coordenador está em [`reversa/references/coordination.md`](..
    Se o harness iniciou você em outra pasta, leia primeiro o arquivo de instruções e `.reversa/reversa-config.json` desse checkout, pelo caminho.
 3. Mostre a posição: `🧭 Reversa › delegação <id> › <agent> › <ação>`.
 4. Leia o skill da fase que o brief nomeia em `agent`, na instalação deste checkout, e [`reversa/references/engineering-defaults.md`](../reversa/references/engineering-defaults.md).
-   Do skill da fase, use as regras de como escrever código e testes; ignore os passos que escrevem estado ou perguntam ao dono.
+   Do skill da fase, use só as seções sobre padrões do projeto e sobre o loop de execução; ignore os passos que escrevem estado ou perguntam ao dono.
 5. Leia cada entrada de `inputs`.
    Se `content` vier preenchido, use esse texto e confira o `sha256`.
    Se uma entrada obrigatória não puder ser lida, pare: devolva `bloqueado` com o motivo `input_unreadable`.
@@ -74,10 +74,10 @@ Quando faltar uma decisão que o brief não traz, pare nessa ação e registre a
 
 ## 4. Fazer commit
 
-1. Confira com `git status` que toda mudança está dentro do `scope`.
+1. Confira com `git status` e com `git log --name-only <baseline.commit>..HEAD` que toda mudança, em todo commit seu, está dentro do `scope`.
    Desfaça qualquer mudança sua fora dele antes de continuar.
 2. Faça commit só dos arquivos que você escreveu, com uma mensagem que cita o `id` da delegação e os IDs das ações; liste em `avisos` qualquer outro caminho com mudança não commitada.
-3. Guarde o identificador do commit; se você não escreveu nada, use o commit atual do checkout.
+3. Guarde o identificador do último commit que você fez; se você não escreveu nada, use o commit atual do checkout.
 
 ## 5. Devolver o retorno
 

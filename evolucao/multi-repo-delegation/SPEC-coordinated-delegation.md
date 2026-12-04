@@ -413,7 +413,7 @@ All files are JSON with a `schema-version`.
   "inputs": [ { "path": "/abs/shop-specs/_reversa_forward/004-cart/roadmap.md", "sha256": "<hash>", "content": null } ],
   "decisions": [ "OD-1: test first", "D-03: ..." ],
   "baseline": { "commit": "<first base commit>", "created": ["src/cart/total.js"] },
-  "deletions": [], "commit_allowed": true }
+  "deletions": [] }
 ```
 
 ```json

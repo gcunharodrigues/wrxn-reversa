@@ -188,3 +188,29 @@ After release, a project returns to the old behavior with `role set standalone` 
 | P1 | One release (1.12.0) at the end, or a release after phase 1 as well | One release: phase 1 alone installs a worker card that names a procedure not yet shipped |
 | P2 | Phases 1 and 2 in parallel worktrees, or in sequence in this session | Parallel: the files do not overlap after step 1.7 |
 | P3 | Flag a skill to the owner when it needs more than about ten changed lines | Yes |
+
+## 8. Execution record (2026-12-04)
+
+| Phase | Result |
+|---|---|
+| 0 to 4 | Done on branch `feat/coordinated-delegation`; `npm run verify` green after each integration |
+| 5.1, 5.2 | Four multi-repository sandboxes added. Round 1: four new scenarios. Round 2: the two-satellites and parallel-checkout scenarios again, plus `forward-pt`, `express-en`, `new-pt`, and `discovery-en` as regression. Every executed flow reached its end; no repository or delegation text leaked into a single-repository flow |
+| 5.3 | One critical code review: four critical, five important, and nine minor findings. All fixed except the stated limit in section 16 of the specification and finding M9 (a whole-repository scope written as `['*', '*/**']` is not reported as such) |
+| 5.6 | `mkdocs build --strict` passed |
+| 5.4, 5.5, 5.7 | Pending the owner's approval of the release |
+
+Not run in this change: the `migrate-en` and `bugs-pt` sandboxes, whose skills did not change.
+Not verified: a real second session through a multi-agent manager; Windows; Git older than 2.31.
+
+Backlog found by the dry runs, not part of this delivery:
+
+1. English paragraphs inside Portuguese skills (`reversa-requirements`, `reversa-plan`, `reversa-coding`, `reversa-new`, `reversa-code-express`, `reversa-clarify`) and two templates.
+2. The helper returns `foreign_owner` when no flow is active and when the same session claims another flow; `invalid_request` names no field.
+3. `reversa-to-do` describes the `[//]` mark in two ways.
+4. `reversa-code-express` does not say which owner decisions a delta touches.
+5. `reversa-add` never shows the unconfirmed default decisions.
+6. `reversa-plan`: `approved` against `detected` for the `Testing` row when tests already exist.
+7. `reversa-resume` aborts without naming `/reversa` or `/reversa-router` for a paused extraction.
+8. `reversa-router`: a feature request during a partial extraction.
+9. A direct request in a satellite has no record for the test tool decision.
+10. Q9 of the specification: specs for the code of a satellite, as separate skills reached through routing.
