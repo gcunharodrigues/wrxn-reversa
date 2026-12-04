@@ -71,3 +71,38 @@ npx wrxn-reversa add-engine
 ```
 
 The installer detects what already exists and adds only what's missing.
+
+---
+
+## Code repositories coordinated from a hub
+
+A team can keep the specs, plans, and Reversa flow state in one repository, the hub, and the code in other repositories.
+Each code repository gets a satellite installation: the skills and agent rules, but no specs and no flow state.
+
+```bash
+# In the code repository
+npx wrxn-reversa install --role=satellite
+
+# In the hub
+npx wrxn-reversa repo add web ../shop-web
+npx wrxn-reversa repo list
+```
+
+The installer asks for the role of the repository; `standalone` is the default and the recommended answer.
+A satellite gets the skills, the worker card in the instruction files, `.reversa/state.json` with `role: "satellite"`, the legacy edit policy, and `.reversa/hooks/`.
+It gets no `plan.md`, `hooks.yml`, `setup.json`, `config.toml`, `config.user.toml`, forward templates, or specs folder.
+The worker card replaces the routing card: no Reversa flow starts in a satellite.
+In a satellite, `.reversa/` is the only folder that Reversa owns.
+
+`repo add <id> <path>` checks that the path is a Git repository with a satellite installation of the same package version as the hub.
+It writes the hub's `.reversa/repositories.json` and the `coordinator` block of the satellite's `.reversa/state.json`.
+The ID uses 2 to 32 lowercase letters, digits, or hyphens, and starts with a letter; `hub` is reserved.
+A different skills language is allowed and reported.
+`repo list` reports a satellite with a different version, a satellite that was moved, and a satellite whose skill files differ from its bundle.
+`repo remove <id>` removes the registration and the satellite's `coordinator` block.
+Only the owner changes `.reversa/repositories.json`; agents give the owner the command to run.
+
+`role set satellite` turns an existing standalone installation into a satellite.
+It is refused while the repository has flow state: an active flow, completed phases, or a Reversa output folder.
+`role set standalone` asks for confirmation and recommends keeping the satellite.
+The hub keeps the dispatch records of coordinated delegations in `.reversa/context/delegations/`, which the installer keeps out of Git.

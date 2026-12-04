@@ -51,6 +51,7 @@ Example: `Type **CONTINUE** (\`CONTINUAR\` also works) to proceed.`
 - Identifier formats and prefixes (`RF-XX`, `RNF-`, `BR-MIGRAR-XXX`, `BR-DESCARTAR-XXX`, `BR-HUMANA-XXX`, `E001`, `Q-NNN`, `CHG-NNN`, `AMB-XXX`).
 - Migration classification values tied to those identifiers: `MIGRAR`, `DESCARTAR`, `DECISÃO HUMANA`.
 - Protocol headers: `REVERSA-DELEGAÇÃO v1`, `REVERSA-RETORNO v1`.
+- Repository roles in `.reversa/state.json` (`standalone`, `satellite`), the `coordinator` block and its keys, `.reversa/repositories.json` and its keys, and the CLI commands `role set` and `repo add`, `repo remove`, `repo list`.
 - The position header has a display form per language (`· waiting for your reply`, `· aguardando sua resposta`); the optional recovery hook always prints the Portuguese form.
 - Emoji markers (`🟢`, `🟡`, `🔴`, `⚠️`, `🛑`, `✅`, `🧭`).
 
@@ -110,6 +111,13 @@ Use the English public docs in `docs/` (files without `.pt.md` or `.es.md`) as t
 | ciclo forward | forward cycle |
 | emenda | amendment |
 | política de edição do legado | legacy edit policy |
+| hub (repositório com specs, planos e estado do fluxo) | hub |
+| repositório satélite, satélite | satellite repository, satellite |
+| papel do repositório | repository role |
+| registro de repositórios | repository registry |
+| coordenador | coordinator |
+| trabalhador | worker |
+| cartão de roteamento, cartão do trabalhador | routing card, worker card |
 | precificação | pricing |
 | pontos de função | function points |
 | mini-site | mini-site |

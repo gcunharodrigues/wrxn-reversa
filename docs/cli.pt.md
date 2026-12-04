@@ -94,3 +94,31 @@ npx wrxn-reversa uninstall
 Remove os arquivos intactos da instalação e os metadados.
 O comando preserva edições locais, arquivos não rastreados e a configuração do projeto.
 Ele pede confirmação separada para remover a pasta de especificações.
+
+---
+
+### `role set`
+
+```bash
+npx wrxn-reversa role set satellite
+npx wrxn-reversa role set standalone
+```
+
+Muda o papel de uma instalação existente e reescreve o cartão do Reversa de acordo com ele.
+`install --role=satellite` define o papel de uma instalação nova; `install` sobre uma instalação existente mantém o papel dela.
+`role set satellite` é recusado enquanto o repositório tem estado de fluxo.
+Veja [Instalação](instalacao.md) para hubs e satélites.
+
+---
+
+### `repo`
+
+```bash
+npx wrxn-reversa repo add <id> <caminho>
+npx wrxn-reversa repo remove <id>
+npx wrxn-reversa repo list
+```
+
+Rode estes comandos no hub.
+Eles gerenciam `.reversa/repositories.json` e o bloco `coordinator` de cada satélite.
+`repo list` informa um satélite com outra versão, um satélite que mudou de lugar e arquivos de skill editados.

@@ -10,6 +10,8 @@ import install from '../lib/commands/install.js';
 import runUpdate from '../lib/commands/update.js';
 import addEngine from '../lib/commands/add-engine.js';
 import uninstall from '../lib/commands/uninstall.js';
+import showStatus from '../lib/commands/status.js';
+import setRole from '../lib/commands/role.js';
 import { hashContent, hashFile, indexManifest, loadManifest, saveManifest } from '../lib/installer/manifest.js';
 import { findBlock, removeRange, renderCard } from '../lib/installer/entry-block.js';
 import { getPackageInfo } from '../lib/utils/package-info.js';
@@ -39,6 +41,16 @@ const STACK_REFERENCE = `${SHARED}/reversa/references/stack-record.md`;
 const LINK = `${CLAUDE}/reversa-add/linked`;
 const SKILL_LINK = `${CLAUDE}/reversa-scout`;
 const SAFE_OUTPUT = '_reversa_sdd/screen.md';
+const DELEGATIONS = '.reversa/context/delegations/.gitignore';
+// Files of a standalone installation that a satellite never gets (R3).
+const HUB_ONLY = ['.reversa/plan.md', '.reversa/hooks.yml', '.reversa/setup.json', '.reversa/config.toml',
+  '.reversa/config.user.toml', '.reversa/templates', '_reversa_sdd', '_reversa_forward', DELEGATIONS];
+const WORKER_CARD = { pt: /## Papel deste repositório\n/, en: /## Role of this repository\n/ };
+const ROUTING_CARD = { pt: /## Roteamento\n/, en: /## Routing\n/ };
+const SATELLITE_POLICY = {
+  pt: /Neste repositório satélite, o Reversa guarda os próprios arquivos só em `\.reversa\/`\./,
+  en: /In this satellite repository, Reversa keeps its own files only in `\.reversa\/`\./,
+};
 const CAN_LINK = process.platform !== 'win32';
 const text = file => readFileSync(file, 'utf8');
 const state = () => JSON.parse(text(STATE));
@@ -63,6 +75,109 @@ async function fixture() {
   assert.equal(state().package_name, 'wrxn-reversa');
   assert.equal(state().version, getPackageInfo().version);
   assert.ok(state().engines.includes('codex') && existsSync(SHARED_RESTORE));
+  // A standalone installation records no role and is the hub of its delegations.
+  assert.ok(!('role' in state()));
+  assert.ok(manifest().has(DELEGATIONS));
+}
+
+// Text of every instruction file that carries the Reversa card.
+function cards() {
+  const owned = ['.claude/rules/reversa.md', '.agents/rules/reversa.md'].filter(existsSync).map(text);
+  return [...owned, ...['AGENTS.md', 'CLAUDE.md'].map(file => findBlock(text(file)).inner)];
+}
+
+function assertSatellite(lang) {
+  assert.equal(state().role, 'satellite');
+  assert.equal(state().skills_language, lang);
+  for (const rel of ['.reversa/reversa-config.json', '.reversa/hooks/check-legacy-policy.mjs', VERSION, MANIFEST,
+    '.reversa/_config/manifest.yaml', SHARED_RESTORE, `${CLAUDE}/reversa-forward/SKILL.md`, '.claude/agents/impeccable-documenter.md']) {
+    assert.ok(existsSync(rel), `A satellite needs ${rel}`);
+  }
+  for (const rel of HUB_ONLY) assert.ok(!existsSync(rel), `A satellite must not have ${rel}`);
+  for (const card of cards()) {
+    assert.match(card, WORKER_CARD[lang]);
+    assert.doesNotMatch(card, ROUTING_CARD[lang]);
+    assert.match(card, SATELLITE_POLICY[lang]);
+    assert.doesNotMatch(card, /_reversa_sdd/);
+  }
+}
+
+// R1 to R5: a satellite installation, then update, add-engine, status, and uninstall keep its role.
+async function satelliteCases(lang) {
+  skillsLanguage = lang;
+  selectedForInstall = ['claude-code', 'codex'];
+  await install(['--copy', '--role=satellite']);
+  assertSatellite(lang);
+  // R7: no flow starts in a satellite.
+  const cwd = realpathSync(process.cwd());
+  const attempt = spawnSync(process.execPath, [join(cwd, SHARED, 'reversa/scripts/session-state.mjs'), cwd], {
+    input: JSON.stringify({ op: 'claim', identity: { harness: 'omp', session: 'worker' }, position: {
+      flow: 'forward', orchestrator: 'reversa-forward', agent: 'reversa-forward',
+      skill_path: join(cwd, SHARED, 'reversa-forward/SKILL.md'), step: 'Start', step_index: null, step_total: null, status: 'ready' } }),
+    encoding: 'utf8', timeout: 3000,
+  });
+  assert.match(attempt.stdout, /"code":"satellite_checkout"/);
+  await update();
+  assertSatellite(lang);
+  // An install over a satellite is an update and keeps the role, whatever the question says.
+  await install(['--copy']);
+  assertSatellite(lang);
+  selectedForAdd = ['cursor'];
+  await addEngine();
+  assertSatellite(lang);
+  assert.match(text('.cursor/rules/reversa.mdc'), WORKER_CARD[lang]);
+  setState({ ...state(), coordinator: { path: '../shop-specs', 'repository-id': 'web' } });
+  await showStatus();
+  await uninstall();
+  for (const rel of [STATE, VERSION, MANIFEST, 'AGENTS.md', 'CLAUDE.md', '.agents/rules/reversa.md', SHARED_RESTORE]) {
+    assert.ok(!existsSync(rel), `${rel} should be removed`);
+  }
+}
+
+// R6: `role set` changes the role of an existing installation.
+async function roleCases() {
+  await install(['--copy', '--role=satellite']);
+  assertSatellite('pt');
+  roleAnswer = 'keep';
+  await setRole(['set', 'standalone']);
+  assertSatellite('pt');
+  setState({ ...state(), coordinator: { path: '../shop-specs', 'repository-id': 'web' } });
+  roleAnswer = 'switch';
+  await setRole(['set', 'standalone']);
+  assert.ok(!('role' in state()) && !('coordinator' in state()));
+  for (const card of cards()) assert.match(card, ROUTING_CARD.pt);
+  for (const rel of ['.reversa/plan.md', '.reversa/hooks.yml', '.reversa/setup.json', '.reversa/config.toml',
+    '.reversa/config.user.toml', '.reversa/templates/requirements-template.md', DELEGATIONS]) {
+    assert.ok(existsSync(rel), `A standalone installation needs ${rel}`);
+  }
+  assert.ok(manifest().has(DELEGATIONS) && manifest().has('.reversa/plan.md'));
+  // The hub keeps its dispatch records out of Git.
+  const git = spawnSync('git', ['init', '-q'], { encoding: 'utf8' });
+  if (!git.error) {
+    const check = spawnSync('git', ['check-ignore', '-q', '.reversa/context/delegations/D-1.json'], { encoding: 'utf8' });
+    assert.equal(check.status, 0, 'dispatch records must be ignored by Git');
+  }
+  unlinkSync(DELEGATIONS);
+  await update();
+  assert.ok(existsSync(DELEGATIONS));
+
+  // Refused while the repository has flow state.
+  mkdirSync('_reversa_forward/001-cart', { recursive: true });
+  await setRole(['set', 'satellite']);
+  assert.ok(!('role' in state()));
+  assert.equal(process.exitCode, 1);
+  process.exitCode = 0;
+  rmSync('_reversa_forward', { recursive: true });
+  setState({ ...state(), completed: ['reconhecimento'] });
+  await setRole(['set', 'satellite']);
+  assert.ok(!('role' in state()));
+  assert.equal(process.exitCode, 1);
+  process.exitCode = 0;
+  setState({ ...state(), completed: [] });
+  await setRole(['set', 'satellite']);
+  assert.equal(state().role, 'satellite');
+  for (const card of cards()) assert.match(card, WORKER_CARD.pt);
+  await assert.rejects(setRole(['set', 'hub']), /Usage: role set satellite\|standalone/);
 }
 
 // Language of the skills, the routing card, and the installed templates.
@@ -614,6 +729,9 @@ const SCENARIOS = {
   'custom-agent-boundaries': customAgentBoundaries,
   'shared-directory-alias': sharedDirectoryAlias,
   'unsafe-skill-directory': unsafeSkillDirectory,
+  satellite: () => satelliteCases('pt'),
+  'satellite-en': () => satelliteCases('en'),
+  role: roleCases,
   'linked-layout': () => testLinkedLayout({
     install: engines => { selectedForInstall = engines; },
     add: engines => { selectedForAdd = engines; },
@@ -630,6 +748,7 @@ let confirmUpdate = true;
 let uninstallAnswer = 'remove';
 let uninstallBackup = true;
 let restoreAnswer = 'none';
+let roleAnswer = 'keep';
 let ownOnUpdateConfirm;
 let selectedForInstall = ['claude-code', 'codex', 'gemini-cli'];
 let selectedForAdd = [];
@@ -646,6 +765,7 @@ if (scenario) {
           engines: selectedForInstall,
           project_name: 'Installer test', user_name: 'Test user', chat_language: 'pt-br',
           doc_language: 'English', skills_language: skillsLanguage, output_folder: '_reversa_sdd', git_strategy: 'commit', answer_mode: 'chat',
+          role: 'standalone',
         };
         case 'strategy': {
           const file = /"(.+)"/.exec(question.message)[1];
@@ -660,6 +780,7 @@ if (scenario) {
         case 'backup': return { backup: uninstallBackup };
         case 'removeUnrecorded': return { removeUnrecorded: true };
         case 'restore': return { restore: restoreAnswer };
+        case 'keepRole': return { keepRole: roleAnswer };
         default: throw new Error(`Unexpected prompt: ${question.name}`);
       }
     };
@@ -676,7 +797,8 @@ if (scenario) {
 } else {
   const tmp = mkdtempSync(join(tmpdir(), 'reversa-lifecycle-'));
   try {
-    const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'language', 'ownership', 'custom-agent-boundaries'];
+    const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'language', 'ownership', 'custom-agent-boundaries',
+      'satellite', 'satellite-en', 'role'];
     if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback', 'shared-directory-alias', 'unsafe-skill-directory');
     for (const name of cases) {
       const cwd = join(tmp, name);
@@ -722,6 +844,16 @@ if (scenario) {
       } else if (name === 'custom-agent-boundaries') {
         assert.match(stdout, /Restore \.claude\/agents\/impeccable-documenter\.md/);
         assert.match(stdout, /Keep \.omp\/agents\/impeccable-documenter\.md \(modified\)/);
+      } else if (name.startsWith('satellite')) {
+        assert.match(stdout, /Role: +satellite/);
+        assert.match(stdout, /Coordinator: +\.\.\/shop-specs \(repository ID web\)/);
+        // R5: an update of a satellite plans none of the hub files.
+        assert.doesNotMatch(stdout, /(Add|Restore|Refresh|Replace) \.reversa\/(templates|hooks\.yml|plan\.md|config|setup\.json|context)/);
+        assert.match(stdout, /run `repo remove web` in the hub/);
+      } else if (name === 'role') {
+        assert.match(stdout, /Cannot make this repository a satellite: it has flow state \(_reversa_forward\/\)/);
+        assert.match(stdout, /Cannot make this repository a satellite: it has flow state \(completed phases\)/);
+        assert.match(stdout, /run `repo remove web` in the hub/);
       } else if (!['linked-layout', 'shared-directory-alias', 'unsafe-skill-directory'].includes(name)) {
         assert.match(stdout, name === 'update' ? /Keep .*reversa-add\/notes.md/ : /Remove .*reversa-add\/notes.md/);
         if (name !== 'update') assert.match(stdout, /Backup of the removed files: _reversa_backup\/.+\.tar\.gz/);

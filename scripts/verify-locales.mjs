@@ -18,7 +18,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEXT = new Set(['.md', '.yaml', '.yml', '.feature', '.tpl', '.json', '.toml', '.html', '.txt']);
 const SKIP_SKILLS = new Set(['impeccable']);
 // Installed templates that carry prose. Other template trees are package assets.
-const TEMPLATE_SCOPE = [/^forward\//, /^hooks\/README\.md$/, /^plan\.md$/, /^engines\/card\.md$/, /^config(\.user)?\.toml$/,
+const TEMPLATE_SCOPE = [/^forward\//, /^hooks\/README\.md$/, /^plan\.md$/, /^engines\/(worker-)?card\.md$/, /^config(\.user)?\.toml$/,
   // Must stay an exact copy of the paradigm-advisor catalog (verify-references.py).
   /^migration\/catalogs\/paradigm_catalog\.md$/];
 

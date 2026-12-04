@@ -9,8 +9,11 @@ What the hook blocks:
 - Any change to a file that already exists outside the folders Reversa owns when `allowLegacyEdits` is `false`, or when the config is missing or invalid (fail safe). Creating a new file is always allowed; editing a newly created file again needs its path in `allowedPaths`, because the hook does not know who created it.
 - A write to a path that matches no glob in `allowedPaths` when `allowLegacyEdits` is `true`.
 - Any write by the agent to `.reversa/reversa-config.json`: only the user changes the config, by hand.
+- Any write by the agent to `.reversa/repositories.json`: only the `repo` command, run by the user, changes the repository registry of a hub.
 
 Reversa's own folders always stay writable, regardless of the policy.
+In a satellite repository, `.reversa/` is the only folder Reversa owns.
+The policy of the repository where the file lives applies: the hook uses the nearest installation above the file, also when the session runs in another folder, for example in a hub that writes to a satellite.
 
 ### Installation (manual step)
 

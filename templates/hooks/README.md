@@ -9,8 +9,11 @@ O que o hook bloqueia:
 - Qualquer alteração em arquivo que já existe fora das pastas próprias do Reversa quando `allowLegacyEdits` é `false`, ou quando a config está ausente ou inválida (falha segura). Criar arquivo novo é sempre permitido; editar de novo um arquivo recém-criado exige o caminho em `allowedPaths`, porque o hook não sabe quem o criou.
 - Escrita em caminho que não casa com nenhum glob de `allowedPaths` quando `allowLegacyEdits` é `true`.
 - Qualquer escrita do agente em `.reversa/reversa-config.json`: a config só muda pela mão do usuário.
+- Qualquer escrita do agente em `.reversa/repositories.json`: o registro de repositórios do hub só muda pelo comando `repo`, rodado pelo usuário.
 
 As pastas próprias do Reversa continuam sempre graváveis, independentemente da política.
+Num repositório satélite, a única pasta própria do Reversa é `.reversa/`.
+Vale a política do repositório onde o arquivo está: o hook usa a instalação mais próxima acima do arquivo, também quando a sessão roda em outra pasta, por exemplo num hub que escreve num satélite.
 
 ### Instalação (passo manual)
 

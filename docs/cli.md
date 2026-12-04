@@ -130,3 +130,31 @@ The command preserves project configuration in `.reversa/`, your own files outsi
 It unlinks managed mirrors even when their canonical target is missing.
 It never removes an unrelated or retargeted link or follows it into another checkout.
 It asks separately whether to remove the specifications folder.
+
+---
+
+### `role set`
+
+```bash
+npx wrxn-reversa role set satellite
+npx wrxn-reversa role set standalone
+```
+
+Changes the role of an existing installation and rewrites the Reversa card to match it.
+`install --role=satellite` sets the role of a new installation; `install` over an existing one keeps its role.
+`role set satellite` is refused while the repository has flow state.
+See [Installation](instalacao.md) for hubs and satellites.
+
+---
+
+### `repo`
+
+```bash
+npx wrxn-reversa repo add <id> <path>
+npx wrxn-reversa repo remove <id>
+npx wrxn-reversa repo list
+```
+
+Run these commands in the hub.
+They manage `.reversa/repositories.json` and the `coordinator` block of each satellite.
+`repo list` reports a satellite with another version, a moved satellite, and edited skill files.

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Hook PreToolUse (Claude Code) do Reversa: enforcement duro e opcional da
 // política de edição do legado definida em .reversa/reversa-config.json.
+// Vale a política do repositório onde o arquivo está: a instalação mais
+// próxima acima do arquivo, não a pasta da sessão (um hub escreve num satélite).
 //
 // Bloqueia a alteração de arquivo pré-existente fora das pastas próprias do
 // Reversa quando a política proíbe (allowLegacyEdits=false, config
@@ -10,9 +12,11 @@
 // Instalação: ver README.md nesta pasta.
 
 import { readFileSync, existsSync } from 'node:fs';
-import { join, resolve, relative, isAbsolute } from 'node:path';
+import { join, resolve, relative, isAbsolute, dirname } from 'node:path';
 
 const CONFIG_REL = '.reversa/reversa-config.json';
+// Registro de repositórios do hub: só o dono o altera, pelo comando `repo`.
+const REGISTRY_REL = '.reversa/repositories.json';
 
 function deny(reason) {
   process.stdout.write(JSON.stringify({
@@ -25,16 +29,26 @@ function deny(reason) {
   process.exit(0);
 }
 
-// Pastas sempre graváveis do Reversa (output_folder e forward_folder vêm do state.json)
+// Pastas sempre graváveis do Reversa (output_folder e forward_folder vêm do state.json).
+// Num satélite, `.reversa/` é a única pasta do Reversa.
 function reversaFolders(projectRoot) {
   let output = '_reversa_sdd';
   let forward = '_reversa_forward';
   try {
     const state = JSON.parse(readFileSync(join(projectRoot, '.reversa', 'state.json'), 'utf8'));
+    if (state.role === 'satellite') return ['.reversa'];
     if (typeof state.output_folder === 'string' && state.output_folder) output = state.output_folder;
     if (typeof state.forward_folder === 'string' && state.forward_folder) forward = state.forward_folder;
   } catch { /* defaults */ }
   return ['.reversa', output, '_reversa_docs', forward, '_reversa_bugs', '_reversa_refactor'];
+}
+
+// Raiz da instalação mais próxima acima do arquivo: a primeira pasta com `.reversa/`.
+function nearestInstallation(abs) {
+  for (let dir = dirname(abs); ; dir = dirname(dir)) {
+    if (existsSync(join(dir, '.reversa'))) return dir;
+    if (dirname(dir) === dir) return null;
+  }
 }
 
 // Glob simples relativo à raiz: `*` (sem `/`), `?` (um char sem `/`), `**` (qualquer coisa).
@@ -73,16 +87,18 @@ function main() {
   const target = payload.tool_input?.file_path ?? payload.tool_input?.notebook_path;
   if (!target || typeof target !== 'string') process.exit(0);
 
-  const projectRoot = resolve(payload.cwd ?? process.cwd());
-  const abs = isAbsolute(target) ? resolve(target) : resolve(projectRoot, target);
+  const sessionRoot = resolve(payload.cwd ?? process.cwd());
+  const abs = isAbsolute(target) ? resolve(target) : resolve(sessionRoot, target);
+  // Sem instalação acima do arquivo, vale a pasta da sessão, como antes.
+  const projectRoot = nearestInstallation(abs) ?? sessionRoot;
   const rel = relative(projectRoot, abs).replace(/\\/g, '/');
 
   // Fora da raiz do projeto: fora da jurisdição desta política
   if (rel.startsWith('..') || isAbsolute(rel)) process.exit(0);
 
-  // A config só muda pela mão do usuário (EC-07): agente nunca escreve nela
-  if (rel === CONFIG_REL) {
-    deny(`A política do Reversa proíbe o agente de criar ou editar \`${CONFIG_REL}\`. Alterações nesse arquivo são ato exclusivo do usuário.`);
+  // A config e o registro só mudam pela mão do usuário (EC-07): agente nunca escreve neles
+  if (rel === CONFIG_REL || rel === REGISTRY_REL) {
+    deny(`A política do Reversa proíbe o agente de criar ou editar \`${rel}\`. Alterações nesse arquivo são ato exclusivo do usuário.`);
   }
 
   // Pastas próprias do Reversa: sempre graváveis (RF-07), também quando ficam

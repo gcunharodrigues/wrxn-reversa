@@ -53,7 +53,46 @@ try {
   assert.ok(!allowed('src/a.ts', open(['src/**/*.js'])));
   // Patterns that leave the root are ignored: an all-invalid list blocks.
   assert.ok(!allowed('src/a.js', open(['../**', '/etc/**'])));
+
+  // The repository registry of a hub is owner-only, like the policy file.
+  assert.ok(!allowed('.reversa/repositories.json', open([])));
+  assert.ok(!allowed('.reversa/repositories.json', open([]), { fresh: true }));
   console.log('  ✓ legacy edit policy hook');
+
+  // The policy of the repository where the file lives applies, whatever the session folder is.
+  // A satellite keeps its Reversa files only in `.reversa/`.
+  const hub = join(root, 'hub');
+  const satellite = join(root, 'shop-web');
+  const install = (dir, config, state) => {
+    mkdirSync(join(dir, '.reversa'), { recursive: true });
+    writeFileSync(join(dir, '.reversa', 'reversa-config.json'), JSON.stringify(config));
+    if (state) writeFileSync(join(dir, '.reversa', 'state.json'), JSON.stringify(state));
+  };
+  const write = (cwd, file, { fresh = false } = {}) => {
+    if (!fresh) { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, 'existing\n'); }
+    const run = spawnSync(process.execPath, [HOOK], {
+      input: JSON.stringify({ tool_name: 'Edit', cwd, tool_input: { file_path: file } }), encoding: 'utf8', timeout: 5000,
+    });
+    return run.status === 0 && !/"permissionDecision":\s*"deny"/.test(run.stdout);
+  };
+  install(hub, open([]), { role: 'standalone' });
+  install(satellite, { version: 1, allowLegacyEdits: false }, { role: 'satellite' });
+  assert.ok(write(hub, join(hub, 'src/a.js')));
+  assert.ok(!write(hub, join(satellite, 'src/a.js')));
+  assert.ok(write(hub, join(satellite, 'src/new.js'), { fresh: true }));
+  assert.ok(write(hub, join(satellite, '.reversa/context/notes.md')));
+  assert.ok(!write(hub, join(satellite, '_reversa_sdd/domain.md')));
+  assert.ok(!write(hub, join(satellite, '_reversa_forward/001/actions.md')));
+  assert.ok(!write(hub, join(satellite, '.reversa/reversa-config.json')));
+  assert.ok(!write(satellite, join(hub, '.reversa/repositories.json')));
+  // A standalone installation keeps its output folders writable.
+  assert.ok(write(satellite, join(hub, '_reversa_sdd/domain.md')));
+  install(satellite, open(['src/**']), { role: 'satellite' });
+  assert.ok(write(hub, join(satellite, 'src/a.js')));
+  assert.ok(!write(hub, join(satellite, 'lib/a.js')));
+  // A file under no installation and outside the session folder stays outside the policy.
+  assert.ok(write(hub, join(root, 'elsewhere/a.js')));
+  console.log('  ✓ legacy edit policy hook: nearest installation and satellite folders');
 } finally {
   rmSync(root, { recursive: true, force: true });
 }

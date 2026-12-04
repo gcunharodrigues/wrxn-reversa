@@ -71,3 +71,38 @@ npx wrxn-reversa add-engine
 ```
 
 O instalador detecta o que já existe e adiciona só o que falta.
+
+---
+
+## Repositórios de código coordenados a partir de um hub
+
+Um time pode manter as specs, os planos e o estado dos fluxos Reversa num repositório, o hub, e o código em outros repositórios.
+Cada repositório de código recebe uma instalação satélite: as skills e as regras dos agentes, sem specs e sem estado de fluxo.
+
+```bash
+# No repositório de código
+npx wrxn-reversa install --role=satellite
+
+# No hub
+npx wrxn-reversa repo add web ../shop-web
+npx wrxn-reversa repo list
+```
+
+O instalador pergunta o papel do repositório; `standalone` é o padrão e a resposta recomendada.
+Um satélite recebe as skills, o cartão do trabalhador nos arquivos de instrução, `.reversa/state.json` com `role: "satellite"`, a política de edição do legado e `.reversa/hooks/`.
+Ele não recebe `plan.md`, `hooks.yml`, `setup.json`, `config.toml`, `config.user.toml`, templates do forward nem pasta de specs.
+O cartão do trabalhador substitui o cartão de roteamento: nenhum fluxo Reversa começa num satélite.
+Num satélite, `.reversa/` é a única pasta do Reversa.
+
+`repo add <id> <caminho>` confere que o caminho é um repositório Git com instalação satélite da mesma versão de pacote do hub.
+Ele grava o `.reversa/repositories.json` do hub e o bloco `coordinator` do `.reversa/state.json` do satélite.
+O ID tem de 2 a 32 letras minúsculas, dígitos ou hifens e começa com letra; `hub` é reservado.
+Um idioma de skills diferente é permitido e informado.
+`repo list` informa um satélite com versão diferente, um satélite que mudou de lugar e um satélite com arquivos de skill diferentes do pacote.
+`repo remove <id>` remove o registro e o bloco `coordinator` do satélite.
+Só o dono altera `.reversa/repositories.json`; os agentes passam ao dono o comando a rodar.
+
+`role set satellite` transforma uma instalação standalone existente em satélite.
+O comando é recusado enquanto o repositório tem estado de fluxo: um fluxo ativo, fases concluídas ou uma pasta de saída do Reversa.
+`role set standalone` pede confirmação e recomenda manter o satélite.
+O hub guarda os registros de despacho das delegações coordenadas em `.reversa/context/delegations/`, que o instalador mantém fora do Git.
