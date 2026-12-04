@@ -133,7 +133,9 @@ Ao encaminhar, leia o `SKILL.md` inteiro na pasta irmã da skill ativa, no mesmo
 
 ### 5. Execução sequencial dos 4 agentes
 
-**Fase 0 (vendor bundle), antes do Mapper**: garanta que `assets/vendor/` está populado executando o procedimento de bundle vendor descrito no Passo 0 de `reversa-docs-publisher/SKILL.md` na pasta irmã. Isso baixa Three.js, OrbitControls, D3, Highcharts e módulos via `references/vendor-pins.yaml` nessa mesma pasta com retry de CDN. As páginas que o Mapper, Analyst e Storyteller geram referenciam essas libs locais via `<script src="assets/vendor/...">`; se as libs não estiverem no disco quando o usuário abrir, as páginas quebram.
+**Fase 0 (vendor bundle), antes do Mapper**: execute o Passo 0 de `reversa-docs-publisher/SKILL.md` na pasta irmã e leia `reversa-docs-publisher/references/vendor-pins.yaml` para popular `assets/vendor/`.
+As páginas usam essas bibliotecas locais quando abertas pelo usuário.
+Resolva `templates/documentation/` a partir da fonte do Reversa ou do pacote npm extraído, não da raiz do projeto instalado.
 
 Em modo isolado (usuário chamou `/reversa-docs-mapper` sem orquestrador), o agente isolado deve executar o mesmo Passo 0 do Publisher como preâmbulo do próprio processo, se `assets/vendor/` estiver vazio.
 
@@ -232,7 +234,7 @@ Após resumo, compactação ou retomada, releia o checkpoint, os artefatos da et
 Essas invariantes valem para Mapper, Analyst, Storyteller e Publisher. O Publisher é o guardião final, mas qualquer agente que violar quebra a invariante:
 
 1. **Funciona via `file://`**: usuário abre `index.html` com duplo clique e tudo funciona. Nenhuma página faz `fetch()` para arquivos locais (CORS bloqueia origin `null`). Dados vêm de `window.RV_DATA.<chave>`, injetado pelo `assets/js/data.js` que o Publisher gera no passo 3.
-2. **Funciona offline**: nenhuma página tem `<script src="https://...">` para CDN. Libs externas (Three.js, D3, Highcharts, OrbitControls e módulos) ficam em `assets/vendor/`, baixadas pelo Publisher via `agents/reversa-docs-publisher/references/vendor-pins.yaml`.
+2. **Funciona offline**: nenhuma página tem `<script src="https://...">` para CDN. O Publisher baixa as bibliotecas em `assets/vendor/` conforme `reversa-docs-publisher/references/vendor-pins.yaml`.
 3. **Nav reflete `pagesGenerated`**: o `<!-- NAV_LINKS -->` do `viewer.html` é preenchido pelo Publisher no passo 4, lendo `.state.json.pagesGenerated`. Páginas omitidas não aparecem no nav. Mapper, Analyst e Storyteller **deixam o marcador como está**, sem preencher hardcoded.
 4. **Smoke test no Publisher**: o Publisher faz teste real de carregamento (http.server + GET + grep de padrões de erro) antes de declarar sucesso. Falha aparece em destaque no resumo final.
 5. **Scripts Python emitidos sempre começam com preâmbulo de encoding** para evitar `UnicodeEncodeError` em Windows com Python 3.12+ default cp1252:

@@ -1,6 +1,8 @@
 # Salidas generadas
 
-Todo lo que Reversa produce va a la carpeta `_reversa_sdd/`. El proyecto heredado nunca es tocado.
+El descubrimiento escribe en `output_folder`, cuyo valor predeterminado es `_reversa_sdd`.
+Forward registra las features en `forward_folder`, cuyo valor predeterminado es `_reversa_forward`.
+El descubrimiento no modifica el código del producto.
 
 El conjunto de artefactos generados depende del **nivel de documentación** elegido al inicio del análisis:
 
@@ -15,7 +17,7 @@ El conjunto de artefactos generados depende del **nivel de documentación** eleg
 ## Estructura completa
 
 ```
-_reversa_sdd/
+<output_folder>/
 ├── inventory.md              # Inventario del proyecto — todos
 ├── dependencies.md           # Dependencias con versiones — todos
 ├── code-analysis.md          # Análisis técnico por módulo — todos
@@ -32,7 +34,12 @@ _reversa_sdd/
 ├── confidence-report.md      # Reporte de confianza 🟢🟡🔴 — todos
 ├── gaps.md                   # Brechas sin resolver — completo+
 ├── questions.md              # Preguntas para validación humana — todos
-├── sdd/                      # Specs por componente — todos
+├── stack.md                  # Stack y evidencias — todos los niveles
+├── interaction-conventions.md # Solo cuando hay interfaz
+├── <unit>/                   # Una carpeta por unidad de descubrimiento
+│   ├── requirements.md
+│   ├── design.md
+│   └── tasks.md
 ├── openapi/                  # Specs de API — completo+
 ├── user-stories/             # User stories — completo+
 ├── adrs/                     # Decisiones arquitectónicas retroactivas — completo+
@@ -48,6 +55,8 @@ _reversa_sdd/
     ├── code-spec-matrix.md   # Archivo de código a spec correspondiente — completo+
     └── bugs.md               # Matriz BUG ↔ SPEC (reversa-debugger-graph)
 ```
+
+Los proyectos nuevos usan `prd.md` y `sdd/*.md` en `output_folder` en lugar de la estructura por unidad.
 
 ---
 

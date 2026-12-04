@@ -19,6 +19,13 @@ El estilista cataloga el guardarropa del sistema: paleta de colores, tipografía
 
 ---
 
+## Qué documenta
+
+Lee hojas de estilo, temas, componentes y capturas disponibles para identificar tokens existentes.
+Registra paleta, tipografía, espaciado, puntos de quiebre y otros tokens como sombras o radios.
+Reúne componentes reutilizables, estados y variantes con sus fuentes.
+No inventa una guía visual si el producto no ofrece evidencia suficiente.
+
 ## Qué produce
 
 | Archivo | Contenido |

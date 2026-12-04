@@ -83,8 +83,8 @@ Estado: `active-ideation.json`, `_reversa_sdd/brainstorms/<NNN>-*/`. Saída: gre
 Guiado: brief → Ideator → Researcher → Drafter → Spec SDD, com CONTINUAR entre eles. Expresso: entrevista única → INICIAR → os mesmos quatro → requirements → plan → to-do → coding (clarify pulado).
 Estado: `state.json#newproject_progress`. Saída: guiado F4; expresso `/reversa-sync`, depois F1 (specs 🟢 do código novo) ou F12.
 
-**F4 Feature (ciclo forward).** Porta `/reversa-forward`; atalho `/reversa-requirements <ideia>`. Coding exige âncora (`architecture.md` + `domain.md`, ou `prd.md` + `sdd/`).
-requirements → clarify? (se houver `[DÚVIDA]`) → quality? → plan → to-do → audit? → coding → add?* → sync?
+**F4 Feature (ciclo forward).** Porta `/reversa-forward`; atalho `/reversa-requirements <ideia>`. Coding exige uma âncora para o alvo selecionado: legado (`architecture.md` + `domain.md`), greenfield (`prd.md` + `sdd/`) ou migração concluída (`migration/handoff.md` + `migration/target_architecture.md`).
+requirements → clarify? (se houver `[DÚVIDA]`) → plan → to-do → audit? → quality? → coding → add?* → sync?
 Estado: `active-requirements.json`, `_reversa_forward/<NNN>-*/` (`progress.jsonl`, `legacy-impact.md`, `regression-watch.md`). Saída: nova feature (F4), `/reversa-resume` para uma pausada, F13 por feature, F1 de tempos em tempos (re-extração).
 
 **F5 Fila sem parar.** Porta `/reversa-forward-autonomous`. Exige specs e política de edição liberada, se a fila chegar ao coding.

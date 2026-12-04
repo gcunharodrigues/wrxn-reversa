@@ -23,6 +23,11 @@ Las specs no son documentación para que los humanos lean en una tarde tranquila
 
 El Writer nunca genera todo de una vez. Lee la decisión de organización guardada en `[specs]` del `config.toml`, monta un plan con todas las units, lo presenta para tu aprobación, y luego genera un archivo a la vez esperando tu confirmación antes de continuar. Esto permite revisión incremental.
 
+1. Presenta el plan por unidad y espera su aprobación.
+2. Genera `requirements.md`, `design.md` y `tasks.md` con trazabilidad a las fuentes.
+3. Registra el progreso de cada archivo para retomar sin duplicar trabajo.
+4. Genera al final los artefactos transversales que correspondan al nivel de documentación elegido.
+
 ---
 
 ## Layout de salida: feature folders

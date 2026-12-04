@@ -1,6 +1,8 @@
 # Generated outputs
 
-Everything Reversa produces goes to the `_reversa_sdd/` folder (or whatever name you configure in `config.toml`). The legacy project is never touched.
+Discovery writes to the configured `output_folder`, which defaults to `_reversa_sdd`.
+Forward writes feature artifacts under `forward_folder`, which defaults to `_reversa_forward`.
+Discovery does not edit product code.
 
 The set of artifacts generated depends on the **documentation level** chosen at the start of the analysis:
 
@@ -15,7 +17,7 @@ The set of artifacts generated depends on the **documentation level** chosen at 
 ## Full structure
 
 ```
-_reversa_sdd/
+<output_folder>/
 ├── inventory.md              # Project inventory — all levels
 ├── dependencies.md           # Dependencies with versions — all levels
 ├── code-analysis.md          # Technical analysis per module — all levels
@@ -32,8 +34,12 @@ _reversa_sdd/
 ├── confidence-report.md      # Confidence report 🟢🟡🔴 — all levels
 ├── gaps.md                   # Unresolved gaps — complete+
 ├── questions.md              # Human validation questions — all levels
-├── sdd/                      # Specs per component — all levels
-│   └── [component].md
+├── stack.md                  # Stack and evidence — all levels
+├── interaction-conventions.md # Only when the project has a UI
+├── <unit>/                   # Legacy discovery: one directory per configured unit
+│   ├── requirements.md
+│   ├── design.md
+│   └── tasks.md
 │
 ├── openapi/                  # API specs — complete+
 │   └── [api].yaml
@@ -49,9 +55,7 @@ _reversa_sdd/
 │
 ├── ui/                       # Interface specs (Visor)
 │   ├── inventory.md
-│   ├── flow.md
-│   └── screens/
-│       └── [screen].md
+│   └── flow.md
 │
 ├── database/                 # Database specs (Data Master)
 │   ├── erd.md
@@ -75,6 +79,8 @@ _reversa_sdd/
     ├── code-spec-matrix.md   # Code file to corresponding spec — complete+
     └── bugs.md               # BUG ↔ SPEC matrix (reversa-debugger-graph)
 ```
+
+New Project writes `prd.md` and `sdd/*.md` under `output_folder` instead of the discovery unit structure.
 
 ---
 

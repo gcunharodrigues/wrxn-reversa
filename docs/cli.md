@@ -46,7 +46,7 @@ After the user confirms a multi-select question, the CLI must not print every se
 - Do not render the full selection and continue to the next question.
 - Render a short summary, one line per team.
 
-There is no agent selection: the installer always installs **all** agents shipped with the package. The final installation summary breaks the count down by team (Discovery, Migration, Code Forward, New Project, Documentation, Translators and Pricing).
+The installer includes all 79 skills and reports counts across 11 teams. Select engines, not teams or individual skills.
 
 The complete skill bundle lives in `.agents/skills/`.
 Claude Code discovers it through `.claude/skills/`; Kiro discovers it through `.kiro/skills/`.

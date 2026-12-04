@@ -100,7 +100,7 @@ Se `<output_folder>/_pricing/<feature>/size.json` existir:
 
 ### Principles touched
 
-1. Tente ler `<output_folder>/principles.md` ou `.reversa/principles.md`
+1. Read `.reversa/principles.md` when present.
 2. Extraia nomes de principios por headings ou bullets
 3. Procure mencoes em `requirements.md`
 4. Grave nomes em snake_case, sem duplicatas

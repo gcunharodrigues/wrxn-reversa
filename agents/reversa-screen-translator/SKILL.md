@@ -47,7 +47,7 @@ Em modo standalone (sem `/reversa-migrate` rodado), os pré-requisitos do Design
 - `_reversa_sdd/design-system/*.md` (paleta, componentes, tokens). Se ausente, o agente alerta e oferece rodar `reversa-design-system` antes.
 - `_reversa_sdd/ui/inventory.md` (telas catalogadas). Se ausente, o agente alerta e oferece rodar `reversa-visor` antes.
 - `_reversa_sdd/ui/flow.md` se existir.
-- `_reversa_sdd/ui/screens/*` (screenshots) se existirem.
+- Screenshots in `<output_folder>/<unit>/screenshots/`, when present.
 - `<output_folder>/interaction-conventions.md` e os `screens.md` disponíveis nas units.
 - `migration_brief.md` e `target_business_rules.md` para convenções em escopo e aprovações registradas.
 - Fontes legados das telas (lidos via `_reversa_sdd/inventory.md` e o repositório legado em modo read-only).

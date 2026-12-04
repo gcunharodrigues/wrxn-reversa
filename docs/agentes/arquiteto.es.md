@@ -19,6 +19,12 @@ Trabaja junto al Detective en la Fase 3. Mientras el Detective extrae el *por qu
 
 ---
 
+## Qué analiza
+
+- El contexto C4 identifica actores y sistemas externos; los niveles de contenedores y componentes describen sus límites y relaciones.
+- El ERD documenta entidades y relaciones. El análisis también recoge integraciones, deuda técnica e impacto entre módulos.
+- En `essencial`, el ERD resumido va en `architecture.md` cuando hay menos de cinco entidades.
+
 ## Qué produce
 
 | Archivo | Contenido |
@@ -29,3 +35,7 @@ Trabaja junto al Detective en la Fase 3. Mientras el Detective extrae el *por qu
 | `_reversa_sdd/c4-components.md` | Diagrama C4: Componentes |
 | `_reversa_sdd/erd-complete.md` | ERD completo en Mermaid |
 | `_reversa_sdd/traceability/spec-impact-matrix.md` | Matriz de impacto |
+| `<output_folder>/stack.md` | Stack detectado por capa, incluso en `essencial` |
+| `<output_folder>/interaction-conventions.md` | Convenciones observables si hay interfaz |
+
+Los diagramas de contenedores y componentes, el ERD completo y la matriz de impacto se generan desde `completo`.

@@ -17,6 +17,12 @@ El Archaeologist excava el código con paciencia, capa a capa. Cataloga cada art
 
 ---
 
+## Qué analiza por módulo
+
+- Interfaces públicas, dependencias y puntos de entrada.
+- Modelos de datos, validaciones, flujos y manejo de errores.
+- Eventos de interfaz y sus efectos observables, con referencias al código.
+
 ## Un módulo por sesión
 
 El Archaeologist analiza un módulo a la vez, a propósito. Para proyectos con muchos módulos, esto significa varias sesiones. Pero es el enfoque correcto: preserva calidad, conserva contexto y permite revisión incremental.
@@ -31,3 +37,6 @@ El Archaeologist analiza un módulo a la vez, a propósito. Para proyectos con m
 | `_reversa_sdd/data-dictionary.md` | Diccionario completo de datos |
 | `_reversa_sdd/flowcharts/[modulo].md` | Diagrama de flujo en Mermaid por módulo |
 | `.reversa/context/modules.json` | Datos estructurados por módulo para los próximos agentes |
+
+Clasifica cada hallazgo como confirmado, inferido o pendiente de evidencia.
+En `essencial`, el diccionario resumido y los flujos quedan en `code-analysis.md`.

@@ -43,7 +43,7 @@ A escala de confiança aplicada por classificação:
 
 - **Estrutura de diretórios**:
   - `forms/`, `Forms/` → Delphi, VB6, .NET WinForms.
-  - `views/`, `templates/` → MVC server-side (ASP, JSP, PHP).
+  - Legacy project directories such as `views/` or a directory named `templates` indicate server-side MVC (ASP, JSP, PHP).
   - `app/src/main/res/layout/` → Android.
   - `Storyboard.storyboard` ou `*.xib` na raiz → iOS legado.
   - `Pages/` em projeto Razor → ASP.NET.

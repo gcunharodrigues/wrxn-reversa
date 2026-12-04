@@ -42,8 +42,8 @@ Segundo agente do pipeline `/reversa-docs`. Reusa os JSONs intermediários do Ma
 
 1. Leia `.reversa/state.json` para `user_name`, `chat_language`.
 2. Leia `_reversa_docs/.config.json`. Se ausente, conduza entrevista mínima.
-3. Verifique presença de `modules.json` e `deps.json`. Se ausentes, invoque os scripts do Mapper para gerá-los (`extract_modules.py`, `extract_deps.py`). Política de cache em `agents/reversa-docs-mapper/references/extraction-policy.md`.
-4. Verifique se `_reversa_docs/assets/vendor/highcharts.js` (e módulos associados) existe. Se ausente em modo isolado, execute o Passo 0 do Publisher (`agents/reversa-docs-publisher/SKILL.md`) lendo `vendor-pins.yaml` para baixar Highcharts + módulos com retry de CDN. No modo orquestrado, isso já foi feito na Fase 0.
+3. Verifique `modules.json` e `deps.json`. Se faltarem, use os scripts do Mapper conforme `reversa-docs-mapper/references/extraction-policy.md`.
+4. Se `assets/vendor/` não tiver Highcharts e os módulos, execute o Passo 0 de `reversa-docs-publisher/SKILL.md` na pasta irmã. No pipeline, a Fase 0 faz isso.
 
 ## Entrevista mínima
 
@@ -94,6 +94,7 @@ Salve em `_reversa_docs/assets/data/metrics.json`.
    - `<!-- HEAD_EXTRAS -->`: `<script src="assets/vendor/highcharts.js"></script>` + `assets/vendor/highcharts-accessibility.js` + `assets/vendor/highcharts-exporting.js` + `assets/vendor/highcharts-treemap.js` + `assets/vendor/highcharts-sankey.js` (todos baixados pelo Publisher via `vendor-pins.yaml`, highcharts@11.4.8).
    - **NUNCA** use `fetch("assets/data/metrics.json")`. O script da página lê `window.RV_DATA.metrics` (injetado pelo `assets/js/data.js` que o Publisher gera). Páginas com fetch local quebram via `file://` por CORS.
    - Use `templates/documentation/pages/metricas.html.tpl` como guia de estrutura do PAYLOAD.
+   - Resolve the documentation template paths from the Reversa source or unpacked npm bundle, not the installed project root.
 4. Layout responsivo em grid 2x2. Adicione 5º/6º gráficos se houver dados ricos (ex: `language_distribution`).
 5. Salve em `_reversa_docs/metricas.html`.
 

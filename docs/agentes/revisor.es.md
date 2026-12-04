@@ -25,6 +25,13 @@ Si el plugin de Codex está activo en la sesión, el Reviewer ofrece solicitar u
 
 ---
 
+## Cómo revisa
+
+Comprueba requisitos, diseño y tareas dentro de cada unidad.
+Busca contradicciones entre unidades y valida las matrices de trazabilidad cuando existen.
+Contrasta afirmaciones dudosas con el código y registra preguntas sin resolver, incluidas las convenciones de interacción.
+La revisión cruzada por otro agente requiere autorización específica.
+
 ## Qué produce
 
 | Archivo | Contenido |

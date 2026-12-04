@@ -6,8 +6,6 @@ Es un eje distinto de los otros Teams: Code Forward crea código nuevo, Bug Agen
 
 Regla fundadora: **proponer una transformación y aplicarla son actos separados, y nada toca el legado sin prueba de preservación del comportamiento.**
 
-Team opcional, marcado por defecto en el instalador.
-
 ---
 
 ## Cuándo usarlo

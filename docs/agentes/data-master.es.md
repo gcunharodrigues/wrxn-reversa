@@ -27,6 +27,12 @@ El Scout hace un escaneo superficial de la base de datos (solo lista los archivo
 4. Screenshots de herramientas como DBeaver, pgAdmin, MySQL Workbench
 5. Conexión directa: solo lectura; nunca `INSERT`, `UPDATE`, `DELETE`, `DROP`
 
+## Qué documenta
+
+Inventaría las tablas y describe columnas, tipos, restricciones, índices y relaciones.
+Registra reglas en triggers, procedimientos y funciones, y construye el ERD a partir de evidencia disponible.
+Distingue relaciones confirmadas de inferencias y señala los datos que no puede verificar.
+
 ---
 
 ## Qué produce

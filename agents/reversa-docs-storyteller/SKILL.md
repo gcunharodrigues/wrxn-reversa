@@ -70,6 +70,8 @@ Se `soul.md` ausente, **omita** `glossario.html` e registre em `pagesOmitted`.
 
 ### 2. Derivar `features-index.json`
 
+Resolve documentation template paths from the Reversa source or unpacked npm bundle, not the installed project root.
+
 ```
 python templates/documentation/scripts/list_specs.py \
     --sdd-root _reversa_sdd \

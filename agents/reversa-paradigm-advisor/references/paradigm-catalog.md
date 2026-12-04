@@ -1,5 +1,4 @@
-> Cópia local do catálogo consultivo. A fonte canônica fica em `templates/migration/catalogs/paradigm_catalog.md`.
-> Esta cópia é instalada junto com o agente para que ele tenha acesso ao catálogo dentro do projeto do usuário, sem depender de localização do pacote npm.
+> This catalog is installed with the skill and does not depend on the npm package location.
 
 # Paradigm Catalog (cópia local)
 

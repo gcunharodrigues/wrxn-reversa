@@ -1,6 +1,8 @@
 # Saídas geradas
 
-Tudo que o Reversa produz vai para a pasta `_reversa_sdd/` (ou o nome que você configurar em `config.toml`). O projeto legado nunca é tocado.
+A descoberta escreve na pasta configurada em `output_folder`, cujo padrão é `_reversa_sdd`.
+Forward registra as features em `forward_folder`, cujo padrão é `_reversa_forward`.
+A descoberta não altera o código do produto.
 
 O conjunto de artefatos gerados depende do **nível de documentação** escolhido no início da análise:
 
@@ -15,7 +17,7 @@ O conjunto de artefatos gerados depende do **nível de documentação** escolhid
 ## Estrutura completa
 
 ```
-_reversa_sdd/
+<output_folder>/
 ├── inventory.md              # Inventário do projeto — todos
 ├── dependencies.md           # Dependências com versões — todos
 ├── code-analysis.md          # Análise técnica por módulo — todos
@@ -32,8 +34,12 @@ _reversa_sdd/
 ├── confidence-report.md      # Relatório de confiança 🟢🟡🔴 — todos
 ├── gaps.md                   # Lacunas sem resposta — completo+
 ├── questions.md              # Perguntas para validação humana — todos
-├── sdd/                      # Specs por componente — todos
-│   └── [componente].md
+├── stack.md                  # Stack e evidências — todos os níveis
+├── interaction-conventions.md # Só quando houver interface
+├── <unit>/                   # Descoberta: uma pasta por unidade configurada
+│   ├── requirements.md
+│   ├── design.md
+│   └── tasks.md
 │
 ├── openapi/                  # Specs de API — completo+
 │   └── [api].yaml
@@ -49,9 +55,7 @@ _reversa_sdd/
 │
 ├── ui/                       # Specs de interface (Visor)
 │   ├── inventory.md
-│   ├── flow.md
-│   └── screens/
-│       └── [tela].md
+│   └── flow.md
 │
 ├── database/                 # Specs de banco de dados (Data Master)
 │   ├── erd.md
@@ -75,6 +79,8 @@ _reversa_sdd/
     ├── code-spec-matrix.md   # Arquivo de código → spec correspondente — completo+
     └── bugs.md               # Matriz BUG ↔ SPEC (reversa-debugger-graph)
 ```
+
+Projetos novos usam `prd.md` e `sdd/*.md` em `output_folder`, em vez da estrutura por unidade da descoberta.
 
 ---
 

@@ -6,8 +6,6 @@ O Team **Code Quality Agents** melhora a estrutura interna de um sistema legado 
 
 Regra fundadora: **propor uma transformação e aplicá-la são atos separados, e nada toca o legado sem prova de preservação de comportamento.**
 
-Team opcional, marcado por padrão no instalador.
-
 ---
 
 ## Quando usar

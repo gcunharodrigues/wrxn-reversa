@@ -19,9 +19,9 @@ npx wrxn-reversa install
 The installer does all of this for you:
 
 1. Detects the AI engines present in the environment (Claude Code, Codex, Cursor, Gemini CLI, Windsurf)
-2. Asks which agent **Teams** to install. `Reversa Agents Core` and `Bug Agents` are always included, they are not up for selection; `Migration Agents`, `Code Forward Agents`, `Code New Project Agents`, `Documentation Agents` and `Pricing and Size Agents` come pre-checked; `Translators N8N->Specs->Python` is unchecked by default. The CLI expands each chosen Team into its agents and resolves dependencies between Teams on its own (picking `Code New Project Agents` also brings in `Code Forward Agents`, which is where its specs continue)
+2. Confirms which engines to configure; installs the full bundle without team selection
 3. Collects project name, language, and preferences
-4. Copies agents to `.agents/skills/` and `.claude/skills/` (for Claude Code)
+4. Installs the skills in `.agents/skills/` and creates per-skill links or copies for selected Claude Code and Kiro installations
 5. Writes the routing card for each engine (`.claude/rules/reversa.md`, `.agents/rules/reversa.md`, or a marked block in `AGENTS.md`, etc.)
 6. Creates the `.reversa/` structure with state, configuration, and plan
 7. Generates the SHA-256 manifest for safe future updates

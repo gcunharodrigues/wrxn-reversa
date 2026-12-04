@@ -46,7 +46,7 @@ Após o usuário confirmar uma pergunta de múltipla escolha, o CLI não deve im
 - Não renderizar a seleção completa e avançar para a próxima pergunta.
 - Renderizar um resumo curto, uma linha por time.
 
-Não existe seleção de agentes: o instalador sempre instala **todos** os agentes que vêm no pacote. O resumo final da instalação quebra a contagem por time (Discovery, Migration, Code Forward, New Project, Documentation, Translators e Pricing).
+O instalador inclui as 79 skills e mostra a contagem dos 11 times. Selecione engines, não times ou skills individuais.
 
 ---
 

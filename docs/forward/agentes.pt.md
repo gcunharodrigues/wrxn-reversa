@@ -28,9 +28,9 @@ Há um checkpoint `CONTINUAR` entre agentes. Cada skill verifica suas próprias 
 
 Olha `.reversa/state.json` e `_reversa_forward/<feature>/` para detectar o estágio físico inspecionando os artefatos no disco (não metadados). Sugere o próximo skill, nunca executa automaticamente: toda transição termina com pedido de `CONTINUAR`.
 
-Detecta greenfield (sem `_reversa_sdd/`), cria as pastas que `/reversa` criaria e deixa o pipeline rodar sem bloqueio.
-
-**Produz:** nada por conta própria. Apenas roteia.
+Lê o contexto em `output_folder` e os artefatos da feature em `forward_folder`.
+Seleciona a âncora de legado, projeto novo ou migração antes de implementar.
+Use `CONTINUAR` para avançar na passagem guiada, não para aprovar uma decisão pendente.
 
 ---
 
@@ -38,7 +38,7 @@ Detecta greenfield (sem `_reversa_sdd/`), cria as pastas que `/reversa` criaria 
 
 **Comando:** `/reversa-requirements`
 
-Transforma uma ideia em texto livre ("quero que o usuário exporte faturas em PDF") em um `requirements.md` completo, ancorado em `_reversa_sdd/architecture.md`, `domain.md`, `state-machines.md` e no glossário. Marca pontos abertos com `[DOUBT]`, lista gaps e registra a feature em `.reversa/active-requirements.json`.
+Cria `requirements.md` a partir da âncora e da stack selecionadas. Marca decisões pendentes com `[DÚVIDA]` e registra a feature em `.reversa/active-requirements.json`.
 
 Detecta features em andamento: se outra estiver ativa, pergunta ao usuário se quer continuar, rodar em paralelo (pausando a anterior) ou abandonar. Nunca decide sozinho.
 
@@ -50,23 +50,13 @@ Detecta features em andamento: se outra estiver ativa, pergunta ao usuário se q
 
 **Comando:** `/reversa-clarify`
 
-Gera até cinco perguntas direcionadas para resolver marcadores `[DOUBT]`, frases vagas ("provavelmente", "talvez") e gaps óbvios. Perguntas são múltipla escolha ou resposta curta, nunca abertas. As respostas são integradas de volta em `requirements.md` sob uma seção `## Clarifications` datada.
+Gera até cinco perguntas direcionadas para resolver marcadores `[DÚVIDA]`, frases vagas ("provavelmente", "talvez") e gaps óbvios. Perguntas são múltipla escolha ou resposta curta, nunca abertas. As respostas são integradas de volta em `requirements.md` sob uma seção `## Clarifications` datada.
 
 **Produz:** edições in-place em `requirements.md`.
 
 ---
 
-## 4. Quality
-
-**Comando:** `/reversa-quality`
-
-Auditor read-only de clareza textual. Pergunta: *esse texto está bom o suficiente para planejar em cima sem retrabalho?*. Categorias: clareza, completude, terminologia, cobertura de cenários, edge cases, jargão, soluções implícitas, alinhamento com `principles.md`. Veredito: Aprovado, Aprovado com ressalvas ou Reprovado. Não verifica testes de implementação.
-
-**Produz:** `audit/requirements-audit.md`.
-
----
-
-## 5. Plan
+## 4. Plan
 
 **Comando:** `/reversa-plan`
 
@@ -76,7 +66,7 @@ O arquiteto da evolução. Traduz requirements em uma proposta técnica concreta
 
 ---
 
-## 6. To-Do
+## 5. To-Do
 
 **Comando:** `/reversa-to-do`
 
@@ -86,13 +76,23 @@ Decompõe o roadmap em ações atômicas distribuídas em cinco fases fixas: Pre
 
 ---
 
-## 7. Audit
+## 6. Audit
 
 **Comando:** `/reversa-audit`
 
 Cross-check read-only entre requirements, roadmap e actions. Achados são reportados com severidade (CRITICAL, HIGH, MEDIUM, LOW), agrupados em quatro eixos: cobertura, consistência, coerência com o legado (`_reversa_sdd/domain.md`, `architecture.md`) e sanidade do grafo de actions (sem ciclos, tarefas paralelas não compartilham arquivos). O skill nunca edita os documentos analisados, mesmo se o usuário pedir.
 
 **Produz:** `audit/cross-check.md`.
+
+---
+
+## 7. Quality
+
+**Comando:** `/reversa-quality`
+
+Auditor read-only de clareza textual. Pergunta: *esse texto está bom o suficiente para planejar em cima sem retrabalho?*. Categorias: clareza, completude, terminologia, cobertura de cenários, edge cases, jargão, soluções implícitas, alinhamento com `principles.md`. Veredito: Aprovado, Aprovado com ressalvas ou Reprovado. Não verifica testes de implementação.
+
+**Produz:** `audit/requirements-audit.md`.
 
 ---
 
@@ -168,11 +168,11 @@ Troca a feature ativa por uma de `paused-features`. Detecta o estágio físico d
 ```
 /reversa-forward                 # detecta estágio e sugere próximo skill
 /reversa-requirements <ideia>    # nova feature a partir de ideia em texto livre
-/reversa-clarify                 # resolve marcadores [DOUBT] em requirements.md
-/reversa-quality                 # audita clareza textual (read-only)
+/reversa-clarify                 # resolve marcadores [DÚVIDA] em requirements.md
 /reversa-plan                    # delta sobre legado a partir de requirements.md
 /reversa-to-do                   # ações atômicas a partir de roadmap.md
 /reversa-audit                   # cross-check entre os três docs (read-only)
+/reversa-quality                 # audita clareza textual (read-only)
 /reversa-coding                  # executa actions.md
 /reversa-add <ajuste>            # emenda curta na feature entregue
 /reversa-sync                    # converge a feature entregue em _reversa_sdd/addenda/

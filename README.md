@@ -156,7 +156,7 @@ For a **greenfield** project (no legacy to extract), start with `/reversa-new` i
 
 ## Agents
 
-Reversa organizes its agents in **eleven specialized Teams**. The Discovery Team (Reversa Agents Core) and the Bug Agents are always installed; seven Teams are pre-checked in the installer and Translators are opt-in.
+Reversa organizes its agents in **eleven specialized Teams**. The installer includes all 79 skills, including the Translators and Impeccable.
 
 | Team | Purpose | Entry command |
 |------|---------|---------------|
@@ -210,7 +210,7 @@ Artifacts live in one folder per session: `_reversa_sdd/brainstorms/<NNN>-<short
 | **Explorer** | Opens 3 to 5 materially distinct paths, always including "do not build" and "use something off the shelf". Forbidden from recommending. Produces `options.md` |
 | **Challenger** | Premortem, the assumption that kills each option, the cheap test for it, and the hidden cost in the legacy. Adversarial by design. Produces `risks.md` |
 | **Arbiter** | Scores the options against the risks and recommends one with an explicit trade-off. The choice stays human, and a divergence from the recommendation is recorded as such. Produces `decision.md` |
-| **Pre-Spec** | Turns the decision into the minimum package the next pipeline needs: minimum scope, non-goals, done criterion, open `[DOUBT]` markers. Writes no requirements and no architecture. Produces `pre-spec.md` |
+| **Pre-Spec** | Turns the decision into the minimum package the next pipeline needs: minimum scope, non-goals, done criterion, open `[DÚVIDA]` markers. Writes no requirements and no architecture. Produces `pre-spec.md` |
 
 ### Code New Project Agents (greenfield)
 
@@ -233,8 +233,8 @@ The bridge from specs to running code. Pipeline: `requirements → clarify → q
 | Agent | Role |
 |-------|------|
 | **Reversa Forward** | Orchestrator. Detects the physical stage and suggests the next skill. Never executes code itself |
-| **Requirements** | Turns a free-form idea into `requirements.md` anchored to the legacy, with `[DOUBT]` markers, gaps and glossary |
-| **Clarify** | Up to 5 targeted questions to resolve `[DOUBT]` markers in place |
+| **Requirements** | Turns a free-form idea into `requirements.md` anchored to the legacy, with `[DÚVIDA]` markers, gaps and glossary |
+| **Clarify** | Up to 5 targeted questions to resolve `[DÚVIDA]` markers in place |
 | **Quality** | Read-only auditor of writing clarity. Produces `requirements-audit.md` |
 | **Plan** | Translates requirements into a technical proposal expressed as a **delta over the legacy**. Produces `roadmap.md`, `investigation.md`, `data-delta.md`, `onboarding.md`, `interfaces/` |
 | **To-Do** | Decomposes the roadmap into atomic actions across five phases with stable IDs, dependencies and parallelism markers. Produces `actions.md` |

@@ -20,10 +20,16 @@ El ilustrador forense trabaja solo con imágenes. Le envías screenshots y él r
 
 ---
 
+## Cómo se usa
+
+Proporciona imágenes de las pantallas disponibles y contexto para vincularlas con su unidad.
+Por pantalla, registra elementos visibles, navegación, campos, estados y evidencia.
+Una captura fija no demuestra cuándo se guarda un campo; cita código o evidencia temporal para confirmar el disparador.
+
 ## Qué produce
 
 | Archivo | Contenido |
 |---------|-----------|
 | `_reversa_sdd/ui/inventory.md` | Inventario completo de pantallas |
 | `_reversa_sdd/ui/flow.md` | Flujo de navegación en Mermaid |
-| `_reversa_sdd/ui/screens/[nombre-pantalla].md` | Spec detallada por pantalla |
+| `<output_folder>/<unit>/screens.md` | Spec por unidad, con una sección por pantalla |

@@ -1,25 +1,26 @@
 # Agentes
 
-O Reversa coordena **9 Teams especializados** de agentes. Cada agente faz uma coisa só e faz bem; cada Team agrupa os agentes em torno de uma fase do trabalho.
+O Reversa coordena **11 Teams especializados** de agentes. Cada agente faz uma coisa só e faz bem; cada Team agrupa os agentes em torno de uma fase do trabalho.
 
 O orquestrador central (o próprio Reversa) coordena quem entra quando, em que ordem e em que ritmo. Mas você também pode acionar qualquer agente diretamente quando precisar.
 
 ---
 
-## Os 9 Teams
+## Os 11 Teams
 
-| Team | Função | No instalador |
-|------|--------|---------------|
-| **Reversa Agents Core** | Descoberta e orquestração do legado: mapeia, escava, interpreta e documenta. Detalhado nas tabelas abaixo. | Sempre instalado |
-| **Code New Project Agents** | Pipeline greenfield, da ideia em uma linha até specs SDD. Veja [Code New Project Agents](../newproject/index.md). | Marcado por padrão |
-| **Code Forward Agents** | Conduzem a evolução a partir das specs: requirements, plan, to-do, audit, quality, coding. Veja [Code Forward Agents](../forward/index.md). | Marcado por padrão |
-| **Migration Agents** | Transformam as specs do legado em um plano de reconstrução em stack moderna. Veja [Migração](../migracao/index.md). | Marcado por padrão |
-| **Pricing and Size Agents** | Estimam esforço, tamanho e precificação a partir das specs. Veja [Pricing](../pricing/index.md). | Marcado por padrão |
-| **Front-end Team (Impeccable)** | Desenha, critica, audita e pole interfaces de front-end. Apache License 2.0. Veja [Front-end](../frontend/index.md). | Marcado por padrão |
-| **Documentation Team** | Renderiza o conhecimento extraído como mini-site HTML autocontido. Veja [Time de Documentação](../documentation/index.md). | Marcado por padrão |
-| **Bug Agents** | Rastreia, debate e corrige defeitos com rastreabilidade causal até as specs. Veja [Bug Agents](../bugs/index.md). | Sempre instalado |
-| **Code Quality Agents** | Melhoram o código existente sem mudar o comportamento: refatoram, modularizam, desacoplam, otimizam, simplificam, padronizam, removem código morto. Veja [Code Quality Agents](../refactor/index.md). | Marcado por padrão |
-| **Translators N8N->Specs->Python** | Adaptadores que transformam artefatos estruturados (ex.: workflow N8N) em specs. Veja [N8N Translator](n8n.md). | Desmarcado |
+| Team | Função |
+|------|--------|
+| **Reversa Agents Core** | Descoberta e orquestração do legado: mapeia, escava, interpreta e documenta. Detalhado nas tabelas abaixo. |
+| **Ideation** | Enquadra e compara ideias de produto antes das specs. Use `/reversa-brainstorm`. |
+| **Code New Project Agents** | Pipeline greenfield, da ideia em uma linha até specs SDD. Veja [Code New Project Agents](../newproject/index.md). |
+| **Code Forward Agents** | Conduzem a evolução a partir das specs: requirements, plan, to-do, audit, quality, coding. Veja [Code Forward Agents](../forward/index.md). |
+| **Migration Agents** | Transformam as specs do legado em um plano de reconstrução em stack moderna. Veja [Migração](../migracao/index.md). |
+| **Pricing and Size Agents** | Estimam esforço, tamanho e precificação a partir das specs. Veja [Pricing](../pricing/index.md). |
+| **Front-end Team (Impeccable)** | Desenha, critica, audita e pole interfaces de front-end. Apache License 2.0. Veja [Front-end](../frontend/index.md). |
+| **Documentation Team** | Renderiza o conhecimento extraído como mini-site HTML autocontido. Veja [Time de Documentação](../documentation/index.md). |
+| **Bug Agents** | Rastreia, debate e corrige defeitos com rastreabilidade causal até as specs. Veja [Bug Agents](../bugs/index.md). |
+| **Code Quality Agents** | Melhoram o código existente sem mudar o comportamento: refatoram, modularizam, desacoplam, otimizam, simplificam, padronizam, removem código morto. Veja [Code Quality Agents](../refactor/index.md). |
+| **Translators N8N->Specs->Python** | Adaptadores que transformam artefatos estruturados (ex.: workflow N8N) em specs. Veja [N8N Translator](n8n.md). |
 
 As tabelas abaixo detalham os agentes que compõem o Team **Reversa Agents Core**.
 
@@ -45,7 +46,7 @@ Esses fazem parte do pipeline principal. O orquestrador os executa na sequência
 Instalados por padrão, mas podem ser acionados de forma independente em qualquer momento.
 
 | Agente | Analogia | Quando usar |
-|--------|----------|-------------|
+|--------|----------|
 | [Reviewer](revisor.md) | O revisor de specs | Após o Writer: revisa criticamente as specs e valida lacunas |
 | [Visor](visor.md) | O ilustrador forense | Quando tiver screenshots do sistema disponíveis |
 | [Data Master](data-master.md) | O geólogo | Quando houver DDL, migrations ou modelos ORM para analisar |
@@ -72,7 +73,7 @@ Depois da entrevista, ele só para diante de uma **parada legítima**: uma lista
 Use quando o "código" legado não for código-fonte, e sim um artefato estruturado como um workflow visual. Geram uma spec SDD e preparam o estado para o pipeline principal continuar.
 
 | Agente | Analogia | Quando usar |
-|--------|----------|-------------|
+|--------|----------|
 | [N8N Translator](n8n.md) | O tradutor juramentado | Quando tiver um workflow N8N exportado em JSON e quiser documentá-lo como spec ou portar para Python |
 
 ---

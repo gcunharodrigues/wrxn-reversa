@@ -2,8 +2,6 @@
 
 The **Pricing and Size Agents** Team answers two different questions. The first is how much to charge a client to build or evolve a feature (service, per feature). The second is how much to charge the people who use the software (product: perpetual license, rental, subscription or app store). It works for people who have never priced software, with a guided path and web research, and for people who already know their numbers and want to go straight to the calculation.
 
-Pre-checked in the installer.
-
 ---
 
 ## Pipeline

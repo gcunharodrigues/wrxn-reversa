@@ -49,4 +49,4 @@ Send the images and it handles the rest.
 |------|---------|
 | `_reversa_sdd/ui/inventory.md` | Complete screen inventory |
 | `_reversa_sdd/ui/flow.md` | Navigation flow in Mermaid |
-| `_reversa_sdd/ui/screens/[screen-name].md` | Detailed spec per screen |
+| `<output_folder>/<unit>/screens.md` | Screen specs per unit |

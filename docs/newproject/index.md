@@ -4,8 +4,6 @@ The Code New Project Agents Team is the greenfield counterpart of the Discovery 
 
 The pipeline walks from a one-line idea to a full set of SDD specs, ready to enter the Code Forward Agents cycle.
 
-Pre-checked in the installer.
-
 ---
 
 ## When to use

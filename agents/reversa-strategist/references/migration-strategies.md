@@ -1,4 +1,4 @@
-> Cópia local do catálogo consultivo. Fonte canônica em `templates/migration/catalogs/migration_strategies.md`.
+> This catalog is installed with the skill.
 
 # Migration Strategies (cópia local)
 

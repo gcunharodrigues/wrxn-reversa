@@ -26,6 +26,8 @@ renderizadores — são alcançados pelo **orquestrador lendo o `SKILL.md`**, nu
 Logo, são user-invoked. O guia humano `reversa-agents-help` também é user-invoked: quem pergunta
 "o que faço agora" vai para o `reversa-router`.
 
+O catálogo atual contém 79 skills: 66 user-invoked e 13 model-invoked.
+
 **As 13 model-invoked:** `reversa`, `reversa-new`, `reversa-brainstorm`, `reversa-forward`, `reversa-forward-autonomous`,
 `reversa-pricing`, `reversa-migrate`, `reversa-autonomous`, `reversa-refactor`, `reversa-debugger`,
 `reversa-docs`, `reversa-router`, `impeccable`.
@@ -84,6 +86,6 @@ python3 scripts/verify-invocation.py            # eixo, lockstep, higiene de des
 node   scripts/test-installer-transport.mjs     # marcas atravessam a cópia do installer
 ```
 
-Roda automaticamente no CI (`.github/workflows/verify-invocation.yml`) a cada mudança em `agents/`.
+O CI roda `npm run verify` para alterações em skills, templates, documentação, instalador e testes.
 Sai com código 1 em qualquer violação. **Ao adicionar uma skill, rode `npm run verify` antes de
 commitar** — é o que impede o eixo de derivar na próxima skill.

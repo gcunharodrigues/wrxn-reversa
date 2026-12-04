@@ -2,7 +2,7 @@
 
 The **Front-end Team** is [Impeccable](https://github.com/pbakaus/impeccable), the design framework created by [Paul Bakaus](https://github.com/pbakaus), shipped with Reversa under the [Apache License 2.0](https://github.com/sandeco/reversa/blob/main/agents/impeccable/LICENSE). It is one skill with 24 design commands for websites, landing pages, dashboards, product UI, components, forms and native iOS or Android screens.
 
-Pre-checked in the installer. Installed as the `impeccable` skill, side by side with the Reversa agents.
+The full bundle includes the `impeccable` skill.
 
 ---
 
@@ -51,7 +51,9 @@ Impeccable can run a deterministic detector after every UI edit. Reversa does no
 
 Reversa carries the upstream skill verbatim: `SKILL.md`, the `reference/` playbooks, the launcher and data files, plus the Codex marker (`agents/openai.yaml`) and the `LICENSE` and `NOTICE.md` files. Nothing is rewritten. Provenance (version, tag, commit, date) is recorded in `agents/impeccable/reversa-bundle.json`.
 
-The Claude Code subagents and the hook settings from the upstream repository are not carried; the skill has a degraded mode for the former and the hook is a user choice.
+Reversa does not register the upstream Claude Code subagents or enable the hooks.
+Upstream inline guidance applies to harnesses without subagent capability; missing Claude Code definitions do not trigger that fallback.
+Packaged Codex TOML does not establish that the engine registered the agents.
 
 ---
 

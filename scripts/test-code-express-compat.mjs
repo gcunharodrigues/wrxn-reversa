@@ -317,17 +317,25 @@ try {
     check(!/Feature greenfield/.test(legado), 'cenário legado NÃO carrega a marca de greenfield');
   }
 
-  console.log('\n=== controle: feature real do ciclo completo');
+  console.log('\n=== full-cycle comparison');
   {
-    const real = 'C:\\CHUPA-CABRA\\deepseek-harness\\_reversa_forward\\001-plugin-reconhecimento-de-voz';
-    if (existsSync(real)) {
-      eq(detectStage(real), 'done', 'a mesma detecção classifica a feature real do pipeline completo');
-      const cut = ['investigation.md', 'data-delta.md', 'onboarding.md', 'audit', 'interfaces'];
-      const presentes = cut.filter(f => existsSync(join(real, f)));
-      eq(presentes.length, cut.length, 'a feature real tem os artefatos que o express corta');
-      console.log(`  · o express não escreveria: ${presentes.join(', ')}`);
-    } else {
-      console.log('  · pulado, projeto de controle ausente nesta máquina');
+    const full = join(tmp, 'full-cycle-done');
+    writeExpressFeature(full);
+    const extra = {
+      'investigation.md': '# Existing capture API\nReuse the microphone permission flow.\n',
+      'data-delta.md': '# Data delta\nNo schema changes.\n',
+      'onboarding.md': '# Manual check\nRun capture and verify the transcript.\n',
+      'audit/cross-check.md': '# Coverage\nT001 covers the capture requirement.\n',
+      'interfaces/capture.md': '# Capture interface\nThe command returns a transcript.\n',
+    };
+    for (const [name, content] of Object.entries(extra)) {
+      const file = join(full, name);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, content);
+    }
+    eq(detectStage(full), 'done', 'full-cycle and Express deliveries reach the same physical stage');
+    for (const name of Object.keys(extra)) {
+      check(!existsSync(join(tmp, 'express-done', name)), `Express does not depend on ${name}`);
     }
   }
 } finally {

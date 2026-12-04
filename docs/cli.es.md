@@ -46,7 +46,7 @@ Después de que el usuario confirma una pregunta de selección múltiple, el CLI
 - No renderizar la selección completa y avanzar a la siguiente pregunta.
 - Renderizar un resumen corto, una línea por equipo.
 
-No existe selección de agentes: el instalador siempre instala **todos** los agentes incluidos en el paquete. El resumen final de la instalación desglosa el conteo por equipo (Discovery, Migration, Code Forward, New Project, Documentation, Translators y Pricing).
+El instalador incluye las 79 skills y muestra el total por cada uno de los 11 equipos. Selecciona motores, no equipos ni skills individuales.
 
 ---
 

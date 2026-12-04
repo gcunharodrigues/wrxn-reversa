@@ -28,9 +28,9 @@ There is a `CONTINUAR` checkpoint between agents. Each skill verifies its own pr
 
 Looks at `.reversa/state.json` and `_reversa_forward/<feature>/` to detect the physical stage by inspecting the artifacts on disk (not metadata). Suggests the next skill, never executes it automatically: every transition ends with a `CONTINUAR` request.
 
-Detects greenfield (no `_reversa_sdd/`), creates the folders that would have been created by `/reversa`, and lets the pipeline run without blocking.
-
-**Produces:** nothing on its own. Pure routing.
+Reads context from the configured `output_folder` and feature artifacts from `forward_folder`.
+Selects the applicable legacy, greenfield, or migration anchor before coding.
+Use `CONTINUAR` for a guided handoff, not to approve a missing decision.
 
 ---
 
@@ -38,7 +38,7 @@ Detects greenfield (no `_reversa_sdd/`), creates the folders that would have bee
 
 **Command:** `/reversa-requirements`
 
-Turns a free-form idea ("I want users to export their invoices as PDF") into a complete `requirements.md`, anchored to `_reversa_sdd/architecture.md`, `domain.md`, `state-machines.md` and the glossary. Marks open points with `[DOUBT]`, lists gaps and registers the feature in `.reversa/active-requirements.json`.
+Creates `requirements.md` from the selected anchor and stack evidence. Marks open decisions with `[DÚVIDA]` and records the active feature in `.reversa/active-requirements.json`.
 
 Detects in-progress features: if another one is active, asks the user to continue, run in parallel (pausing the previous one) or abandon. Never decides on its own.
 
@@ -50,23 +50,13 @@ Detects in-progress features: if another one is active, asks the user to continu
 
 **Command:** `/reversa-clarify`
 
-Generates up to five targeted questions to clear `[DOUBT]` markers, vague phrases ("probably", "maybe") and obvious gaps. Questions are multiple choice or short answer, never open. Answers are integrated back into `requirements.md` under a dated `## Clarifications` section.
+Generates up to five targeted questions to clear `[DÚVIDA]` markers, vague phrases ("probably", "maybe") and obvious gaps. Questions are multiple choice or short answer, never open. Answers are integrated back into `requirements.md` under a dated `## Clarifications` section.
 
 **Produces:** in-place edits to `requirements.md`.
 
 ---
 
-## 4. Quality
-
-**Command:** `/reversa-quality`
-
-Read-only auditor of writing clarity. Asks: *is this prose good enough to plan against without rework?*. Categories: clarity, completeness, terminology, scenario coverage, edge cases, jargon, implicit solutions, alignment with `principles.md`. Verdict: Approved, Approved with reservations or Rejected. Does not check implementation tests.
-
-**Produces:** `audit/requirements-audit.md`.
-
----
-
-## 5. Plan
+## 4. Plan
 
 **Command:** `/reversa-plan`
 
@@ -76,7 +66,7 @@ The evolution architect. Translates requirements into a concrete technical propo
 
 ---
 
-## 6. To-Do
+## 5. To-Do
 
 **Command:** `/reversa-to-do`
 
@@ -86,13 +76,23 @@ Decomposes the roadmap into atomic actions across five fixed phases: Preparation
 
 ---
 
-## 7. Audit
+## 6. Audit
 
 **Command:** `/reversa-audit`
 
 Read-only cross-check between requirements, roadmap and actions. Findings are reported with severity (CRITICAL, HIGH, MEDIUM, LOW), grouped along four axes: coverage, consistency, coherence with the legacy (`_reversa_sdd/domain.md`, `architecture.md`) and sanity of the actions graph (no cycles, parallel tasks do not share files). The skill never edits the analyzed documents, even if the user asks.
 
 **Produces:** `audit/cross-check.md`.
+
+---
+
+## 7. Quality
+
+**Command:** `/reversa-quality`
+
+Read-only auditor of writing clarity. Asks: *is this prose good enough to plan against without rework?*. Categories: clarity, completeness, terminology, scenario coverage, edge cases, jargon, implicit solutions, alignment with `principles.md`. Verdict: Approved, Approved with reservations or Rejected. Does not check implementation tests.
+
+**Produces:** `audit/requirements-audit.md`.
 
 ---
 
@@ -168,11 +168,11 @@ Swaps the active feature with one from `paused-features`. Detects the physical s
 ```
 /reversa-forward                 # detect stage and suggest next skill
 /reversa-requirements <idea>     # new feature from a free-form idea
-/reversa-clarify                 # resolve [DOUBT] markers in requirements.md
-/reversa-quality                 # audit writing clarity (read-only)
+/reversa-clarify                 # resolve [DÚVIDA] markers in requirements.md
 /reversa-plan                    # delta over legacy from requirements.md
 /reversa-to-do                   # atomic actions from roadmap.md
 /reversa-audit                   # cross-check between the three docs (read-only)
+/reversa-quality                 # audit writing clarity (read-only)
 /reversa-coding                  # execute actions.md
 /reversa-add <adjustment>        # short amendment on the delivered feature
 /reversa-sync                    # converge the delivered feature into _reversa_sdd/addenda/

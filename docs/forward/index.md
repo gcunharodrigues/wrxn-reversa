@@ -2,17 +2,14 @@
 
 The **Code Forward Agents** Team is the bridge from specs to running code. Discovery answers *what does the legacy do?*; Forward answers *what comes next, and how do we build it without erasing what we just learned?*.
 
-Every artifact this Team produces is anchored to the Discovery output (`_reversa_sdd/`). When code finally lands, two trails are left behind for future Reversa runs: `legacy-impact.md` (what was changed in the legacy) and `regression-watch.md` (what must remain true on the next extraction).
-
-Pre-checked in the installer.
+Use the configured `output_folder` for context and `forward_folder` for feature artifacts. The installer includes every Forward skill.
 
 ---
 
 ## When to use
 
-You already ran `/reversa` and have specs in `_reversa_sdd/`. Now you want to evolve the system: a new feature, an extension, a fix that needs a delta description before it becomes code. Forward takes a free-form sentence ("I want users to export their invoices as PDF") and walks it down the funnel until the file changes are on disk.
-
-`/reversa-coding` requires a context anchor in `_reversa_sdd/`: either the legacy extraction (`architecture.md` + `domain.md`, from `/reversa`) or the greenfield artifacts (`prd.md` + at least one spec in `sdd/`, from `/reversa-new`). Without any anchor, it refuses to run: the code bridge would be hollow and Forward would degrade into a generic scaffolding tool.
+Use Forward to plan and implement a change against the selected target. Coding requires one of these anchors: legacy `architecture.md` and `domain.md`; greenfield `prd.md` and at least one spec in `sdd/`; or completed migration `migration/handoff.md` and `migration/target_architecture.md`.
+Before coding, read the selected `stack.md` rows, feature roadmap and available dependency evidence. A missing stack decision blocks dependent work. The edit policy in `.reversa/reversa-config.json` controls writes to product files.
 
 ---
 
@@ -23,13 +20,10 @@ You already ran `/reversa` and have specs in `_reversa_sdd/`. Now you want to ev
         │
         ▼
 /reversa-requirements
-        │     idea  →  requirements.md (with [DOUBT] markers, gaps, glossary)
+        │     idea → requirements.md (open points marked [DÚVIDA])
         ▼
 /reversa-clarify           (optional)
-        │     up to 5 targeted questions  →  resolves [DOUBT] in place
-        ▼
-/reversa-quality         (optional, read-only)
-        │     audits writing clarity  →  requirements-audit.md
+        │     resolves [DÚVIDA] in place
         ▼
 /reversa-plan
         │     requirements  →  roadmap.md, investigation.md,
@@ -40,6 +34,8 @@ You already ran `/reversa` and have specs in `_reversa_sdd/`. Now you want to ev
         ▼
 /reversa-audit           (optional, read-only)
         │     cross-checks the three docs  →  audit/cross-check.md
+        ▼
+/reversa-quality         (optional; reviews requirements text before coding)
         ▼
 /reversa-coding
         │     actions.md  →  code, plus legacy-impact.md
@@ -52,7 +48,7 @@ You already ran `/reversa` and have specs in `_reversa_sdd/`. Now you want to ev
               delivery  →  _reversa_sdd/addenda/<feature>.md
 ```
 
-`/reversa-forward` is the optional entry point for the cycle: it looks at the current state and tells you which skill to run next. Handy when you do not remember where you stopped.
+`/reversa-forward` uses physical artifacts to find the next phase. Use `CONTINUAR` to proceed after a guided handoff; it does not approve an unresolved decision.
 `/reversa-principles` and `/reversa-resume` run outside this linear flow. The first manages durable project rules; the second swaps the active feature with one paused on the side.
 
 ---
@@ -95,10 +91,10 @@ This means an interrupted session can be resumed safely even if a skill forgot t
 | `reversa-forward` | orchestrator | (none, routing only) | `state.json`, `active-requirements.json`, feature artifacts in `_reversa_forward/` |
 | `reversa-requirements` | requirements | `requirements.md`, `active-requirements.json` |  |
 | `reversa-clarify` | clarify | `requirements.md` (in-place edits) |  |
-| `reversa-quality` | quality | `audit/requirements-audit.md` | `requirements.md` |
 | `reversa-plan` | plan | `roadmap.md`, `investigation.md`, `data-delta.md`, `onboarding.md`, `interfaces/*` |  |
 | `reversa-to-do` | to-do | `actions.md` |  |
 | `reversa-audit` | audit | `audit/cross-check.md` | requirements + roadmap + actions |
+| `reversa-quality` | quality | `audit/requirements-audit.md` | `requirements.md` |
 | `reversa-coding` | coding | source code, `actions.md` checkboxes, `progress.jsonl`, `legacy-impact.md`, `regression-watch.md` |  |
 | `reversa-add` | add | source code, `## Emendas` in `requirements.md` and `actions.md`, appends to `legacy-impact.md` and `progress.jsonl` | `legacy-impact.md` (scope gate), extraction artifacts |
 | `reversa-sync` | sync | `_reversa_sdd/addenda/<feature>.md` | `legacy-impact.md`, `regression-watch.md`, `requirements.md`, `progress.jsonl`, extraction artifacts |
@@ -106,10 +102,10 @@ This means an interrupted session can be resumed safely even if a skill forgot t
 | `reversa-resume` | resume | `active-requirements.json` (swap), no feature artifacts |  |
 
 ### `reversa-requirements`
-Turns a free-form idea into a complete `requirements.md`, anchored to the legacy via `_reversa_sdd/` (architecture, domain, state machines, glossary). It detects when a previous feature is already in progress and asks the user whether to continue, run in parallel (pausing the previous one), or abandon, never decides on its own.
+Turns the idea into `requirements.md` using sources for the selected target. If another feature is active, the user decides how to proceed.
 
 ### `reversa-clarify`
-Generates up to five targeted questions to clear `[DOUBT]` markers, vague phrases ("probably", "maybe", "if possible"), and obvious gaps. Questions are multiple choice or short answer, never open. Answers are integrated back into `requirements.md` under a dated `## Clarifications` section.
+Asks targeted questions to resolve `[DÚVIDA]` and records answers in the dated `## Esclarecimentos` section.
 
 ### `reversa-quality`
 Read-only auditor of writing clarity. Asks: *is this prose good enough to plan against without rework?* Categories cover clarity, completeness, terminology, scenario coverage, edge cases, jargon, implicit solutions, and alignment with `principles.md`. Verdict: Approved, Approved with reservations, or Rejected. Does not check implementation tests.

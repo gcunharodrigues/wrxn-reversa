@@ -2,7 +2,7 @@
 
 El **Equipo de Front-end** es [Impeccable](https://github.com/pbakaus/impeccable), el framework de diseño creado por [Paul Bakaus](https://github.com/pbakaus), entregado junto con Reversa bajo la [Apache License 2.0](https://github.com/sandeco/reversa/blob/main/agents/impeccable/LICENSE). Es una sola skill con 24 comandos de diseño para sitios, landing pages, dashboards, UI de producto, componentes, formularios y pantallas nativas iOS o Android.
 
-Marcado por defecto en el instalador. Se instala como la skill `impeccable`, junto a los agentes de Reversa.
+El paquete completo incluye la skill `impeccable`.
 
 ---
 
@@ -51,7 +51,9 @@ Impeccable puede ejecutar un detector determinístico después de cada edición 
 
 Reversa lleva la skill upstream sin cambios: `SKILL.md`, los playbooks de `reference/`, el launcher y los archivos de datos, más la marca de Codex (`agents/openai.yaml`) y los archivos `LICENSE` y `NOTICE.md`. Nada se reescribe. La procedencia (versión, tag, commit, fecha) queda en `agents/impeccable/reversa-bundle.json`.
 
-Los subagentes de Claude Code y la configuración de hooks del repositorio upstream no se incluyen; la skill tiene modo degradado para los primeros y el hook es decisión del usuario.
+Reversa no registra los subagentes upstream en Claude Code ni activa los hooks.
+El modo en línea se aplica a motores sin soporte para subagentes; las definiciones ausentes en Claude Code no lo activan.
+Los archivos TOML del paquete no garantizan que Codex registre los agentes.
 
 ---
 

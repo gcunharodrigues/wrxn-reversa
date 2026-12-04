@@ -19,6 +19,12 @@ El Scout es el primero en entrar al proyecto. Hace el tour inicial: no abre cajo
 
 ---
 
+## Qué analiza
+
+Identifica lenguajes, frameworks, dependencias, herramientas de pruebas, puntos de entrada y límites de módulos.
+Registra raíces de interfaz y señales de formularios si existen.
+Usa `/reversa-scout` para obtener un inventario inicial sin interpretar reglas de negocio.
+
 ## Qué produce
 
 | Archivo | Contenido |

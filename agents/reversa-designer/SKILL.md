@@ -158,7 +158,7 @@ Desenhe `target_architecture.md`:
 - Decisões arquiteturais com rastreabilidade.
 - Seção obrigatória **"Honra ao paradigma escolhido"**: liste explicitamente como cada implicação do `paradigm_decision.md` se materializa nesta arquitetura.
 - Seção obrigatória **"Honra à topologia escolhida"**: descreva como a árvore de pastas / módulos do sistema novo materializa a opção registrada em `topology_decision.md` (preservar / modernizar / híbrido), incluindo o esboço final da árvore.
-- Cite the [migration target](../stack.md#migration-target) for each material stack choice.
+- Cite the applicable decisions from the `Migration target` section of `<output_folder>/stack.md`.
 
 #### 10. Modelar domínio
 

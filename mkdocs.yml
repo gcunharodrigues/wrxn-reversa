@@ -7,6 +7,9 @@ repo_name: sandeco/reversa
 edit_uri: edit/main/docs/
 copyright: '"Reversa" by sandeco'
 
+exclude_docs: |
+  /relatorios/
+
 theme:
   name: material
   language: pt-BR

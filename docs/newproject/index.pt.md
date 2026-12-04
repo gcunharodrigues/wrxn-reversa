@@ -4,8 +4,6 @@ O time **Code New Project Agents** é a contraparte greenfield do time de Descob
 
 O pipeline parte de uma ideia em uma linha e chega a um conjunto completo de specs SDD, prontas para entrar no ciclo dos Code Forward Agents.
 
-Pré-marcado no instalador.
-
 ---
 
 ## Quando usar

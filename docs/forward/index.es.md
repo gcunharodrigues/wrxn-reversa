@@ -1,8 +1,13 @@
 # Code Forward Agents
 
-El Team **Code Forward Agents** toma las specs producidas por el descubrimiento y conduce la evolución: desde una idea libre hasta código corriendo, siempre anclado a los artefactos del legado ya extraídos por Reversa.
+Forward planifica e implementa cambios para el destino seleccionado.
+El instalador incluye todas las skills de Forward.
 
-Marcado por defecto en el instalador.
+## Cuándo usarlo
+
+Coding exige un contexto: `architecture.md` y `domain.md` para el legado; `prd.md` y una spec en `sdd/` para un proyecto nuevo; o `migration/handoff.md` y `migration/target_architecture.md` para una migración completa.
+Antes de implementar, consulta las decisiones aplicables en `stack.md`, el roadmap y las fuentes disponibles sobre dependencias.
+Una decisión de stack pendiente bloquea el trabajo dependiente; la política en `.reversa/reversa-config.json` controla las escrituras en el código.
 
 ---
 
@@ -12,10 +17,10 @@ Marcado por defecto en el instalador.
 /reversa-forward         (orquestador, detecta la etapa y sugiere el próximo skill)
         │
         ▼
-/reversa-requirements
+/reversa-requirements     (marca puntos abiertos con [DÚVIDA])
         │
         ▼
-/reversa-clarify           (opcional, aclara ambigüedad)
+/reversa-clarify          (opcional, resuelve [DÚVIDA])
         │
         ▼
 /reversa-plan            (enfoque técnico como delta sobre el legado)
@@ -37,7 +42,8 @@ Marcado por defecto en el instalador.
 /reversa-sync            (opcional, converge la entrega en _reversa_sdd/addenda/)
 ```
 
-`/reversa-forward` es el punto de entrada opcional del ciclo: observa el estado actual y dice cuál es el próximo skill. Útil cuando no recuerdas dónde te detuviste.
+`/reversa-forward` detecta la etapa a partir de los archivos de la feature.
+Usa `CONTINUAR` para avanzar en un flujo guiado; el comando no aprueba decisiones pendientes.
 `/reversa-principles` corre separado, gestiona principios duraderos del proyecto.
 `/reversa-resume` intercambia la feature activa por una pausada.
 
@@ -48,7 +54,7 @@ Marcado por defecto en el instalador.
 | Agente | Stage | Función |
 |--------|-------|---------|
 | `reversa-forward` | orchestrator | Detecta la etapa física de la feature activa en `_reversa_forward/` y sugiere el próximo skill del ciclo. No escribe artefactos, solo enruta. |
-| `reversa-requirements` | requirements | Convierte una idea libre en un `requirements.md` completo, anclado a los artefactos de la pipeline reversa. |
+| `reversa-requirements` | requirements | Convierte la idea en `requirements.md` con las fuentes del destino seleccionado. |
 | `reversa-clarify` | clarify | Hasta cinco preguntas dirigidas para resolver puntos abiertos del `requirements.md` e integrar las respuestas. |
 | `reversa-plan` | plan | Esboza el enfoque técnico como delta sobre el legado: roadmap, investigation, data-delta, onboarding, interfaces. |
 | `reversa-to-do` | to-do | Descompone el roadmap en acciones atómicas con IDs estables, dependencias y marcador de paralelismo. |
@@ -64,7 +70,7 @@ Marcado por defecto en el instalador.
 
 ## Dónde caen los artefactos
 
-Cada feature vive en su propia carpeta bajo `_reversa_forward/`. La ruta exacta se lee del campo `forward_folder` en `.reversa/state.json`.
+El campo `forward_folder` de `.reversa/state.json` define la carpeta de cada feature. El campo `output_folder` indica dónde se guardan los archivos de contexto.
 
 Los Code Forward Agents nunca tocan el código legado sin supervisión, ni editan los artefactos del Discovery Team. Consumen las salidas de Discovery y escriben dentro de la carpeta forward.
 

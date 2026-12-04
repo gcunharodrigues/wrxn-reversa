@@ -2,7 +2,7 @@
 
 O **Time de Front-end** é o [Impeccable](https://github.com/pbakaus/impeccable), framework de design criado por [Paul Bakaus](https://github.com/pbakaus), entregue junto com o Reversa sob a [Apache License 2.0](https://github.com/sandeco/reversa/blob/main/agents/impeccable/LICENSE). É uma skill única com 24 comandos de design para sites, landing pages, dashboards, UI de produto, componentes, formulários e telas nativas iOS ou Android.
 
-Marcado por padrão no instalador. Instalado como a skill `impeccable`, ao lado dos agentes do Reversa.
+O pacote completo inclui a skill `impeccable`.
 
 ---
 
@@ -51,7 +51,9 @@ O Impeccable pode rodar um detector determinístico depois de cada edição de U
 
 O Reversa carrega a skill upstream sem alteração: `SKILL.md`, os playbooks em `reference/`, o launcher e os arquivos de dados, mais a marca do Codex (`agents/openai.yaml`) e os arquivos `LICENSE` e `NOTICE.md`. Nada é reescrito. A proveniência (versão, tag, commit, data) fica em `agents/impeccable/reversa-bundle.json`.
 
-Os subagentes do Claude Code e as configurações de hook do repositório upstream não vêm junto; a skill tem modo degradado para os primeiros e o hook é escolha do usuário.
+O Reversa não registra os subagentes upstream no Claude Code nem ativa os hooks.
+O modo inline upstream vale para engines sem suporte a subagentes; a ausência das definições no Claude Code não ativa esse modo.
+Os arquivos TOML no pacote não garantem o registro dos agentes no Codex.
 
 ---
 

@@ -6,8 +6,6 @@ It is a different axis from the other Teams: Code Forward creates new code, Bug 
 
 The founding rule: **proposing a transformation and applying it are separate acts, and nothing touches the legacy without proof of behavior preservation.**
 
-Optional Team, pre-checked in the installer.
-
 ---
 
 ## When to use

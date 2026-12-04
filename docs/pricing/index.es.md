@@ -2,8 +2,6 @@
 
 El Team **Pricing and Size Agents** responde dos preguntas distintas. La primera es cuánto cobrar a un cliente por construir o evolucionar una feature (servicio, por feature). La segunda es cuánto cobrar a quien usa el software (producto: licencia perpetua, alquiler, suscripción o tienda de apps). Sirve para quien nunca puso precio a un software, con un camino guiado e investigación en la web, y para quien ya conoce sus números y quiere ir directo al cálculo.
 
-Marcado por defecto en el instalador.
-
 ---
 
 ## Pipeline

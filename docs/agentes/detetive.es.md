@@ -19,6 +19,15 @@ No excava más código. Interpreta lo que fue excavado. Es el especialista en ex
 
 ---
 
+## Qué analiza
+
+- Historial de Git: decisiones técnicas y sus motivos cuando hay evidencia.
+- Reglas implícitas: validaciones, casos especiales y restricciones del dominio.
+- Estados y permisos: transiciones por evento, roles y acciones permitidas.
+
+Marca las conclusiones sin evidencia suficiente como inferencias o lagunas.
+En `essencial`, solo genera máquinas de estado y permisos si el dominio los necesita, y omite los ADR.
+
 ## Qué produce
 
 | Archivo | Contenido |

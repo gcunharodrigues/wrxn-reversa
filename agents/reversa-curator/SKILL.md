@@ -50,7 +50,7 @@ Se algum faltar, pare e instrua o usuário a executar `/reversa-migrate` ou roda
 - `_reversa_sdd/migration/discard_log.md`
 - Atualização de `_reversa_sdd/migration/ambiguity_log.md` (criar se não existir)
 
-Use os templates locais da skill em `references/templates/` (cópias de `templates/migration/artifacts/` instaladas com o agente).
+Use os templates instalados junto à skill em `references/templates/`.
 
 ## Política de decisão
 
