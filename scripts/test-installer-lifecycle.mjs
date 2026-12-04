@@ -734,7 +734,7 @@ async function kitFindings() {
   assert.equal(spawnSync('git', ['init', '-q']).status, 0);
   const localIgnore = 'private-output/\n.agents/skills/*\n.claude/skills/*';
   writeFileSync('.gitignore', localIgnore);
-  const importOnly = '# Project instructions\r\n\r\n@./AGENTS.md\r\n';
+  const importOnly = '\uFEFF@./AGENTS.md\r\n\r\n# Project instructions\r\n';
   writeFileSync('CLAUDE.md', importOnly);
   selectedForInstall = ['claude-code', 'codex', 'omp'];
   await fixture();
@@ -751,10 +751,10 @@ async function kitFindings() {
   writeFileSync(VERSION, '1.10.0');
   const records = [STATE, VERSION, MANIFEST, SETUP, SUMMARY, 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md'];
   const before = snapshot(records);
-  for (const flag of ['--impeccable=invalid', '--impeccable=0.0.0']) {
+  for (const flag of ['--impeccable=invalid', '--impeccable=0.0.0', '--impeccable=skip=typo', '--invalid-review-option']) {
     const invalid = spawnSync(process.execPath, [CLI, 'update', flag], { encoding: 'utf8', timeout: 10000 });
     assert.equal(invalid.status, 1, invalid.stdout + invalid.stderr);
-    assert.match(invalid.stdout, /Use one --impeccable=skip|Impeccable pin 0\.0\.0 does not match/);
+    assert.match(invalid.stdout.trimEnd().split('\n').at(-1), /Update wrote nothing: (Use one --impeccable=skip|Impeccable pin 0\.0\.0 does not match|Unknown update option)/);
     assert.doesNotMatch(invalid.stdout, /interactive terminal|file\(s\) to write/);
   }
   const noTty = spawnSync(process.execPath, [CLI, 'update'], { encoding: 'utf8', timeout: 10000 });
@@ -792,6 +792,11 @@ async function kitFindings() {
   assert.equal(state().entry_blocks['CLAUDE.md'].mode, 'skipped');
   assert.deepEqual(snapshot([component, mirror, native]), impeccable);
   assert.ok(!existsSync(omit));
+  const policyPreview = spawnSync(process.execPath, [CLI, 'update', '--impeccable=4.7.0'], { encoding: 'utf8', timeout: 10000 });
+  assert.equal(policyPreview.status, 1);
+  assert.match(policyPreview.stdout, /Change Impeccable policy from skip to 4\.7\.0 in \.reversa\/state\.json/);
+  assert.match(policyPreview.stdout, /1 file\(s\) to write; 0 to remove/);
+  assert.equal(state().impeccable_policy, 'skip');
 
   await update([`--impeccable=${historicalVersion}`]);
   assert.equal(process.exitCode, 0);
