@@ -51,9 +51,18 @@ Impeccable can run a deterministic detector after every UI edit. Reversa does no
 
 Reversa carries the upstream skill verbatim: `SKILL.md`, the `reference/` playbooks, the launcher and data files, plus the Codex marker (`agents/openai.yaml`) and the `LICENSE` and `NOTICE.md` files. Nothing is rewritten. Provenance (version, tag, commit, date) is recorded in `agents/impeccable/reversa-bundle.json`.
 
-Reversa does not register the upstream Claude Code subagents or enable the hooks.
-Upstream inline guidance applies to harnesses without subagent capability; missing Claude Code definitions do not trigger that fallback.
-Packaged Codex TOML does not establish that the engine registered the agents.
+Reversa does not register project custom agents or enable Impeccable hooks.
+
+| Harness | Fresh-session check | What this release installs |
+|---|---|---|
+| Claude Code | All four upstream names were discovered. The account could not start a model turn, so dispatch is unverified. | The skill only; no `.claude/agents/` registrations. |
+| Codex | The untrusted checkout disabled project configuration and rejected the named reviewer. | The skill and bundled TOML; no `.codex/agents/` registrations. |
+
+Named asset production, documentation, finish review, and manual edit application require a harness that can dispatch the corresponding agent.
+The inline fallback applies only when the upstream instructions allow it for a harness without subagent capability.
+A missing definition is not permission to replace an isolated review with an inline one.
+Start a fresh session after any separately authorized setup and verify the named dispatch.
+Reversa leaves existing custom agent definitions and harness settings unchanged.
 
 ---
 

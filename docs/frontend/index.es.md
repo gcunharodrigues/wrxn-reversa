@@ -51,9 +51,18 @@ Impeccable puede ejecutar un detector determinístico después de cada edición 
 
 Reversa lleva la skill upstream sin cambios: `SKILL.md`, los playbooks de `reference/`, el launcher y los archivos de datos, más la marca de Codex (`agents/openai.yaml`) y los archivos `LICENSE` y `NOTICE.md`. Nada se reescribe. La procedencia (versión, tag, commit, fecha) queda en `agents/impeccable/reversa-bundle.json`.
 
-Reversa no registra los subagentes upstream en Claude Code ni activa los hooks.
-El modo en línea se aplica a motores sin soporte para subagentes; las definiciones ausentes en Claude Code no lo activan.
-Los archivos TOML del paquete no garantizan que Codex registre los agentes.
+Reversa no registra subagentes del proyecto ni activa los hooks de Impeccable.
+
+| Motor | Verificación en una sesión nueva | Qué instala Reversa |
+|---|---|---|
+| Claude Code | Encontró los cuatro nombres upstream. La cuenta no pudo iniciar un turno del modelo, así que no se verificó el despacho. | Solo la skill, sin registros en `.claude/agents/`. |
+| Codex | El checkout no confiable desactivó la configuración local y rechazó al revisor por nombre. | La skill y los TOML incluidos, sin registros en `.codex/agents/`. |
+
+La producción de recursos, la documentación, la revisión final y la aplicación de ediciones manuales requieren un motor capaz de ejecutar el agente por nombre.
+El modo en línea solo se aplica cuando las instrucciones upstream lo permiten para un motor sin soporte para subagentes.
+Una definición ausente no autoriza sustituir una revisión aislada por una revisión en línea.
+Tras una configuración autorizada por separado, abre una sesión nueva y verifica el despacho por nombre.
+Reversa conserva las definiciones de subagentes y la configuración local.
 
 ---
 

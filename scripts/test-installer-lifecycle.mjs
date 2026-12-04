@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, readdirSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -294,6 +294,49 @@ async function ownershipCases() {
   }
 }
 
+async function customAgentBoundaries() {
+  const userFiles = [
+    '.claude/agents/impeccable-finish-reviewer.md',
+    '.claude/agents/project-review.md',
+    '.codex/agents/impeccable_finish_reviewer.toml',
+    '.claude/settings.json',
+    '.codex/config.toml',
+  ];
+  for (const rel of userFiles) {
+    mkdirSync(dirname(rel), { recursive: true });
+    writeFileSync(rel, `Local configuration for ${rel}\n`);
+  }
+  const before = snapshot(userFiles);
+  const preserve = () => {
+    assert.deepEqual(snapshot(userFiles), before);
+    assert.deepEqual(readdirSync('.claude/agents').sort(), ['impeccable-finish-reviewer.md', 'project-review.md']);
+    assert.deepEqual(readdirSync('.codex/agents'), ['impeccable_finish_reviewer.toml']);
+  };
+
+  selectedForInstall = ['claude-code'];
+  await install(['--copy']);
+  preserve();
+  selectedForAdd = ['codex'];
+  await addEngine();
+  preserve();
+  assert.ok(state().engines.includes('codex'));
+  assert.ok(existsSync(`${SHARED}/impeccable/agents/impeccable_finish_reviewer.toml`));
+  selectedForInstall = ['claude-code', 'codex'];
+  await install(['--copy']);
+  if (CAN_LINK) {
+    renameSync('.codex/agents', 'user-codex-agents');
+    symlinkSync(join(realpathSync('.'), 'user-codex-agents'), '.codex/agents', 'dir');
+  }
+  for (let run = 0; run < 2; run++) {
+    await update();
+    preserve();
+    for (const rel of userFiles) assert.ok(!manifest().has(rel));
+  }
+  await uninstall();
+  preserve();
+  if (CAN_LINK) assert.ok(lstatSync('.codex/agents').isSymbolicLink());
+}
+
 const SCENARIOS = {
   update: () => updateCases(),
   blocks: blockCases,
@@ -301,6 +344,7 @@ const SCENARIOS = {
   size: sizeCase,
   legacy: legacyCases,
   ownership: ownershipCases,
+  'custom-agent-boundaries': customAgentBoundaries,
   'linked-layout': () => testLinkedLayout({
     install: engines => { selectedForInstall = engines; },
     add: engines => { selectedForAdd = engines; },
@@ -357,7 +401,7 @@ if (scenario) {
 } else {
   const tmp = mkdtempSync(join(tmpdir(), 'reversa-lifecycle-'));
   try {
-    const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'ownership'];
+    const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'ownership', 'custom-agent-boundaries'];
     if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback');
     for (const name of cases) {
       const cwd = join(tmp, name);
@@ -396,6 +440,8 @@ if (scenario) {
       } else if (name === 'mirror-rollback') {
         assert.match(stdout, /Copied .* \(link unavailable: EPERM\)/);
         assert.match(stderr, /Final rename denied/);
+      } else if (name === 'custom-agent-boundaries') {
+        assert.equal(stdout.split('not project custom-agent definitions').length - 1, 4);
       } else if (name !== 'linked-layout') {
         assert.match(stdout, /Keep .*reversa-add\/notes.md/);
         assert.match(stdout, /Remove .*reversa-forward\/SKILL.md/);
