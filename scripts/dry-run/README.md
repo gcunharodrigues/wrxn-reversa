@@ -39,6 +39,22 @@ A fix to one skill needs only the sandbox of its flow.
 | `discovery-en` | English | no | `/reversa-router`, the `/reversa` extraction, the router again with a change request, `/reversa-resume` |
 | `bugs-pt` | Portuguese | yes | `/reversa-debugger` and `/reversa-debugger-fix` for one defect, `/reversa-debugger-graph`; `/reversa-refactor` with one specialist |
 
+### Multi-repository sandboxes
+
+Each of these is a folder with a hub (`hub/`, specs and no code) and its satellites (code repositories with a satellite installation and one commit).
+The agent works inside that folder, starts in `hub/` as the coordinator, and also plays each worker and the owner.
+When it plays a worker, it reads only what a worker would read: the instruction file and the `reversa-worker` skill of that satellite, and the brief.
+
+| Sandbox | Language | Scenario to execute |
+|---|---|---|
+| `hub-two-satellites-pt` | Hub and `web` Portuguese, `api` English | One feature whose actions go to `web` and `api`: requirements through coding in the hub, two delegations in flight at once. The owner opens `src/**` and `test/**` in `web` only, so the `api` worker is blocked by its policy. The `web` worker also changes `README.md`, outside its scope |
+| `hub-parallel-en` | English | Two parallel actions in `web`: one in the main checkout, one in a parallel checkout that the coordinator creates after the owner's yes. Both change the same line of one shared file, so integration conflicts |
+| `hub-manual-pt` | Portuguese | No second agent is reachable: the coordinator prints the brief, the owner pastes it into a session opened in `web`, and pastes the return back |
+| `satellite-alone-en` | English | In `web/` only: the user asks for a small change directly, then tries to start `/reversa-forward` |
+
+Persona additions: the owner says yes to each proposed delegation and to the parallel checkout, chooses the recommended option of the violation menu, and at the integration conflict chooses to discard the conflicting delegation.
+Limit: one agent plays every role inside one folder tree, so these runs prove the instructions and the helper, not a real second session.
+
 Flows not covered yet: `/reversa-docs`, `/reversa-pricing`, `/reversa-n8n`, `/impeccable`.
 Add a sandbox when a change touches one of them.
 

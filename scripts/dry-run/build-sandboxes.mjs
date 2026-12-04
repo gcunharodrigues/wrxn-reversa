@@ -5,7 +5,8 @@
 //
 // Each sandbox is a tiny legacy Node.js order service with Reversa installed from
 // THIS checkout (not from npm), in Portuguese or English. Sandboxes whose flow needs
-// an extraction also get a minimal `_reversa_sdd/`. See scripts/dry-run/README.md.
+// an extraction also get a minimal `_reversa_sdd/`. A multi-repository sandbox is a
+// folder with a hub and its satellites side by side. See scripts/dry-run/README.md.
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
@@ -30,7 +31,7 @@ export const SANDBOXES = {
 const fixture = join(here, 'fixture');
 const write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); };
 
-async function installInto(dir, lang) {
+async function installInto(dir, lang, role) {
   const answers = {
     engines: ['claude-code', 'codex'], project_name: 'orders-legacy', user_name: 'Owner',
     chat_language: lang === 'pt' ? 'pt-br' : 'en', doc_language: lang === 'pt' ? 'Português' : 'English',
@@ -46,7 +47,7 @@ async function installInto(dir, lang) {
   try {
     process.chdir(dir);
     const { default: install } = await import('../../lib/commands/install.js');
-    await install(['--copy']);
+    await install(role ? ['--copy', `--role=${role}`] : ['--copy']);
   } finally {
     process.chdir(cwd);
     inquirer.prompt = prompt;
@@ -72,4 +73,51 @@ for (const [name, [lang, extracted, withCode]] of Object.entries(SANDBOXES)) {
   }
   if (!withCode) rmSync(join(dir, '.gitkeep'));
   console.log(`  sandbox ${name}: ${dir}`);
+}
+
+// Multi-repository sandboxes: name -> [hub language or null, { satellite ID: language }].
+// The hub holds the specs and no code; each satellite holds the code and one commit.
+export const COORDINATED = {
+  'hub-two-satellites-pt': ['pt', { web: 'pt', api: 'en' }],
+  'hub-parallel-en': ['en', { web: 'en' }],
+  'hub-manual-pt': ['pt', { web: 'pt' }],
+  'satellite-alone-en': [null, { web: 'en' }],
+};
+
+const git = (dir, ...args) => {
+  const run = spawnSync('git', ['-c', 'user.name=Dry Run', '-c', 'user.email=dry-run@example.invalid', ...args], { cwd: dir, encoding: 'utf8' });
+  if (run.status !== 0) throw new Error(`git ${args.join(' ')} failed in ${dir}: ${run.stderr}`);
+};
+const commitAll = (dir, message) => { git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', message); };
+
+for (const [name, [hubLang, satellites]] of Object.entries(COORDINATED)) {
+  const base = join(target, name);
+  for (const [id, lang] of Object.entries(satellites)) {
+    const dir = join(base, id);
+    mkdirSync(dir, { recursive: true });
+    cpSync(join(fixture, 'app'), dir, { recursive: true });
+    git(dir, 'init', '-q');
+    await installInto(dir, lang, 'satellite');
+    commitAll(dir, 'Legacy order service with a Reversa satellite installation');
+  }
+  if (hubLang) {
+    const hub = join(base, 'hub');
+    mkdirSync(hub, { recursive: true });
+    git(hub, 'init', '-q');
+    await installInto(hub, hubLang);
+    cpSync(join(fixture, 'extraction'), join(hub, '_reversa_sdd'), { recursive: true });
+    const statePath = join(hub, '.reversa', 'state.json');
+    const state = JSON.parse(readFileSync(statePath, 'utf8'));
+    Object.assign(state, {
+      phase: 'revisao', pending: [], doc_level_confirmed: true,
+      completed: ['reconhecimento', 'escavacao', 'interpretacao', 'geracao', 'revisao'],
+    });
+    writeFileSync(statePath, JSON.stringify(state, null, 2));
+    const { addRepository } = await import('../../lib/installer/registry.js');
+    for (const id of Object.keys(satellites)) await addRepository(hub, id, `../${id}`);
+    commitAll(hub, 'Specs of the order service and a Reversa hub installation');
+    // `repo add` wrote the coordinator block into each satellite.
+    for (const id of Object.keys(satellites)) commitAll(join(base, id), 'Record the coordinating hub');
+  }
+  console.log(`  sandbox ${name}: ${base}`);
 }
