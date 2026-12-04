@@ -198,7 +198,8 @@ A delegation with the status `violation` stays open: its checkout takes no new d
 Show every path in `violations` with its reason, then:
 
 1. Discard those changes (recommended): after an explicit yes, add a commit in that checkout that restores those paths to the base commit.
-   Then call `delegate-finish` again with the same `id` and the same return: the helper verifies again and gives the final status.
+   Then call `delegate-finish` again with the same `id`, the same return, and `"accepted": ["<path>", ...]` for the restored paths: the commits of the worker still touch them, so the helper needs the owner's decision on record.
+   The helper verifies again and gives the final status.
 2. Keep them: check the legacy edit policy of that repository for each path and record the wider scope as a decision in the roadmap.
    Then call `delegate-finish` again with the same `id`, the same return, and `"accepted": ["<path>", ...]` for the paths that the owner keeps.
 3. Discard the whole delegation: after an explicit yes, add a commit in that checkout that restores every changed path to the base commit, call `delegate-finish` with `"result": null`, and reopen the actions.
@@ -214,6 +215,8 @@ Show every path in `violations` with its reason, then:
 | `history_rewritten` | The head no longer descends from the base commit: only option 3 applies |
 | `hidden_from_git` | A file was marked so that Git ignores its changes |
 | `too_many_changes` | The change set is over the size limits: only option 3 applies |
+
+A warning `unmatched_acceptance` names an accepted path that matched no violation: check the path.
 
 A restore to the base commit returns a file to its state before the flow, so the legacy edit policy does not block it; it still needs the owner's explicit yes.
 Never rewrite history to undo a worker's commit.
