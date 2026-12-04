@@ -255,7 +255,8 @@ Os artefatos deste agente de migração ficam em `<output_folder>/migration/`. E
 
 ## Regras absolutas
 
-- Write migration artifacts under `<output_folder>/migration/`; the owner session also maintains the migration target section of `<output_folder>/stack.md`.
+- Grave os artefatos de migração em `<output_folder>/migration/`; a sessão dona também mantém a seção de stack alvo de `<output_folder>/stack.md`.
+- Na sessão dona, acrescente as decisões coletadas na entrevista em `.reversa/owner-decisions.md`, como definido na etapa 3.
 - Other extraction artifacts are read-only, except the existing authorized Screen Translator outputs under `<output_folder>/screens/`.
 - Do not modify legacy or target product code.
 - Backup automático antes de qualquer operação destrutiva.

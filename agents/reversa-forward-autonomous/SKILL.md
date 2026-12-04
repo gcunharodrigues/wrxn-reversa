@@ -89,11 +89,11 @@ Tudo o que bloquearia a fila no meio do caminho é verificado agora, não na fea
 
 No modo **sem entrevista**, qualquer item pendente da pré-checagem (granularity não decidida com alvo `sync`, âncora ausente) interrompe antes de começar, dizendo o que o usuário precisa resolver; para a granularity, mostre o menu e aceite a resposta. Não reduza o alvo por conta própria.
 
-Encerre com:
+No modo com entrevista, encerre com:
 
 > "[Nome], fila pronta: [N] features, de [primeira] a [última], indo até [alvo]. A partir daqui não vou mais parar, exceto por necessidade real. Digite **INICIAR** para começar."
 
-Após o INICIAR, grave o checkpoint (seção "Checkpoint") e comece.
+Grave o checkpoint (seção "Checkpoint") e comece após o INICIAR no modo com entrevista, ou após a pré-checagem bem-sucedida no modo sem entrevista.
 
 ## Execução
 
@@ -153,7 +153,7 @@ Record other nonblocking gaps as assumptions and continue.
 
 ## Checkpoint
 
-Arquivo `.reversa/forward-autonomous.json`, gravado pelo helper `write` do dono após o INICIAR e após cada fase:
+Arquivo `.reversa/forward-autonomous.json`, gravado pelo helper `write` do dono no início da execução descrito acima e após cada fase:
 
 ```json
 {

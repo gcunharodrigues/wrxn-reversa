@@ -30,6 +30,9 @@ export const SANDBOXES = {
 
 const fixture = join(here, 'fixture');
 const write = (file, text) => { mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); };
+const editableStandalone = new Set(['forward-pt', 'express-en', 'bugs-pt']);
+const seedEditPolicy = dir => write(join(dir, '.reversa', 'reversa-config.json'),
+  `${JSON.stringify({ version: 1, allowLegacyEdits: true, allowedPaths: ['src/**', 'test/**'] }, null, 2)}\n`);
 
 async function installInto(dir, lang, role) {
   const answers = {
@@ -61,6 +64,7 @@ for (const [name, [lang, extracted, withCode]] of Object.entries(SANDBOXES)) {
   else write(join(dir, '.gitkeep'), '');
   spawnSync('git', ['init', '-q'], { cwd: dir });
   await installInto(dir, lang);
+  if (editableStandalone.has(name)) seedEditPolicy(dir);
   if (extracted) {
     cpSync(join(fixture, 'extraction'), join(dir, '_reversa_sdd'), { recursive: true });
     const statePath = join(dir, '.reversa', 'state.json');
@@ -98,7 +102,11 @@ for (const [name, [hubLang, satellites]] of Object.entries(COORDINATED)) {
     cpSync(join(fixture, 'app'), dir, { recursive: true });
     git(dir, 'init', '-q');
     await installInto(dir, lang, 'satellite');
+    if (hubLang && id === 'web') seedEditPolicy(dir);
     commitAll(dir, 'Legacy order service with a Reversa satellite installation');
+  }
+  if (name === 'hub-two-satellites-pt') {
+    cpSync(join(fixture, 'inject-readme-violation.mjs'), join(base, 'inject-readme-violation.mjs'));
   }
   if (hubLang) {
     const hub = join(base, 'hub');

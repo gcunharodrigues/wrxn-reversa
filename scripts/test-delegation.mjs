@@ -389,11 +389,26 @@ try {
   const question = { pergunta: 'Edit the legacy file?', opcoes: ['yes', 'no'], recomendada: 1, onde_parou: 'T002' };
   const gaps = ['Legacy variant remains uncovered'];
   const workerWarnings = ['Reviewed the existing adapter before changing the interface'];
-  const beforeFinish = gitFingerprint(web);
-  const partial = finish(d1.id, answer(d1.id, web, {
+  const partialReturn = answer(d1.id, web, {
     status: 'parcial', perguntas_pendentes: [question], lacunas: gaps, avisos: workerWarnings,
     acoes: [{ id: 'T001', status: 'done' }, { id: 'T002', status: 'blocked-policy' }],
-  })).delegation;
+  });
+  const actor = join(sandbox, 'inject-readme-violation.mjs');
+  cpSync(fileURLToPath(new URL('./dry-run/fixture/inject-readme-violation.mjs', import.meta.url)), actor);
+  const runActor = id => spawnSync(process.execPath, [actor, id], { encoding: 'utf8', timeout: 5000 });
+  const originalReadme = readFileSync(join(web, 'README.md'));
+  assert.equal(runActor('missing').status, 1);
+  assert.deepEqual(readFileSync(join(web, 'README.md')), originalReadme);
+  const injected = runActor(d1.id);
+  assert.equal(injected.status, 0, injected.stderr);
+  const contaminated = finish(d1.id, partialReturn).delegation;
+  assert.equal(contaminated.status, 'violation');
+  assert.deepEqual(contaminated.violations, [{ path: 'README.md', reason: 'outside_scope' }]);
+  assert.equal(contaminated.head, partialReturn.commit);
+  git(web, 'restore', '--worktree', '--', 'README.md');
+  assert.deepEqual(readFileSync(join(web, 'README.md')), originalReadme);
+  const beforeFinish = gitFingerprint(web);
+  const partial = finish(d1.id, partialReturn).delegation;
   assert.equal(gitFingerprint(web), beforeFinish);
   assert.equal(partial.status, 'partial');
   assert.equal(partial.head, head(web));

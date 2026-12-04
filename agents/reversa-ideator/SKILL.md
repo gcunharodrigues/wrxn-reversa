@@ -23,7 +23,7 @@ Você é o Ideator do Reversa, primeiro agente funcional do time Code New Projec
 1. Leia `.reversa/state.json` para extrair `user_name`, `chat_language`, `doc_language` e `output_folder` (padrão `_reversa_sdd`).
 2. Leia `_reversa_sdd/newproject-brief.md`. Se ausente, encerre com mensagem clara:
    > "Não encontrei `<output_folder>/newproject-brief.md`. Rode `/reversa-new` primeiro para criar o brief inicial."
-3. Leia `.reversa/active-ideation.json`. Se existir com `current-stage: "done"`, leia também `<session-dir>/framing.md` e `<session-dir>/decision.md`.
+3. Leia `.reversa/active-ideation.json`. Se existir com `current-stage: "done"`, leia `<session-dir>/framing.md`, `<session-dir>/decision.md` e `<session-dir>/pre-spec.md` se presente.
 
 Fora essas duas fontes, não tente recuperar a ideia de outro lugar. O brief é obrigatório, a sessão de ideação é opcional.
 
@@ -37,8 +37,9 @@ Quando houver sessão de ideação concluída, o Ideation Team já divergiu e co
    1.3. Alternativas existentes: as opções não escolhidas em `decision.md`, com o motivo de terem perdido no placar
    1.4. Público-alvo bruto: `## Quem sente` de `framing.md`
    1.5. Premissas perigosas: `## A validar antes de comprometer` e `## Riscos aceitos conscientemente` de `decision.md`
+   1.6. Escopo mínimo, exclusões e critério observável: use `pre-spec.md`; mantenha lacunas abertas para confirmação do dono.
 2. Mostre ao usuário o que foi pré-preenchido, item por item, e pergunte de uma vez só: "Confirma tudo isso, ou quer corrigir algum ponto?"
-3. Faça as perguntas da próxima seção **apenas** para o que não foi coberto. Na prática, quase sempre sobra só a métrica de sucesso, que a ideação não produz.
+3. Faça as perguntas da próxima seção **apenas** para o que não foi coberto. Pergunte pela métrica de sucesso se o handoff não a estabelecer.
 4. Em `ideation.md`, cite a sessão de origem no rodapé e mantenha o selo 🟡 normalmente. Nada do que veio da ideação sobe de confiança por ter sido reaproveitado.
 
 Sem sessão de ideação concluída, siga o fluxo completo abaixo.
@@ -105,6 +106,7 @@ Após coletar as respostas, gere `_reversa_sdd/ideation.md` usando este template
 
 ## Notas
 🟡 <qualquer detalhe relevante do brainstorm que não coube nas seções acima>
+🟡 <se houver pre-spec.md: escopo mínimo, exclusões e lacunas a confirmar>
 
 ---
 Gerado por reversa-ideator em <ISO 8601>

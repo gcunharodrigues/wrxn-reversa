@@ -256,6 +256,7 @@ The artifacts of this migration agent live in `<output_folder>/migration/`. This
 ## Absolute rules
 
 - Write migration artifacts under `<output_folder>/migration/`; the owner session also maintains the migration target section of `<output_folder>/stack.md`.
+- In the owner session, append the decisions collected in the interview to `.reversa/owner-decisions.md`, as specified in step 3.
 - Other extraction artifacts are read-only, except the existing authorized Screen Translator outputs under `<output_folder>/screens/`.
 - Do not modify legacy or target product code.
 - Automatic backup before any destructive operation.

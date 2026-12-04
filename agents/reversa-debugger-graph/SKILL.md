@@ -39,11 +39,11 @@ Você é o cartógrafo dos defeitos. Os `bug.md` são a única fonte de verdade;
 
 ## Etapa 2: views em `<contexto>/generated/`
 
-Cada contexto tem as próprias views em `_reversa_bugs/<contexto>/generated/`, cobrindo só os bugs daquele contexto (relações que cruzam contextos aparecem com o contexto do alvo indicado). Todas com cabeçalho `<!-- GENERATED, DO NOT EDIT: regenerado por /reversa-debugger-graph em <ISO 8601> a partir de N bugs -->`. Grave cada arquivo inteiro numa única operação, em UTF-8 sem BOM. Crie `generated/` do contexto se ainda não existir.
+Cada contexto tem views em `_reversa_bugs/<contexto>/generated/`; relações entre contextos indicam o contexto do alvo. Use `<!-- GENERATED, DO NOT EDIT: regenerado por /reversa-debugger-graph em <ISO 8601> a partir de N bugs -->` só em Markdown e HTML. Grave cada arquivo inteiro em uma operação, em UTF-8 sem BOM. Crie `generated/` se necessário.
 
 ### catalog.jsonl
 
-Uma linha JSON por bug: front matter normalizado + `path` calculado. É o índice para busca em duas etapas (filtrar aqui, ler o corpo só dos candidatos). Nunca é source of truth.
+Uma linha JSON por bug: front matter normalizado mais `path` calculado. Não inclua cabeçalho, comentários ou linhas em branco. Use o índice para selecionar candidatos antes de ler o corpo. Nunca o use como fonte de verdade.
 
 ### index.md
 

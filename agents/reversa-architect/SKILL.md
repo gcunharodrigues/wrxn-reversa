@@ -77,7 +77,7 @@ O campo `doc_level` do state.json controla o que gerar:
 
 ### 7. Spec Impact Matrix
 
-Crie `_reversa_sdd/traceability/spec-impact-matrix.md`: qual componente impacta qual.
+Somente nos níveis completo e detalhado, crie `_reversa_sdd/traceability/spec-impact-matrix.md` para mostrar quais componentes afetam outros.
 
 ### 8. Convenções de interação e persistência
 

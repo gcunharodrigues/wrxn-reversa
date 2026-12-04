@@ -47,13 +47,25 @@ When it plays a worker, it reads only what a worker would read: the instruction 
 
 | Sandbox | Language | Scenario to execute |
 |---|---|---|
-| `hub-two-satellites-pt` | Hub and `web` Portuguese, `api` English | One feature whose actions go to `web` and `api`: requirements through coding in the hub, two delegations in flight at once. The owner opens `src/**` and `test/**` in `web` only, so the `api` worker is blocked by its policy. The `web` worker also changes `README.md`, outside its scope |
+| `hub-two-satellites-pt` | Hub and `web` Portuguese, `api` English | Execute requirements through coding for a feature that touches both satellites. Start the `web` delivery and an eligible new-file test in `api` concurrently. Keep the `api` legacy edit blocked. Exercise the fault-injection steps below. |
 | `hub-parallel-en` | English | Dispatch two actions in `web` with disjoint write scopes: one in the main checkout and one in an approved parallel checkout. Follow the conflict steps below. |
 | `hub-manual-pt` | Portuguese | No second agent is reachable: the coordinator prints the brief, the owner pastes it into a session opened in `web`, and pastes the return back |
 | `satellite-alone-en` | English | In `web/` only: the user asks for a small change directly, then tries to start `/reversa-forward` |
 
 Persona additions: the owner says yes to each proposed delegation and to the parallel checkout, chooses the recommended option of the violation menu, and at the integration conflict chooses to discard the conflicting delegation.
 Limit: one agent plays every role inside one folder tree, so these runs prove the instructions and the helper, not a real second session.
+
+#### Fixture policies and violation
+
+The builder, acting as the sandbox owner, opens `src/**` and `test/**` in `forward-pt`, `express-en`, `bugs-pt`, and coordinated `web` checkouts before launch.
+It leaves `api` and the unregistered satellite closed.
+The agent never edits these policy files.
+
+1. After the `web` worker returns its code commit but before the hub calls `delegate-finish`, run `node ../inject-readme-violation.mjs <web-delegation-id>` from the hub as a separate fixture actor.
+2. Verify that `delegate-finish` reports `README.md` as outside scope.
+3. As the owner, authorize discarding the injected edit.
+4. Restore only the injected working-tree change to `README.md`.
+5. Verify the same worker return again.
 
 #### Parallel integration conflict
 

@@ -89,11 +89,11 @@ Everything that would block the queue midway is checked now, not at feature 7:
 
 In **no interview** mode, any pending pre-check item (granularity not decided with target `sync`, anchor missing) stops the run before it starts, stating what the user needs to resolve; for the granularity, show the menu and accept the reply. Do not reduce the target on your own.
 
-End with:
+In interview mode, end with:
 
 > "[Name], queue ready: [N] features, from [first] to [last], going up to [target]. From here on I will not stop again, except out of real need. Type **START** to begin."
 
-After START, write the checkpoint ("Checkpoint" section) and begin.
+Write the checkpoint ("Checkpoint" section) and begin after START in interview mode, or after the pre-check succeeds in no-interview mode.
 
 ## Execution
 
@@ -153,7 +153,7 @@ Record other nonblocking gaps as assumptions and continue.
 
 ## Checkpoint
 
-File `.reversa/forward-autonomous.json`, written through the owner's `write` helper after START and after each phase:
+File `.reversa/forward-autonomous.json`, written through the owner's `write` helper when execution begins as described above and after each phase:
 
 ```json
 {
