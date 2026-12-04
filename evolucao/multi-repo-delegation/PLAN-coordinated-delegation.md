@@ -215,6 +215,16 @@ Backlog found by the dry runs, not part of this delivery:
 9. A direct request in a satellite has no record for the test tool decision.
 10. Q9 of the specification: specs for the code of a satellite, as separate skills reached through routing.
 
+### Reversa 1.13.0 release verification
+
+All ten scenarios ran before the bounded review policy changed.
+The last affected reruns covered `migrate-en`, `bugs-pt`, `express-en`, and `new-pt`.
+The owner accepted those runs for 1.13.0 and directed that the later policy text not trigger another run.
+The revised review gate, including the manual reviewer relay, was not exercised in a fresh-agent scenario.
+
+The release review left one low wording finding open.
+`DR-14` concerns inconsistent `Decision` section content; the template explicitly says no human approved the skip.
+
 ### Reversa 1.13.0 dry-run backlog
 
 All source locations below refer to baseline commit `b195eec`.

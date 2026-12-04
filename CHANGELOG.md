@@ -16,7 +16,7 @@
 ### Known issues
 
 All of these issues predate 1.13.0.
-See the [dry-run backlog](https://github.com/gcunharodrigues/wrxn-reversa/blob/v1.13.0/evolucao/multi-repo-delegation/PLAN-coordinated-delegation.md#reversa-1130-dry-run-backlog) for baseline source locations and severity.
+See the [dry-run backlog](https://github.com/gcunharodrigues/wrxn-reversa/blob/4e094aff39eebf4fb3322a0f0e1afd87d016d3c1/evolucao/multi-repo-delegation/PLAN-coordinated-delegation.md#reversa-1130-dry-run-backlog) for baseline source locations and severity.
 
 | ID | Known issue and effect |
 | --- | --- |

@@ -289,6 +289,10 @@ Never mark an action done before independent review clears the delivery and inte
 ## Bounded independent review
 
 Give a read-only reviewer subagent the exact delivered commit and a brief for one initial review.
+For manual delegation, let the owner relay the same exact-commit brief to a separate read-only reviewer session and relay its findings back.
+Use that route for targeted rechecks as well.
+If no independent reviewer is available, leave the delivery awaiting review.
+Do not substitute the author's review or mark the actions done.
 Do not open a second write delegation on its checkout.
 The reviewer returns findings with a severity (`high`, `medium`, or `low`) and `file:line`.
 The author fixes every reported high and medium finding within the authorized scope.
