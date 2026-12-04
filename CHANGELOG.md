@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.13.1
+
+### Packaging
+
+- Repackaged the release from the exact Git commit.
+- npm version `1.13.0` was published from the working tree.
+  Its only file difference from the verified source was CRLF line endings in `agents/impeccable/scripts/impeccable.cmd`; this package uses Git's LF bytes.
+
 ## 1.13.0
 
 ### Changes
