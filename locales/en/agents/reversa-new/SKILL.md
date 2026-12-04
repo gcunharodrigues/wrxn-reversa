@@ -265,7 +265,7 @@ Build the interview with only the questions not yet answered (what is already pe
 
 1. **Installation data (conditional):** if `user_name` is empty, collect in a single block: user name, chat language, document language, and project name.
 2. **Brief (conditional):** if it did not come as an argument, ask: "What do you want to build? Describe it in one sentence or a short paragraph." Save it to `newproject-brief.md` as in the normal flow.
-3. **Ideation (single block):** the 6 Ideator questions grouped in a single turn: root problem, value delivered, existing alternatives, target audience, success metric, dangerous assumptions. Accept "I don't know" on any of them; it becomes `🟡 [UNDEFINED, validate with user]` in the artifact.
+3. **Ideation (single block):** before asking, follow “Reusing the ideation” in [`reversa-ideator/SKILL.md`](../reversa-ideator/SKILL.md) to read the completed handoff. Confirm the pre-filled answers and ask only about gaps in the six answers: problem, value, alternatives, audience, metric, and assumptions. Preserve the minimum scope, exclusions, and completion criterion from `pre-spec.md` in the block. Do not treat the criterion as a metric if it does not provide one. Accept “I don't know” as `🟡 [UNDEFINED, validate with user]`.
 4. **Personas:** how many personas (1 to 3, default 1) and, if more than one, the profile of each in one sentence. Context, technical level, end goal, and journey will be inferred from the brief and the ideation block, without new questions.
 5. **PRD coverage:** collect time, budget, compliance, external dependencies, and explicit non-goals.
    For stack choices already necessary for the MVP, let the owner specify a value, approve a recommendation, or delegate a scoped decision.
@@ -292,7 +292,7 @@ After START, write the fields to `.reversa/state.json` through the owner's `writ
 The agent sequence is the same as in guided mode, with these overrides (in a conflict with an agent's SKILL.md, this document wins):
 
 1. **No CONTINUE.** The agents end by suggesting the next step and asking for CONTINUE; in express mode, the orchestrator is the one who answers: proceed immediately to the next stage.
-2. **reversa-ideator:** does not interview. Synthesizes `ideation.md` directly from the answers of the ideation block of the interview.
+2. **reversa-ideator:** does not interview again. Synthesizes `ideation.md` from the confirmed answers and `pre-spec.md` reused in the ideation block, retaining scope, exclusions, and unresolved gaps.
 3. **reversa-researcher:** does not ask. Uses the count and the profiles from the interview, and infers context, technical level, end goal, and journey (5 to 7 steps) from the existing material, with no journey confirmation loop.
 4. **reversa-drafter:** skips the coverage questions and uses block 5 of the interview. Gaps become `[UNDEFINED]`.
 5. **reversa-spec-sdd:** the decomposition into components does not ask for confirmation (it is recorded in the express final report). Phase 1 (per-component interview) becomes inference from the PRD. The score-based iteration stays automatic: a score of 60 to 79 fixes gaps without confirming with the user; the limit of 3 iterations is kept.

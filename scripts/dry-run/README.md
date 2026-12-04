@@ -87,8 +87,8 @@ Add a sandbox when a change touches one of them.
 
 A non-technical owner who accepts the Reversa default or the recommended option at every question.
 Exceptions: names `node:test` as the test tool; approves the stack that the task states.
-Where a flow needs legacy edits, the owner opens them in `.reversa/reversa-config.json` with `{"version": 1, "allowLegacyEdits": true, "allowedPaths": ["src/**", "test/**"]}`.
-The agent writes that file only as the owner's act and says so in its report.
+The builder applies the sandbox-owner policies listed in “Fixture policies and violation” before launch.
+The agent preserves those policies, including the closed cases, even when it plays the owner.
 
 ## Limits
 

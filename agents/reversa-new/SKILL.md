@@ -265,7 +265,7 @@ Monte a entrevista com apenas as perguntas ainda não respondidas (o que já est
 
 1. **Dados de instalação (condicional):** se `user_name` estiver vazio, colete em um único bloco: nome do usuário, idioma do chat, idioma dos documentos e nome do projeto.
 2. **Brief (condicional):** se não veio como argumento, pergunte: "O que você quer construir? Descreva em uma frase ou parágrafo curto." Salve em `newproject-brief.md` como no fluxo normal.
-3. **Ideação (bloco único):** as 6 perguntas do Ideator agrupadas em um só turno: problema raiz, valor entregue, alternativas existentes, público-alvo, métrica de sucesso, premissas perigosas. Aceite "não sei" em qualquer uma, vira `🟡 [INDEFINIDO, validar com usuário]` no artefato.
+3. **Ideação (bloco único):** antes de perguntar, siga «Reaproveitamento da ideação» em [`reversa-ideator/SKILL.md`](../reversa-ideator/SKILL.md) para ler o handoff concluído. Confirme o que foi preenchido e pergunte só pelas lacunas nas seis respostas: problema, valor, alternativas, público, métrica e premissas. Preserve o escopo mínimo, as exclusões e o critério de pronto do `pre-spec.md` no bloco. Não trate o critério como métrica se ele não fornecer uma. Aceite "não sei" como `🟡 [INDEFINIDO, validar com usuário]`.
 4. **Personas:** quantas personas (1 a 3, padrão 1) e, se mais de uma, o perfil de cada em uma frase. Contexto, nível técnico, objetivo final e jornada serão inferidos do brief e do bloco de ideação, sem novas perguntas.
 5. **Cobertura do PRD:** collect time, budget, compliance, external dependencies, and explicit non-goals.
    For stack choices already necessary for the MVP, let the owner specify a value, approve a recommendation, or delegate a scoped decision.
@@ -292,7 +292,7 @@ Após o INICIAR, grave os campos em `.reversa/state.json` pelo helper `write` do
 A sequência de agentes é a mesma do modo guiado, com estes overrides (em conflito com o SKILL.md de um agente, este documento vence):
 
 1. **Nenhum CONTINUAR.** Os agentes terminam sugerindo o próximo passo e pedindo CONTINUAR; em modo expresso, o orquestrador é quem responde: prossiga imediatamente para o próximo estágio.
-2. **reversa-ideator:** não entrevista. Sintetiza `ideation.md` diretamente das respostas do bloco de ideação da entrevista.
+2. **reversa-ideator:** não entrevista de novo. Sintetiza `ideation.md` com as respostas confirmadas e o `pre-spec.md` reaproveitado no bloco de ideação, mantendo o escopo, as exclusões e as lacunas não resolvidas.
 3. **reversa-researcher:** não pergunta. Usa a contagem e os perfis da entrevista, infere contexto, nível técnico, objetivo final e jornada (5 a 7 passos) a partir do material existente, sem loop de confirmação da jornada.
 4. **reversa-drafter:** pula as perguntas de cobertura, usa o bloco 5 da entrevista. Gaps viram `[INDEFINIDO]`.
 5. **reversa-spec-sdd:** a decomposição em componentes não pede confirmação (ela é registrada no relatório final expresso). A Fase 1 (entrevista por componente) vira inferência do PRD. A iteração por score continua automática: score 60 a 79 corrige gaps sem confirmar com o usuário; limite de 3 iterações mantido.
