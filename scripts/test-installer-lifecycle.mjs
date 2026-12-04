@@ -625,8 +625,10 @@ async function customAgentBoundaries() {
   await addEngine();
   assert.deepEqual(state().engines, ['claude-code', 'codex', 'omp']);
   assert.equal(text(codex), text(`${SHARED}/impeccable/agents/impeccable_documenter.toml`));
-  assert.match(text(omp), /^---\nname: impeccable-documenter\n[^\n]+\ntools: \["read","write","bash","glob","grep"\]/);
+  assert.match(text(omp), /^---\nname: impeccable-documenter\n[^\n]+\ntools: \["read","write","edit","bash","glob","grep"\]/);
   assert.equal(text(omp).split('\n---\n')[1], doc.split('\n---\n')[1]);
+  // `disallowedTools` removes tools from the native set; `tools` lists them.
+  assert.match(text('.omp/agents/impeccable-motion-reviewer.md'), /\ntools: \["read","bash","glob","grep"\]\n/);
   assert.match(text(rule), /`tasks\[\]\.agent`/);
   for (const rel of [claude, codex, omp, rule]) {
     assert.ok(state().created_files.includes(rel));
@@ -833,7 +835,8 @@ if (scenario) {
         assert.match(stdout, /is already installed in this project\. Updating it to v/);
         assert.match(stdout, /file\(s\) replaced without a backup/);
       } else if (name === 'ownership') {
-        assert.equal(stdout.split('belongs to omp/active-session').length - 1, 5);
+        assert.equal(stdout.split('is open in the session omp/active-session').length - 1, 5);
+        assert.equal(stdout.split('ask the agent to save progress and release the Reversa flow').length - 1, 5);
       } else if (name === 'mirror-migration') {
         assert.match(stdout, /Kept .*reversa-quality \(changed since preview\)/);
       } else if (name === 'mirror-uninstall') {
