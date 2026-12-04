@@ -75,6 +75,11 @@ Informe o caminho e a decisão de autorização no repositório; com instalaçã
 Quando faltar uma decisão, envie ao coordenador um único bloco numerado com as perguntas, opções e recomendações.
 Espere a resposta sem enviar o retorno final, a menos que o coordenador peça para encerrar a rodada.
 
+Quando o coordenador pedir correções de revisão, siga apenas os achados recebidos conforme [revisão independente com escopo limitado](../reversa/references/coordination.md#bounded-independent-review).
+Corrija todo achado `high` ou `medium` dentro do escopo autorizado.
+Se uma correção exigir novo escopo, informe o bloqueio ao coordenador.
+Liste em `avisos` os achados cosméticos `low` que ficaram abertos, com severidade e `arquivo:linha`.
+
 ## 4. Fazer commit
 
 1. Confira o branch do brief com `git branch --show-current` e examine `git status` e `git log --name-only <dispatchBase>..HEAD`.

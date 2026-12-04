@@ -24,9 +24,14 @@ A fix to one skill needs only the sandbox of its flow.
 2. Start one agent per sandbox, each in a fresh context, in parallel.
    Give each agent `scripts/dry-run/brief.md`, the path of its sandbox, the flow, and the owner persona from the table below.
 3. The agents work only inside their sandbox. They also play the owner, with the persona you give them.
-4. Collect the reports. Classify each finding: defect in a skill, defect in the installer, or an agent mistake.
-5. Fix the defects in the Portuguese source and in the overlay, rerun `npm run verify`, and rerun the sandbox of each fixed flow.
-6. Record the result in the release notes or the plan: sandboxes run, findings fixed, findings left open and why.
+4. Collect the reports and confirm each finding against the kit.
+   Compare kit defects with the release baseline; distinguish them from agent and harness errors.
+5. Add pre-existing defects to the backlog with severity, baseline location, and user impact.
+   They do not block release.
+   Only a scenario failure caused by a regression introduced by the release blocks it.
+6. Fix regressions in the Portuguese source and overlay, run `npm run verify`, and rerun the affected sandboxes.
+   Recheck only the reported regressions; do not use a recheck to look for new problems.
+7. Record the sandboxes run, fixed regressions, and known issues in the release notes or plan.
 
 ## Sandboxes and flows
 

@@ -192,7 +192,7 @@ Delegations finish in any order.
 
 | Status | What to do |
 |---|---|
-| `completed` | Record the verified results; wait for any required independent review and integration before marking actions done |
+| `completed` | Record the verified results; wait for independent review and integration before marking actions done |
 | `partial` | Record verified results and gaps; reopen unfinished actions and apply the same review and integration gate to finished actions |
 | `blocked` | Dispatch again or execute inline, after the questions are answered |
 | `violation` | Nothing is accepted yet: show the list and the menu below |
@@ -284,9 +284,20 @@ When you execute an action whose repository is a satellite yourself:
   Keep its branch until the owner confirms that it can go.
 
 After a round settles, use the same clean checkout and branch for a new scoped fix delegation if needed.
-Give an independent reviewer the exact delivered commit and a read-only brief; do not open a second write delegation on the checkout.
-Review the new head after fixes.
-Never mark an action done before the final required review clears that head and integration succeeds.
+Never mark an action done before independent review clears the delivery and integration succeeds.
+
+## Bounded independent review
+
+Give a read-only reviewer subagent the exact delivered commit and a brief for one initial review.
+Do not open a second write delegation on its checkout.
+The reviewer returns findings with a severity (`high`, `medium`, or `low`) and `file:line`.
+The author fixes every reported high and medium finding within the authorized scope.
+Low cosmetic findings may pass; record them in the delivery return.
+On re-review, give the reviewer the new head and only the findings it reported; do not ask it to search for new problems.
+A finding stays open if the fix is missing, incomplete, or breaks the same behavior.
+The reviewer returns only the findings still open.
+Repeat the fix and targeted recheck until all reported high and medium findings are closed.
+When they are closed, the review passes; follow the applicable integration gate.
 
 ## External workers without an install
 
@@ -297,7 +308,7 @@ Set the brief's `workerInstall` to `hub` and `skillRoot` to the absolute path of
 Use the repository's own written edit policy; never infer authority to edit a pre-existing file from a scope.
 Provide the same scoped v2 brief and require its v2 return by message or in the hub, not in the code branch.
 For each return, confirm checkout, branch, base ancestry, head, clean worktree, and the paths in every commit since the dispatch base before trusting any summary.
-Compare the returned paths and hashes to Git and require a fresh independent review of the integration candidate.
+Compare the returned paths and hashes to Git and apply [bounded independent review](#bounded-independent-review) to the integration candidate.
 Treat the external worker IDs and verification records as hub artifacts, not as helper delegation state.
 
 ## Migrate during coding

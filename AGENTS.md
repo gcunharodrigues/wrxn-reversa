@@ -52,12 +52,27 @@
 - For installer changes, test the affected paths in a temporary project.
 - For releases, test installation from the actual npm tarball.
 
+### Bounded independent review
+
+- Give a read-only reviewer subagent the exact delivery for one initial review.
+- Require each finding to include a severity (`high`, `medium`, or `low`) and `file:line`.
+- Fix every reported high and medium finding.
+- List any low cosmetic findings left open in the delivery return.
+- Ask the reviewer to recheck only the findings it reported, without looking for new problems.
+- Keep a finding open when its fix is missing, incomplete, or breaks the same behavior.
+- The reviewer returns only open findings.
+- Repeat the fix and targeted recheck until every reported high and medium finding is closed.
+- Pass the delivery when that condition holds.
+
 ### End-to-end dry run
 
 - Before a release with a large change to the skills, run the end-to-end dry run in `scripts/dry-run/README.md`.
 - A large change alters several skills, a shared reference, a flow step or gate, skill references, a language, or what the installer writes.
 - Build the sandboxes with `node scripts/dry-run/build-sandboxes.mjs <empty-target-dir>` and start one fresh agent per sandbox with `scripts/dry-run/brief.md`.
-- Confirm each finding against the skill text, fix the defects in the source and in the overlay, and rerun the sandbox of each fixed flow.
+- Confirm each finding against the skill text and compare it with the release baseline.
+- Record pre-existing defects in the backlog; they do not block the release.
+- Block the release only on scenario failures caused by regressions introduced by the release.
+- Fix regressions in the source and overlay and rerun the affected sandboxes.
 - Report the sandboxes run, the findings fixed, and the findings left open with the reason.
 - Do not call the flows verified when only `npm run verify` ran.
 
@@ -71,6 +86,7 @@
 6. Update `package.json` and both root version entries in `package-lock.json`.
 7. Create a release commit that contains only the release changes.
 8. Build and verify the tarball from that exact commit.
+   Apply bounded independent review to the release diff, including version metadata, release notes, and the built tarball file list.
 9. Publish that tarball as `wrxn-reversa` with the `latest` tag.
 10. Open the npm approval page and let the account owner complete authentication or approval.
 11. Confirm that the public `latest` version and integrity match the verified tarball.
@@ -82,7 +98,8 @@
 - Start `npm publish` in an interactive terminal so the npm CLI can open the approval page.
 - Ask the owner only to complete the provider approval when existing tools can do the remaining work.
 - Do not request passwords, tokens, or one-time codes in chat.
-- The owner authorizes the post-release push only to this repository's `origin/main` as part of the authorized npm release.
+- Push only to this repository's `origin/main` as part of the authorized npm release.
+- Push a release tag only when the owner explicitly authorized that tag.
 - Do not force-push or push to `upstream`.
 - Stop if the remote branch diverges or the push would include unrelated commits.
 - Do not push unrelated work to fix a blocked release push.

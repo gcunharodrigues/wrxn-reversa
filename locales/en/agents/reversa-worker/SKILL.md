@@ -75,6 +75,11 @@ Name the path and the repository's required authorization; with a satellite inst
 When a decision is missing, send the coordinator one numbered block with the questions, options, and recommendations.
 Wait for the answer without sending the final return, unless the coordinator asks you to end the round.
 
+When the coordinator asks for review fixes, address only the findings sent under [bounded independent review](../reversa/references/coordination.md#bounded-independent-review).
+Fix every `high` or `medium` finding within the authorized scope.
+If a fix needs a wider scope, report the block to the coordinator.
+List open cosmetic `low` findings in `avisos` with severity and `file:line`.
+
 ## 4. Commit
 
 1. Check the branch in the brief with `git branch --show-current` and examine `git status` and `git log --name-only <dispatchBase>..HEAD`.

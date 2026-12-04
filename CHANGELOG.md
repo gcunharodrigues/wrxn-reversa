@@ -1,0 +1,44 @@
+# Changelog
+
+## 1.13.0
+
+### Changes
+
+- Update now reports each routing card and reconciles installation records.
+  A refused or no-write update gives a reason and exits nonzero.
+- An update leaves an import-only `CLAUDE.md` intact and preserves user text around managed blocks.
+- Use `--impeccable=skip` to keep the installed Impeccable or `--impeccable=<version>` to retain an exact installed version.
+- Save the next flow position when releasing for an update, and reclaim it under a new generation after the update.
+- Control-file writes reject empty replacements unless explicitly allowed, and invalid requests name the bad field.
+- Scoped worker returns preserve questions and gaps, and the coordination instructions cover external code-only workers and bounded review.
+- Greenfield Express reuses the completed Brainstorm brief, headless Migration records a skipped screen phase, and Debugger Graph regenerates only its own views as documented.
+
+### Known issues
+
+All of these issues predate 1.13.0.
+See the [dry-run backlog](https://github.com/gcunharodrigues/wrxn-reversa/blob/v1.13.0/evolucao/multi-repo-delegation/PLAN-coordinated-delegation.md#reversa-1130-dry-run-backlog) for baseline source locations and severity.
+
+| ID | Known issue and effect |
+| --- | --- |
+| `DR-01` | Screen Translator can block required headless skip records or request approval for a skipped mode. |
+| `DR-02` | Headless screen detection runs late; resuming a skipped mode can ask for approval. |
+| `DR-03` | Designer names Inspector next, which can skip Screen Translator and its required records. |
+| `DR-04` | Reconstruction's read limits can omit parity criteria from module tasks. |
+| `DR-05` | A blank Debugger Fix verdict can be mistaken for approval to change the effective spec; answer explicitly. |
+| `DR-06` | First-use Debugger context creation can skip initialization of the registry README and taxonomy. |
+| `DR-07` | Debugger Fix can block required reproduction records before the plan. |
+| `DR-08` | Graph timestamps can change on regeneration even when no bug changed. |
+| `DR-09` | Conflicting Graph rules may expose restricted bug metadata in generated views; check before sharing views. |
+| `DR-10` | Express's artifact limit can omit progress, impact, and regression records. |
+| `DR-11` | Requirements can pause an unattended queue to replace an already completed feature. |
+| `DR-12` | Brainstorm can pass only the decision and omit Pre-Spec scope, exclusions, and open questions. |
+| `DR-13` | Headless Migration refers to an unnamed interaction contract. |
+| `DR-14` | A skipped screen decision template can imply a human decision. |
+| `DR-15` | Inspector calls itself fifth but runs sixth. |
+| `DR-16` | The installed Migration artifact list names a repository-only path; use the local copy. |
+| `DR-17` | Planning can label an owner-approved test runner `detected` instead of `approved`. |
+| `DR-18` | Following the general New brief section out of order can repeat the Express brief question. |
+| `DR-19` | PRD coverage can ask again about exclusions already in Pre-Spec. |
+| `DR-20` | The helper contract does not specify the `generation` type; pass the returned string unchanged. |
+| `DR-21` | Debugger runner approval can be in owner decisions while the stack row remains `unknown`. |
+| `DR-22` | The specification scorer can recommend external failure cases for a component with no external dependencies. |

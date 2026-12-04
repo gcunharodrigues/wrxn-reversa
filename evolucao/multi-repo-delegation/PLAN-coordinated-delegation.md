@@ -209,8 +209,81 @@ Backlog found by the dry runs, not part of this delivery:
 3. `reversa-to-do` describes the `[//]` mark in two ways.
 4. `reversa-code-express` does not say which owner decisions a delta touches.
 5. `reversa-add` never shows the unconfirmed default decisions.
-6. `reversa-plan`: `approved` against `detected` for the `Testing` row when tests already exist.
+6. Testing row precedence: see `DR-17` below.
 7. `reversa-resume` aborts without naming `/reversa` or `/reversa-router` for a paused extraction.
 8. `reversa-router`: a feature request during a partial extraction.
 9. A direct request in a satellite has no record for the test tool decision.
 10. Q9 of the specification: specs for the code of a satellite, as separate skills reached through routing.
+
+### Reversa 1.13.0 dry-run backlog
+
+All source locations below refer to baseline commit `b195eec`.
+These issues predate the release.
+Items describe possible impact unless they name observed behavior.
+
+1. `DR-01` — Medium — Screen skip records vs approval.
+   `locales/en/agents/reversa-screen-translator/SKILL.md:70,147–153,197` forbids outputs before approval that the zero-screen path must write without approval.
+   A headless migration can stall before Inspector or request an inapplicable approval.
+2. `DR-02` — Medium — Late screen detection and skip re-entry.
+   `agents/reversa-screen-translator/SKILL.md:87–89,114–153` detects zero screens after platform handling and does not recognize `mode: skipped` on re-entry.
+   A new or resumed headless migration can request a platform choice or an approval that should not exist.
+3. `DR-03` — Medium — Designer names the wrong next phase.
+   `locales/en/agents/reversa-designer/SKILL.md:207` names Inspector, but `locales/en/agents/reversa-migrate/SKILL.md:38,123` puts Screen Translator first.
+   Following the handoff can leave Inspector without the required screen decision and deviation records.
+4. `DR-04` — Medium — Reconstruction parity criteria are outside its allowed reads.
+   `locales/en/agents/reversa-reconstructor/SKILL.md:161–174,214` excludes parity criteria from planning but uses them to build module tasks.
+   A plan can omit a parity test or substitute architecture criteria.
+5. `DR-05` — High — Blank spec verdict can authorize an addendum.
+   `agents/reversa-debugger-fix/SKILL.md:134–138` accepts a blank answer; `agents/reversa/references/modo-de-execucao.md:34–35` requires explicit approval.
+   A blank can be mistaken for permission to change the effective spec.
+6. `DR-06` — Medium — Debugger initialization and context creation disagree.
+   `agents/reversa-debugger/SKILL.md:66–85,87,103` checks whether the root exists, but the context-first rule creates that root.
+   The first use can omit the registry README and taxonomy.
+7. `DR-07` — Medium — Debugger Fix requires both prior writes and a plan before any write.
+   `agents/reversa-debugger-fix/SKILL.md:52,70,101` requires bug records and reproduction evidence before a plan that must precede every write.
+   A literal reading blocks the diagnostic records needed to approve a repair.
+8. `DR-08` — Low — Graph timestamps change on identical input.
+   `agents/reversa-debugger-graph/SKILL.md:20,42` promises deterministic output but requires a generation timestamp.
+   Regeneration produces diffs without a bug change.
+9. `DR-09` — High — Restricted bug row eligibility is inconsistent.
+   `agents/reversa-debugger-graph/SKILL.md:44–46,53,76` and `agents/reversa-debugger/references/bugs-readme-template.md:69` disagree on restricted bugs in generated views.
+   A catalog can expose protected bug metadata to its readers.
+10. `DR-10` — Medium — Express artifact limit excludes required execution records.
+    `locales/en/agents/reversa-code-express/SKILL.md:178,234–246` limits writes to three artifacts but also requires progress, impact, and regression records.
+    The agent can omit evidence needed to resume or synchronize changes.
+11. `DR-11` — Medium — A completed feature can still trigger a replacement question.
+    `locales/en/agents/reversa-requirements/SKILL.md:60–63,162` says to replace a completed feature but also to ask before replacing any previous record.
+    The question can stop an unattended queue.
+12. `DR-12` — Medium — Brainstorm and Pre-Spec name different handoff inputs.
+    `agents/reversa-brainstorm/SKILL.md:123,133` names only `decision.md`; `agents/reversa-pre-spec/SKILL.md:119,135` passes both handoff files.
+    Passing only the decision can omit scope, exclusions, and open questions.
+13. `DR-13` — Low — Headless interaction contract lacks a reference.
+    `locales/en/agents/reversa-migrate/SKILL.md:94` refers to an unnamed contract without a headless case.
+    The agent can ask about a nonexistent UI or invent an interaction record.
+14. `DR-14` — Low — The skipped-screen decision conflicts with its template.
+    `locales/en/agents/reversa-screen-translator/SKILL.md:149` and `locales/en/agents/reversa-screen-translator/references/templates/screen_modernization_decision.md:16` disagree on the decision field.
+    A skip record can imply a human decision that did not occur.
+15. `DR-15` — Low — Inspector calls itself fifth.
+    `locales/en/agents/reversa-inspector/SKILL.md:3` disagrees with the sixth position in the Migration pipeline.
+    A reader cannot use the description to identify the position reliably.
+16. `DR-16` — Low — Installed artifact list names a source-only path.
+    `agents/reversa-migrate/references/expected_legacy_artifacts.yaml:2` names a canonical file that is not in the installed layout.
+    An installed reader may try a missing path instead of using the local copy.
+17. `DR-17` — Medium — Testing approval and detection compete.
+    `locales/en/agents/reversa-plan/SKILL.md:40` allows `detected` on an unknown row even when the owner already approved the runner.
+    The stack record can lose the distinction between owner approval and repository detection.
+18. `DR-18` — Low — Generic New brief can be mistaken for the Express interview.
+    `agents/reversa-new/SKILL.md:161,165–167` routes Express away from the general prompt, but the prompt does not label itself guided-only.
+    Reading the sections out of order can repeat the brief question.
+19. `DR-19` — Low — Express PRD can ask again for non-goals.
+    `agents/reversa-new/SKILL.md:264,270` limits questions to gaps but also asks for explicit non-goals without mentioning known exclusions.
+    The owner can be asked to repeat accepted Pre-Spec exclusions.
+20. `DR-20` — Medium — The helper contract omits the generation type.
+    `agents/reversa/references/modo-de-execucao.md:48–54` does not say to take `generation` as an opaque string.
+    Coercing it produced `stale_generation` and prevented a helper write.
+21. `DR-21` — Low — Debugger runner approval remains provisional.
+    `agents/reversa-debugger-fix/SKILL.md:103` and `agents/reversa/references/owner-decisions.md:31–32,85` defer promotion of the approved runner.
+    An agent reading only the Testing row can miss approval already recorded in owner decisions.
+22. `DR-22` — Low — The scorer expects cases for absent external dependencies.
+    `agents/reversa-spec-sdd/references/evaluation_rubric.md:84–86` can request external failure cases for an independent component.
+    The author gets irrelevant work or an artificial scoring penalty.
