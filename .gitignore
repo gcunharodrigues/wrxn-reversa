@@ -7,4 +7,5 @@ site/
 .npm-cache/
 .tmp-mkdocs-site/
 specs/
-docs/relatorios/
+docs/relatorios/*
+!docs/relatorios/reversa-work-state-verification.md
