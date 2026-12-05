@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.14.0
+
+### Changes
+
+- Fresh standalone installations offer optional recovery hooks for Claude Code, Codex, and OMP.
+  The hooks are off by default, and updates preserve existing registrations.
+- From a standalone project root, use `wrxn-reversa hooks enable`, `hooks disable`, or `hooks status`.
+  Add `--engine=claude-code`, `--engine=codex`, or `--engine=omp` to target one engine.
+- Recovery warns when `actions.md` already marks the owner session's current action complete.
+  The warning does not block the turn, start another turn, or rewrite the saved checkpoint.
+
 ## 1.13.1
 
 ### Packaging
