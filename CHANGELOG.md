@@ -1,13 +1,19 @@
 # Changelog
 
-## Unreleased
+## 1.16.0
 
 - Reversa recovery hooks honor the owner-level selector at `$XDG_CONFIG_HOME/agents/work-state.json`.
   If `XDG_CONFIG_HOME` is empty or unset, they use `~/.config/agents/work-state.json`.
   A missing selector preserves project opt-in.
   An unreadable or invalid selector leaves recovery silent.
   Use a real directory path: a symlink in the config path makes it invalid even if the file is absent.
+  A relative `XDG_CONFIG_HOME`, or no `XDG_CONFIG_HOME` and no `HOME`, also makes it invalid.
+  Make the selector file yours with mode `0600` or stricter, in a directory that you own and only you can write.
+  Any other owner or permission makes it invalid.
   Run `wrxn-reversa hooks status` to check the selected mode and local registration.
+- When the selector names `global` or `off` for an engine, `install` and `update` do not offer or create its project recovery hooks.
+  Existing registrations stay in place and their handlers stay silent.
+  `hooks enable` refuses an engine with `global` or an invalid selector and writes nothing.
 
 ## 1.15.0
 
