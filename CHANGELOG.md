@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.15.0
+
+- Update now offers recovery-hook choices for each installed engine that supports them.
+  The default keeps the current selection.
+- Enable, disable, or repair Reversa-managed recovery hooks during update without a separate command.
+  Existing manual registrations stay under user control.
+
 ## 1.14.0
 
 ### Changes

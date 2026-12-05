@@ -46,6 +46,9 @@ Remove the block above from `.claude/settings.json`. The file `.reversa/hooks/ch
 ## Recovery and verification (optional)
 
 Installation offers recovery hooks by engine and leaves them off by default.
+Update offers the same choice and keeps the current selection by default.
+Clear an engine to remove only the recovery registrations that Reversa created.
+If the menu shows an incomplete registration, keep the engine selected and also select its repair option.
 To enable hooks later, run `npx wrxn-reversa hooks enable --engine=claude-code` from the project root.
 Use `codex` or `omp` for the other supported engines.
 Use `hooks status` to see the configuration and `hooks disable --engine=<id>` to remove only the entries that Reversa created.

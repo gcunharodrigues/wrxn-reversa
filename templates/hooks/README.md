@@ -46,6 +46,9 @@ Remova o bloco acima do `.claude/settings.json`. O arquivo `.reversa/hooks/check
 ## Retomada e verificação (opcional)
 
 A instalação oferece hooks por motor e os deixa desligados por padrão.
+A atualização oferece a mesma escolha e mantém a seleção atual por padrão.
+Desmarque um motor para remover apenas os registros de retomada que o Reversa criou.
+Se o menu mostrar um registro incompleto, mantenha o motor marcado e selecione também a opção de reparo.
 Para ativar depois, rode `npx wrxn-reversa hooks enable --engine=claude-code` na raiz do projeto.
 Use `codex` ou `omp` para os outros motores compatíveis.
 Use `hooks status` para ver a configuração e `hooks disable --engine=<id>` para remover só os registros que o Reversa criou.

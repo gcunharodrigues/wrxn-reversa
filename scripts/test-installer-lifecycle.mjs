@@ -905,6 +905,104 @@ async function recoveryHooks() {
   assert.ok(!existsSync(STATE));
 }
 
+async function recoveryUpdateMenu() {
+  selectedForInstall = ['claude-code', 'codex', 'omp', 'gemini-cli'];
+  await fixture();
+  const codex = '.codex/hooks.json';
+  const claude = '.claude/settings.local.json';
+  const omp = '.omp/extensions/reversa-recovery.js';
+  const manual = '.claude/settings.json';
+  const personal = { hooks: { Stop: [{ hooks: [{ type: 'command', command: 'personal-check' }] }] } };
+  writeFileSync(codex, JSON.stringify(personal));
+  const initial = snapshot([STATE, codex]);
+  const legacy = JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ command: 'node .reversa/hooks/reanchor.mjs claude-code' }] }] } });
+  writeFileSync(manual, legacy);
+  selectedUpdateHooks = [['claude-code'], ['codex']];
+  confirmUpdate = false;
+  await update();
+  assert.deepEqual(lastRecoveryDefaults, []);
+  assert.deepEqual(snapshot([STATE, codex]), initial);
+  assert.equal(text(manual), legacy);
+  assert.ok(!existsSync(claude) && !existsSync(omp));
+  unlinkSync(manual);
+
+  confirmUpdate = true;
+  selectedUpdateHooks = [['codex']];
+  await install(['--copy']);
+  assert.deepEqual(lastRecoveryDefaults, []);
+  assert.match(text(codex), /reanchor\.mjs/);
+  assert.ok(!existsSync(claude) && !existsSync(omp));
+  process.exitCode = 0;
+  const configured = snapshot([STATE, codex]);
+  await update();
+  assert.deepEqual(lastRecoveryDefaults, ['codex']);
+  assert.deepEqual(snapshot([STATE, codex]), configured);
+
+  selectedUpdateHooks = [['claude-code', 'omp']];
+  ownOnUpdateConfirm = () => writeFileSync(manual, legacy);
+  await update();
+  assert.ok(!existsSync(claude) && !existsSync(omp));
+  assert.deepEqual(snapshot([STATE, codex]), configured);
+  assert.equal(text(manual), legacy);
+  ownOnUpdateConfirm = undefined;
+  unlinkSync(manual);
+
+  selectedUpdateHooks = [['claude-code', 'omp']];
+  await update();
+  assert.match(text(claude), /reanchor\.mjs/);
+  assert.match(text(omp), /reanchor-omp\.mjs/);
+  assert.deepEqual(JSON.parse(text(codex)), personal);
+  assert.deepEqual(Object.keys(state().recovery_hooks).sort(), ['claude-code', 'omp']);
+}
+
+async function recoveryUpdateSafety() {
+  selectedForInstall = ['claude-code', 'codex', 'omp'];
+  selectedRecoveryHooks = ['claude-code', 'omp'];
+  await fixture();
+  const claude = '.claude/settings.local.json';
+  const omp = '.omp/extensions/reversa-recovery.js';
+  const handler = '.reversa/hooks/reanchor.mjs';
+  const claudeConfig = text(claude);
+  const ompConfig = text(omp);
+  const original = state();
+  setState({ ...original, recovery_hooks: {} });
+  let before = snapshot([claude, omp]);
+  selectedUpdateHooks = [['claude-code'], ['omp'], []];
+  await update();
+  assert.deepEqual(snapshot([claude, omp]), before);
+  assert.deepEqual(state().recovery_hooks, {});
+  recoveryCli(['disable']);
+  assert.deepEqual(snapshot([claude, omp]), before);
+  setState(original);
+
+  unlinkSync(claude);
+  unlinkSync(handler);
+  mkdirSync(handler);
+  before = snapshot([STATE, MANIFEST]);
+  selectedUpdateHooks = [['claude-code', 'omp', 'repair:claude-code'], ['claude-code', 'omp']];
+  confirmUpdate = false;
+  await update();
+  assert.ok(lstatSync(handler).isDirectory() && !existsSync(claude));
+  assert.deepEqual(snapshot([STATE, MANIFEST]), before);
+  rmSync(handler, { recursive: true });
+
+  confirmUpdate = true;
+  selectedUpdateHooks = [['claude-code', 'omp', 'repair:claude-code']];
+  ownOnUpdateConfirm = () => mkdirSync(handler);
+  await update();
+  assert.ok(!existsSync(claude));
+  assert.deepEqual(snapshot([STATE, MANIFEST]), before);
+  rmSync(handler, { recursive: true });
+  ownOnUpdateConfirm = undefined;
+
+  selectedUpdateHooks = [['claude-code', 'omp', 'repair:claude-code']];
+  await update();
+  assert.equal(process.exitCode, 0);
+  assert.equal(text(claude), claudeConfig);
+  assert.equal(text(omp), ompConfig);
+  assert.match(recoveryCli(['status']), /claude-code: configured/);
+}
+
 function recoveryCli(args, { prefix = [], status = 0 } = {}) {
   const run = spawnSync(process.execPath, [...prefix, CLI, 'hooks', ...args], { encoding: 'utf8', timeout: 3000 });
   assert.ifError(run.error);
@@ -989,6 +1087,8 @@ const SCENARIOS = {
   language: languageCases,
   ownership: ownershipCases,
   'recovery-hooks': recoveryHooks,
+  'recovery-update-menu': recoveryUpdateMenu,
+  'recovery-update-safety': recoveryUpdateSafety,
   'recovery-invalid': recoveryInvalidRegistration,
   'recovery-interrupted': recoveryInterruptedEnable,
   'recovery-manual': recoveryManualRegistration,
@@ -1019,6 +1119,8 @@ let roleAnswer = 'keep';
 let ownOnUpdateConfirm;
 let selectedForInstall = ['claude-code', 'codex', 'gemini-cli'];
 let selectedRecoveryHooks;
+let selectedUpdateHooks;
+let lastRecoveryDefaults;
 let selectedForAdd = [];
 let skillsLanguage;
 let specsPrompts = 0;
@@ -1042,6 +1144,25 @@ if (scenario) {
           return { strategy: file === 'AGENTS.md' ? 'merge' : 'skip' };
         }
         case 'proceed': return { proceed: true };
+        case 'recovery_hooks': {
+          const choices = question.choices;
+          lastRecoveryDefaults = choices.filter(choice => choice.checked).map(choice => choice.value);
+          if (scenario === 'recovery-update-menu') {
+            assert.deepEqual(choices.map(choice => choice.value), ['claude-code', 'codex', 'omp']);
+          }
+          if (selectedUpdateHooks?.some(answer => answer.includes('repair:claude-code'))) {
+            assert.ok(choices.some(choice => choice.value === 'repair:claude-code' && !choice.checked));
+          }
+          const answers = selectedUpdateHooks ?? [lastRecoveryDefaults];
+          selectedUpdateHooks = undefined;
+          for (const answer of answers) {
+            const result = question.validate(answer);
+            if (result === true) return { recovery_hooks: answer };
+            assert.ok(scenario.startsWith('recovery-update-'));
+            assert.match(result, /duplicate Reversa recovery registration|already has another Reversa recovery hook|already registered outside Reversa management|Required recovery handler is unavailable/);
+          }
+          throw new Error('No valid recovery hook choice in fixture');
+        }
         case 'confirm': ownOnUpdateConfirm?.(); return { confirm: confirmUpdate };
         case 'selected': return { selected: selectedForAdd };
         case 'confirmed': return { confirmed: uninstallAnswer };
@@ -1069,7 +1190,7 @@ if (scenario) {
   try {
     const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'language', 'ownership', 'custom-agent-boundaries',
       'satellite', 'satellite-en', 'role', 'kit-findings'];
-    cases.push('recovery-hooks', 'recovery-invalid', 'recovery-interrupted', 'recovery-manual');
+    cases.push('recovery-hooks', 'recovery-update-menu', 'recovery-update-safety', 'recovery-invalid', 'recovery-interrupted', 'recovery-manual');
     if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback', 'shared-directory-alias', 'unsafe-skill-directory');
     for (const name of cases) {
       const cwd = join(tmp, name);
@@ -1144,6 +1265,14 @@ if (scenario) {
         assert.match(stdout, /Cannot make this repository a satellite: it has flow state \(_reversa_forward\/\)/);
         assert.match(stdout, /Cannot make this repository a satellite: it has flow state \(completed phases\)/);
         assert.match(stdout, /run `repo remove web` in the hub/);
+      } else if (name === 'recovery-update-menu') {
+        assert.match(stdout, /Enable Reversa recovery hooks in \.codex\/hooks\.json[\s\S]*Update wrote nothing: confirmation declined/);
+        assert.match(stdout, /Update wrote nothing: Cannot manage \.claude\/settings\.json: changed since preview/);
+        assert.match(stdout, /Enable Reversa recovery hooks in \.omp\/extensions\/reversa-recovery\.js/);
+        assert.match(stdout, /Disable Reversa recovery hooks in \.codex\/hooks\.json/);
+        assert.match(stdout, /Review and trust the exact hook definitions in Codex \/hooks/);
+      } else if (name === 'recovery-update-safety') {
+        assert.match(stdout, /Update wrote nothing: Required recovery handler is unavailable: \.reversa\/hooks\/reanchor\.mjs/);
       } else if (name === 'recovery-invalid') {
         assert.match(stdout, /Keep .*settings\.local\.json.*Stop/);
         assert.match(stdout, /Keep .*hooks\.json/);

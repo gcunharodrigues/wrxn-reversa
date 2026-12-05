@@ -31,6 +31,10 @@
 - Put a procedure that spans several skills in a shared reference and link to it from each skill with one line; do not repeat it in the skills.
 - Keep the vendored Impeccable bundle unchanged outside its upstream sync process.
 - Keep project trust, harness settings, and hook activation under user control.
+- Make each interactive command self-contained for the task it names.
+- Present all applicable choices in that command, with clear effects and safe defaults, before applying the change.
+- Do not require a follow-up command to complete a choice that belongs in installation or update.
+- Keep standalone commands for later changes, and preserve any approval that the harness or provider requires.
 
 ### Update an original Reversa installation
 
