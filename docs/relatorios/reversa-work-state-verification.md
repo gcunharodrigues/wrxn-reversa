@@ -199,3 +199,267 @@ The API exists; the real behavior on this machine remains unverified until a con
 - Previous project context: ai-memory `specialized-agents` session `1f34e645-7fd6-4109-8416-f888328b1ef2` and `sandeco-reversa` record `sessions/cfa8ecea-1006-402e-8d1f-57bdb9551826.md`.
 - [Claude Code hooks](https://code.claude.com/docs/en/hooks), [Codex hooks](https://learn.chatgpt.com/docs/hooks), and [OMP v19.4.1 extensions](https://github.com/can1357/oh-my-pi/blob/v19.4.1/docs/extensions.md).
 - [OMP v19.4.1 hook event types](https://github.com/can1357/oh-my-pi/blob/v19.4.1/packages/coding-agent/src/extensibility/shared-events.ts), [compaction](https://github.com/can1357/oh-my-pi/blob/v19.4.1/docs/compaction.md), and [historical issue #2834](https://github.com/can1357/oh-my-pi/issues/2834).
+
+## Phase 2 implementation plan: Reversa selector
+
+[PROPOSAL] Implement only the Reversa side of section F on a branch from `d1c65a5` (`wrxn-reversa` 1.15.0).
+Use `REVERSA-CHANGE-REQUEST.md` and `reversa-cases.json` from the global qualification directory.
+Use `658fdf6` as the historical warning baseline, not as the typed verdict contract.
+The current owner decisions supersede the compaction and continuation proposals in the Phase 1 report above.
+This plan authorizes no implementation, live configuration, trust change, cutover, push, or publication.
+
+```mermaid
+flowchart LR
+    S[Private selector] --> P[Reversa wrappers]
+    S --> G[Global dispatcher]
+    S --> C[Reversa CLI]
+    C --> R[Exact registrations and receipts]
+    R --> G
+    P --> E[Checkout evidence]
+    G --> E
+    O[OMP identity tool] --> I[Native session ID]
+```
+
+### Ownership and options
+
+| Option | Effect | Risk | Reversibility |
+| --- | --- | --- | --- |
+| **Recommended: compatible inert wrappers with exact proof** | Preserves opt-in and OMP identity; one recovery owner per harness. | Legacy reinstall, stale OMP process, or drift can suspend global coverage. | Select `off`, reconcile exact owned entries and handlers at idle, then select `standalone`. |
+| Remove all project registrations at cutover | Eliminates compatible project entry points. | Loses opt-in or OMP identity; cannot cover unlisted installations. | Recreate exact entries and requalify trust; reject for OMP migration. |
+| Leave both readers active or fail over automatically | Can show a warning from either reader without owner action. | Duplicate or wrong-owner output; live trust changes can change the owner. | Stop both routes and reconcile manually; reject. |
+
+### Runtime changes
+
+| File and functions | Change |
+| --- | --- |
+| `templates/hooks/reanchor.mjs`: `main`, `handle`, `ownedSnapshot`, `contradiction`, `anchorFor`, `recoveryWarning` | Export the selector reader, a probe, and a typed verifier. Separate proof from formatting. Gate each command route before checkout access. Keep one selector implementation for installed wrappers and CLI imports. |
+| `templates/hooks/reanchor-omp.mjs`: `registerRecovery`, `anchor`, `observe`, `agent_end` | Gate prompt, compaction, native Stop, and the legacy fallback. Recheck after asynchronous version detection. Always register `reversa_session_identity`, including for invalid selectors. |
+| `lib/installer/writer.js`: `installPolicyHooks`, `planPolicyAssets` | Keep the two current handler destinations. Verify that install and update supply the same bundle bytes used by receipt validation. |
+
+Read `$XDG_CONFIG_HOME/agents/work-state.json`, or `$HOME/.config/agents/work-state.json` when XDG is unset or empty.
+The inspected Rust baseline filters empty XDG values before checking `HOME`.
+Qualify empty XDG against the final Rust corpus; if it changes to `invalid`, apply that rule in both readers before release.
+Do not use Node's passwd fallback when `HOME` is unset.
+Never resolve the selector from the checkout or accept a checkout override.
+Match Rust `selector.rs` and `files::owner_config`: schema 1, positive integer revision, exact family, and all three owner entries.
+Map installed `claude-code` to selector `claude`.
+Validate `stop_mode` as `observe` or `corrective`, but never enable corrective behavior in Reversa.
+Use Rust's exact unsigned revision range and integer syntax without lossy JavaScript number coercion.
+Read at most 4 KiB with strict UTF-8 and strip leading BOMs as Rust does.
+Walk absolute paths from `/` without following links in any component.
+Check the opened file and parent metadata against Rust's effective UID and permission masks.
+Reject present selectors where the required privacy checks cannot be established.
+
+| Condition | Outcome |
+| --- | --- |
+| `ENOENT` at any component | Absent: use `standalone` before checking parent privacy. |
+| Symlink, `ELOOP`, `ENOTDIR`, `EACCES`, or other non-`ENOENT` path error | Invalid: no ownership fallback. |
+| Relative path or no usable config root | Invalid: no ownership fallback. |
+| Non-regular, oversized, unstable, unsafe permissions, or wrong owner | Invalid: no ownership fallback. |
+| Bad JSON, missing `stop_mode`, or invalid schema, owner map, or revision | Invalid: no ownership fallback. |
+
+Keep invalid-selector diagnostics in status, not the runtime hook output.
+A runtime notice on each command invocation would add noise without a reliable cross-process deduplication mechanism.
+Reread the selector at each event boundary, not only when an OMP extension loads.
+
+Keep `owned`, `absent`, `foreign`, and `unknown` as probe outcomes.
+Keep `pass`, `contradiction`, and `unknown` as verifier outcomes for owned evidence.
+Use fixed reason codes and a bounded evidence reference such as `features/checkout/actions.md#T042`.
+Never include raw state, session IDs, generation tokens, or file contents in verifier output.
+Match `reversa.rs` probe order after locating and parsing the physical checkout state.
+Return `absent` when `active` is null, then check schema and version before comparing the native harness and session.
+Require a generation for an active checkpoint.
+The JavaScript verifier accepts its own exact bundled package version and reviewed `1.13.x`, `1.14.0`, and `1.15.0` state shapes.
+Use build-controlled package metadata for the bundled version, not a value inferred from checkout state.
+Keep the additional exact-version allowlist and compatibility receipt as global controls.
+Keep `schema_version` and `delegation-format` unchanged.
+Treat unsupported version/schema as `unknown` and non-empty valid `active.delegations` as `pass`.
+Treat an owner gate and non-applicable phases as `pass`, not stale work.
+Require one exact action row, a matching feature, and a supported checkbox in the last cell.
+Read only the verified chain to `state.json`, `active-requirements.json`, and `actions.md`.
+Cap each artifact at 256 KiB; reject non-regular files, unsafe components, and unreadable paths.
+Use raw bytes for stability checks and strict UTF-8 for parsing.
+Reread the checkpoint and action evidence before returning a contradiction.
+Return `unknown` on races or deadline exhaustion.
+Do not use `progress.jsonl`, Git recency, or a tool call to infer a new cursor.
+
+In standalone, keep the Claude Code and Codex `SessionStart` `compact|resume` registration and the existing prompt route.
+On compaction or resume, include a proven warning inside the existing recovery block.
+Keep an eligible anchor for a compatible owned checkpoint when action proof alone is unknown.
+Do not anchor an unsupported, unstable, or foreign checkpoint.
+Render Stop as a bounded notice only for a proven contradiction.
+Keep native Stop re-entry, foreign-session, and child guards.
+Keep OMP compaction delivery at `nextTurn` and the existing native versus legacy Stop capability split.
+Do not add `PreCompact`, a context percentage, a synthetic prompt, or a continuation request.
+
+### Installer and migration
+
+| Selector | Fresh `install` | `update` or `install` over existing | `hooks enable` |
+| --- | --- | --- | --- |
+| Absent or `standalone` | Offer eligible engines, unchecked. | Keep exact opt-ins; offer enable, disable, and explicit 1.15.0 repair. Verify retained entries against the new bundle. | Allow explicit opt-in for installed engines on a standalone installation. |
+| `global` | Do not offer or create a local recovery registration. | Upgrade existing compatible or exactly owned legacy routes to inert wrappers. Do not offer reactivation or repair that would recreate a missing route. | Refuse with the selected owner and no write. |
+| `off` | Do not offer or create a local recovery registration. | Upgrade existing exactly owned routes in place without activation. Preserve local opt-in for a later explicit `standalone` switch. | Allow explicit restore of an inert registration only after verifying compatible handler bytes. |
+| Invalid | Explain the error and allow only an inert fresh installation. | Refresh bundle handlers but leave registrations and receipts untouched. Report `migration pending`. | Refuse with the selector diagnostic and no write. |
+
+- In `lib/commands/install.js`, apply the selector before `runInstallPrompts` and validate again after optional uninstall-backup restoration.
+  Use `lib/installer/prompts.js` to limit `recoveryHookChoices` without changing satellite or unrelated choices.
+  Recheck the plan and selector inside `applyWhenIdle` before any recovery write.
+  Do not restore active recovery registrations from a backup.
+  After either restore option, check actual handler digests before any activation or compatibility receipt.
+- In `lib/commands/update.js`, separate migration of retained registrations from the user's enable, disable, and repair choices.
+  `chooseRecoveryHooks` must not bypass the selector when it expands `repair:<engine>`.
+  Recheck mode, selector revision and bytes, state, config baselines, and planned handler bytes under the checkout lock.
+  Refuse changed plans and require a new preview.
+  Plan migration even when no selection changed.
+  Show intended handler replacement, registration changes, and compatibility proof before confirmation.
+  Use the existing backup offer for replacements, including any owned extension replacement.
+  Refresh bundle handler bytes in every mode, subject to the existing edit policy and the inactive-route safety check below.
+- In `lib/commands/hooks.js`, validate all selected engines before applying an unscoped `enable`.
+  If one selected engine is ineligible, write nothing and name it.
+  Use the same locked selector check for `enable`.
+  Keep explicit `disable` and uninstall as user-directed cleanup; do not route migration through removal of OMP.
+  Warn that explicitly disabling OMP removes `reversa_session_identity`.
+  Make `hooks status` report mode, opt-in, compatibility receipt, pending repair, and drift separately.
+  Describe Codex hook definitions as configured, never as trusted.
+  For `omp: global`, report `global selected, no global OMP runner proven` unless the approved bridge is proven.
+  Do not infer OMP runner readiness from a local receipt or let absence reactivate the local reader.
+- In `lib/installer/recovery-hooks.js`, keep `planRecoveryHooks(root, state, { enable, disable })` as the registration planner.
+  Extend `planTarget`, `verifyRecoveryHookPlan`, `applyRecoveryHooks`, `verifyRecoveryHookFiles`, `recoveryRegistrationIssue`, and `recoveryStatus` for migration and proof.
+  Detect exact prior group fingerprints and pending fingerprints, not just a name or command substring.
+  Use checkout state and manifest hashes to prove ownership of files.
+  Treat exact-looking entries without ownership proof as manual, including entries in alternate configuration files.
+  Report those entries and do not adopt, overwrite, or remove them.
+
+Preserve unrelated settings, matchers, permission rules, and non-Reversa hook groups.
+Use compare-and-replace against the current file baselines.
+Upgrade `.omp/extensions/reversa-recovery.js` and the handlers in place when owned.
+If the existing entry already points to the new handler location, keep its bytes.
+Never unlink or remove the OMP extension as a migration step.
+Restart an affected harness before claiming that its running session uses the new code.
+When safe upgrade is unavailable, remove only exact legacy Claude Code or Codex groups with explicit consent at idle.
+Preserve drifted groups and require manual reconciliation.
+
+Before writes, retain final ownership fingerprints and write any pending intent needed to recover an interruption.
+Do not put `selector_version` on new or stale intent.
+Keep prior ownership proof until each removal succeeds.
+After writes, verify exact registrations, absence of competing recovery entries, and actual compatible handler digests.
+Only then finalize `.reversa/state.json#recovery_hooks.<engine>.selector_version: 1` and clear pending intent.
+Do not certify `--keep-edits`, unreadable alternates, duplicate routes, missing handlers, or partial writes unless exact proof remains valid.
+In global or off, refuse `--keep-edits` before applying if a retained registered handler would lack the selector gate.
+Report `route still active` when the current handler cannot be proven inert; do not proceed to cutover.
+On interruption, mark the route degraded until an idle retry verifies the result.
+Check canonical and alternate local files in Reversa status; let the global inventory verify effective Codex profile, main-worktree, and ancestor layers.
+
+### Tests gate before implementation
+
+Run the Reversa plan, tests, and fix gates in chat; do not install Reversa in its source checkout.
+After plan approval, agree on expected failures and verification before changing implementation.
+Run fixtures only in disposable checkouts and profiles.
+
+| Test surface | Required evidence |
+| --- | --- |
+| `scripts/test-reanchor.mjs` and shared parity check | Read the canonical `reversa-cases.json` by explicit path. Use the Rust fixture defaults and compare every row by name and verdict, including `foreign` at probe time. |
+| Historical control | Run legacy wrapper cases from `658fdf6` and confirm warnings on `legacy_warning` rows. Expect `unknown` for version/schema skew and `pass` for a live delegation in the new verifier. |
+| Selector and wrappers | Test absent, mixed owners, global, off, invalid/unreadable, strict schema and revision, unsafe paths, and a changed selector. Use a read trap to prove no evidence access in inactive modes, not just empty output. |
+| Shared selector corpus | Run the global branch's selector cases in Node and Rust. Include absence under a group-writable parent, ancestor links, relative XDG, unset `HOME`, BOM, missing `stop_mode`, and revisions `1.0`, `-1`, and `2^64`. |
+| Probe order | Add shared cases for null active with bad schema (`absent`) and foreign active with bad schema (`unknown`). Reserve `99.0.0` as the unqualified newer-version fixture. |
+| Evidence bounds | Test T042 checked and T045 open, owner gate, fork/foreign/child, duplicate or missing rows, feature mismatch, traversal, leaf and parent symlinks, and over-limit files. Force deterministic byte and path changes during reads. |
+| OMP wrapper | Test native Stop and qualified legacy `agent_end` separately. Recheck mode after a pending version lookup and check Stop re-entry, prompt context, and one compact block. Invoke the identity tool in every mode. |
+| `scripts/test-installer-lifecycle.mjs` | Test the command matrix, 1.14/1.15 upgrades, same-version repair, declined preview, backup/restore, installer lock refusal, and selector changes between preview and apply. |
+| Receipts and preservation | Test exact managed, receipt-free manual, duplicates, drift, pending before/after write, interrupted repair, edited handler with `--keep-edits`, and idempotence. Compare mixed permissions before migration and after rollback. |
+| Global coordination | Require owned proof from the Rust inventory before global output. After reinstalling an old CLI in the same disposable root, assert degraded status and no global Reversa Stop, anchor, or generic fallback. |
+
+Run the shared gate against Node and the global branch's `work_state::tests::shared_reversa_verdicts`.
+Keep ordinary `npm run verify` independent of the user's global checkout.
+Make an explicitly requested parity run fail if the corpus or Rust result is missing.
+Use disposable Git worktrees or extracted tarballs for historical controls.
+Model a legacy reinstall with a clean fixture install at the same inventoried path; do not bypass version-downgrade protection.
+Also run `wrxn-reversa@1.15.0 hooks enable` explicitly in a fixture where it can write.
+Verify that it can replace a compatible receipt without `selector_version` and that the global reader reports drift and stays silent.
+Old binaries cannot obey the selector; verify global silence without assuming the reinstalled local legacy route is itself silent.
+
+Reversa qualification owns these section F cases:
+
+| Case | Reversa evidence |
+| --- | --- |
+| Schema skew | Unsupported versions or schemas yield `unknown`, with no stale warning and no fallback. |
+| In-flight delegation | Checked T042 remains `pass` until delegation reconciliation. |
+| Hub/satellite | Hub owner gets the only local warning. No recovery activation or state write in the satellite. |
+
+Require these cross-repository results from the global plan's section G qualification.
+Reversa supplies checkout evidence and consumes the global results as release evidence, not runtime inputs.
+
+| Global test | Artifact to review |
+| --- | --- |
+| Explicit transition and reopen | Helper qualification record with the flow, feature, and generation pointer and wrong-owner or generation refusals. |
+| Uninventoried guidance | Status and event trace showing an inventory command and no recovery output or generic fallback. |
+| Disjoint versus overlapping writes | Stop trace proving disjoint tracking and overlap silence. |
+| One hub/satellite row | Global status and Stop trace proving one linked front and a warning only for the hub owner. |
+
+### Disposable native qualification
+
+Use fresh interactive Claude Code, Codex TUI, and OMP sessions with fixture projects.
+Isolate `HOME`, XDG roots, `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `PI_CONFIG_DIR`, and `PI_CODING_AGENT_DIR`.
+Canonicalize each fixture root so no macOS `/tmp`, `/var`, or `$TMPDIR` symlink remains in selector paths.
+Before a global run, require Rust status to accept the fixture selector.
+Use loopback-only providers with dummy keys and no copied auth, real MCP discovery, or live ai-memory configuration.
+Block non-loopback IPv4 and IPv6 egress.
+Stop if any fixture requires real login or real trust.
+Compare pre/post live configuration fingerprints and metadata-only Keychain digests.
+Do not read or change secret values.
+Seed Claude Code workspace trust only in the disposable profile and verify it has no approval prompt.
+Verify OMP loads the fixture `.omp/extensions` entry without an approval prompt by invoking its identity tool.
+
+For Codex, get the exact source keys and trusted hashes from the disposable app-server `hooks/list`.
+Prewrite `[projects."<absolute fixture path>"]` with `trust_level = "trusted"` in the disposable `CODEX_HOME/config.toml`.
+Prewrite one `[hooks.state."<native source key>"]` with the native `trusted_hash` per fixture hook.
+Verify the resulting registrations are trusted and enabled before the TUI run.
+Never ask the owner to click for a disposable profile.
+Use the interactive PTY to prove Stop visibility; `codex exec --json` does not prove it.
+
+Record one native recovery block after compaction and normal advisory Stop behavior in standalone.
+Use T042, T045, and a valid owner gate as positive and negative controls.
+Count one owner in migrated global mode and zero recovery owners in off mode.
+Keep OMP standalone until the owner approves the global bridge and disposable native qualification proves routing.
+Verify no duplicate warning, extra turn, policy-hook change, or broken OMP identity.
+Verify an old OMP runtime's fallback separately if that version remains supported.
+Close fixtures and providers after collecting the evidence.
+
+### Release and rollback gates
+
+| Release option | Effect | Risk | Reversibility |
+| --- | --- | --- | --- |
+| **Recommended: next minor, candidate `1.16.0`** | Adds a new owner-facing selector and verified migration; keeps the state schema compatible. | The global Rust reader rejects the candidate until it has version-specific compatibility proof. | Hold publication and cutover until qualified. Roll back checkout activation through `off`. |
+| Patch release | Treats the change as a repair to existing hook management. | Hides a new ownership contract under a patch number. | Same registry limits as a minor; reject unless the approved release scope changes. |
+| Local qualification only | Exercises candidate bytes with no registry or live-profile change. | No supported package for actual migration. | Discard the disposable artifacts or revert the branch; default until release approval. |
+
+Select the release version before native qualification and confirm it against npm `latest` in the authorized release workflow.
+Update `package.json`, both root version entries in `package-lock.json`, and the release notes.
+Document user-visible mode, repair, and trust behavior; keep this report out of the package.
+Build the tarball from the exact release commit.
+Record its digest and the shared corpus SHA-256 in the global compatibility receipt.
+Add the candidate's exact version to the Rust review and exercise a separate positive case on both readers.
+Keep the reserved newer-version fixture unknown.
+Require shared JS/Rust parity, `npm run verify`, bounded independent review, and native qualification using that tarball.
+Require a fresh standalone install from that tarball to recover and warn on T042.
+Publish only the qualified bytes and rerun affected qualification if any input changes.
+Run the repository's dry-run gate if the implementation changes what the installer writes.
+
+Publish only after a separate owner authorization and interactive npm approval.
+Follow the repository's `origin/main` fast-forward and exact release commit checks.
+Publishing is not reversible: tag changes or deprecation do not recall downloaded tarballs, and a published version cannot be reused.
+After an accepted upload, check registry version and integrity without retrying the upload.
+Push only the verified release commit as part of the authorized release.
+
+At cutover, select `off` with the affected harnesses stopped.
+Reconcile exact owned groups, handler bytes, compatibility receipts, and the owner-approved inventory.
+Select `global` one harness at a time and use a fresh session to prove one owner.
+To roll back, select `off` first and reconcile exact owned preimages against current settings.
+Restore owned inert groups through the selector-checked `hooks enable` path while off, after verifying current file baselines.
+Restore prior handler bytes from `.reversa/_backup/*.tar.gz` with the checkout idle guard and compare-and-replace.
+Verify archive members against recorded preimage digests and current files against recorded postimage digests.
+Restore only selector-compatible handler bytes while off; refuse mismatch and leave recovery disabled.
+Do not use a CLI downgrade or restore a whole mixed settings file.
+Restore only matching Codex trust rows after restoring their exact definitions; leave unrelated trust and permissions unchanged.
+Restore the prior compatible OMP handler in place, restart the harness, then select `standalone` explicitly.
+Never restore legacy wrappers while global ownership is active.
