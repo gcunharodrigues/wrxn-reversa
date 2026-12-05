@@ -1,4 +1,4 @@
-import { anchorFor, recoveryWarning } from './reanchor.mjs';
+import { anchorFor, readRecoverySelector, recoveryWarning } from './reanchor.mjs';
 
 const identity = ctx => ctx.agent.kind === 'main'
   ? { harness: 'omp', session: ctx.sessionManager.getSessionId() }
@@ -37,7 +37,7 @@ export function registerRecovery(pi, readVersion) {
   pi.on('session_stop', observe);
   // Older engines expose only agent_end. Do not request a continuation there.
   pi.on('agent_end', async (event, ctx) => {
-    if (!identity(ctx)) return;
+    if (!identity(ctx) || readRecoverySelector('omp').mode !== 'standalone') return;
     legacy ??= Promise.resolve().then(readVersion).then(version => {
       const match = /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/.exec(version ?? '');
       if (!match) return false;

@@ -1003,6 +1003,161 @@ async function recoveryUpdateSafety() {
   assert.match(recoveryCli(['status']), /claude-code: configured/);
 }
 
+function selectRecovery(mode, revision = 1) {
+  const root = join(process.env.XDG_CONFIG_HOME, 'agents');
+  mkdirSync(root, { recursive: true, mode: 0o700 });
+  writeFileSync(join(root, 'work-state.json'), JSON.stringify({
+    schema_version: 1, revision, family: 'work-state-recovery', stop_mode: 'observe',
+    owners: { claude: mode, codex: mode, omp: mode },
+  }), { mode: 0o600 });
+}
+
+async function recoverySelectorEnable() {
+  selectedForInstall = ['claude-code', 'codex', 'omp'];
+  await fixture();
+  const installed = text(STATE);
+  for (const mode of ['global', 'invalid']) {
+    selectRecovery(mode);
+    assert.match(recoveryCli(['enable'], { status: 1 }), new RegExp(mode, 'i'));
+    assert.equal(text(STATE), installed);
+    assert.ok(!existsSync('.claude/settings.local.json') && !existsSync('.codex/hooks.json'));
+    assert.ok(!existsSync('.omp/extensions/reversa-recovery.js'));
+  }
+  selectRecovery('off');
+  recoveryCli(['enable', '--engine=codex']);
+  assert.ok(existsSync('.codex/hooks.json'), 'off permits explicit restoration of an inert route');
+  assert.equal(state().recovery_hooks.codex.selector_version, 1, 'verified inert registration gets a compatibility receipt');
+  const codex = recoveryCli(['status', '--engine=codex']);
+  assert.match(codex, /\boff\b/i);
+  assert.match(codex, /review trust|not verified/i);
+}
+
+async function recoverySelectorUpdate() {
+  selectedForInstall = ['claude-code', 'codex', 'omp'];
+  selectedRecoveryHooks = ['claude-code', 'codex', 'omp'];
+  await fixture();
+  const paths = ['.claude/settings.local.json', '.codex/hooks.json', '.omp/extensions/reversa-recovery.js'];
+  const handler = '.reversa/hooks/reanchor-omp.mjs';
+  const previous = state();
+  previous.version = '1.14.0';
+  for (const record of Object.values(previous.recovery_hooks)) delete record.selector_version;
+  setState(previous);
+  const mixed = JSON.parse(text(paths[0]));
+  mixed.permissions = { allow: ['Read'] };
+  writeFileSync(paths[0], JSON.stringify(mixed));
+  const registrations = snapshot(paths);
+  const currentHandler = text(handler);
+  writeFileSync(handler, `${currentHandler}\n// old local handler bytes\n`);
+  selectRecovery('global');
+  await update(['--keep-edits']);
+  assert.equal(process.exitCode, 1, 'cannot retain an unverified active OMP handler in global mode');
+  assert.deepEqual(snapshot(paths), registrations);
+  assert.deepEqual(state(), previous);
+  await update();
+  assert.equal(process.exitCode, 0);
+  assert.equal(text(handler), currentHandler);
+  assert.deepEqual(snapshot(paths), registrations, 'migration preserves mixed settings and the OMP entry');
+  for (const engine of selectedForInstall) {
+    assert.equal(state().recovery_hooks[engine].selector_version, 1, `${engine} migration must publish verified compatibility`);
+  }
+  assert.match(recoveryCli(['status', '--engine=omp']), /global selected.*no global OMP runner proven/i);
+  unlinkSync(paths[1]);
+  await update();
+  assert.ok(!existsSync(paths[1]), 'global update must not implicitly repair the missing Codex route');
+  assert.match(recoveryCli(['status', '--engine=codex']), /missing|drift/i);
+}
+
+async function recoverySelectorRace() {
+  selectedForInstall = ['claude-code', 'codex'];
+  await fixture();
+  const handler = '.reversa/hooks/reanchor.mjs';
+  writeFileSync(handler, `${text(handler)}\n// state of handler at preview\n`);
+  const before = snapshot([STATE, MANIFEST, handler]);
+  selectRecovery('standalone');
+  selectedUpdateHooks = [['claude-code']];
+  ownOnUpdateConfirm = () => selectRecovery('global', 2);
+  await update();
+  assert.equal(process.exitCode, 1, 'selector changed between preview and locked apply');
+  assert.deepEqual(snapshot([STATE, MANIFEST, handler]), before);
+  assert.ok(!existsSync('.claude/settings.local.json'));
+}
+
+async function recoverySelectorInstall() {
+  selectedForInstall = ['claude-code', 'codex', 'omp'];
+  selectedRecoveryHooks = ['claude-code', 'codex', 'omp'];
+  selectRecovery('global');
+  await fixture();
+  assert.equal(state().recovery_hooks, undefined, 'fresh global install must not activate project recovery');
+  assert.ok(!existsSync('.claude/settings.local.json') && !existsSync('.codex/hooks.json'));
+  assert.ok(!existsSync('.omp/extensions/reversa-recovery.js'));
+}
+
+async function recoverySelectorTrackedRefresh() {
+  selectedForInstall = ['claude-code', 'codex', 'omp'];
+  selectedRecoveryHooks = ['claude-code', 'codex', 'omp'];
+  await fixture();
+  const handler = '.reversa/hooks/reanchor.mjs';
+  const bundled = text(handler);
+  const old = bundled.replace(/const bundledVersion = '[^']+'/u, "const bundledVersion = '1.14.0'");
+  assert.notEqual(old, bundled);
+  const installed = state();
+  for (const mode of ['standalone', 'global', 'off']) {
+    const legacy = structuredClone(installed);
+    legacy.version = '1.14.0';
+    for (const record of Object.values(legacy.recovery_hooks)) delete record.selector_version;
+    setState(legacy);
+    writeFileSync(handler, old);
+    const index = loadManifest(process.cwd());
+    index[manifest().get(handler).key] = hashFile(handler);
+    saveManifest(process.cwd(), index);
+    selectRecovery(mode);
+    await update();
+    assert.equal(process.exitCode, 0, `${mode}: an unmodified tracked handler must refresh`);
+    assert.equal(text(handler), bundled);
+    for (const engine of selectedForInstall) assert.equal(state().recovery_hooks[engine].selector_version, 1);
+  }
+}
+
+async function recoverySelectorKeepEdits() {
+  selectedForInstall = ['claude-code', 'codex'];
+  selectedRecoveryHooks = ['claude-code'];
+  await fixture();
+  const handler = '.reversa/hooks/reanchor.mjs';
+  const edited = `${text(handler)}\n// user change\n`;
+  writeFileSync(handler, edited);
+  const legacy = state();
+  legacy.version = '1.14.0';
+  delete legacy.recovery_hooks['claude-code'].selector_version;
+  setState(legacy);
+  await update(['--keep-edits']);
+  assert.equal(process.exitCode, 0, 'standalone keeps edits without disabling the route');
+  assert.equal(text(handler), edited);
+  assert.equal(state().recovery_hooks['claude-code'].selector_version, undefined);
+  assert.match(recoveryCli(['status', '--engine=claude-code']), /migration pending/i);
+  const local = '.claude/settings.local.json';
+  const manual = '.claude/settings.json';
+  renameSync(local, manual);
+  const withoutReceipt = state();
+  delete withoutReceipt.recovery_hooks;
+  setState(withoutReceipt);
+  const before = snapshot([STATE, MANIFEST, manual, handler]);
+  for (const mode of ['global', 'off']) {
+    selectRecovery(mode);
+    await update(['--keep-edits']);
+    assert.equal(process.exitCode, 1, `${mode}: receipt-free manual route cannot keep an unverified handler`);
+    assert.deepEqual(snapshot([STATE, MANIFEST, manual, handler]), before);
+  }
+}
+
+const selectorScenarios = {
+  'recovery-selector-enable': recoverySelectorEnable,
+  'recovery-selector-update': recoverySelectorUpdate,
+  'recovery-selector-race': recoverySelectorRace,
+  'recovery-selector-install': recoverySelectorInstall,
+  'recovery-selector-tracked-refresh': recoverySelectorTrackedRefresh,
+  'recovery-selector-keep-edits': recoverySelectorKeepEdits,
+};
+
 function recoveryCli(args, { prefix = [], status = 0 } = {}) {
   const run = spawnSync(process.execPath, [...prefix, CLI, 'hooks', ...args], { encoding: 'utf8', timeout: 3000 });
   assert.ifError(run.error);
@@ -1092,6 +1247,7 @@ const SCENARIOS = {
   'recovery-invalid': recoveryInvalidRegistration,
   'recovery-interrupted': recoveryInterruptedEnable,
   'recovery-manual': recoveryManualRegistration,
+  ...selectorScenarios,
   'custom-agent-boundaries': customAgentBoundaries,
   'shared-directory-alias': sharedDirectoryAlias,
   'unsafe-skill-directory': unsafeSkillDirectory,
@@ -1126,6 +1282,7 @@ let skillsLanguage;
 let specsPrompts = 0;
 const registryCalls = [];
 if (scenario) {
+  process.env.XDG_CONFIG_HOME = join(realpathSync(process.cwd()), '.fixture-xdg');
   const prompt = inquirer.prompt;
   const fetch = globalThis.fetch;
   Object.defineProperty(process.stdin, 'isTTY', { value: true, configurable: true });
@@ -1192,6 +1349,7 @@ if (scenario) {
       'satellite', 'satellite-en', 'role', 'kit-findings'];
     cases.push('recovery-hooks', 'recovery-update-menu', 'recovery-update-safety', 'recovery-invalid', 'recovery-interrupted', 'recovery-manual');
     if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback', 'shared-directory-alias', 'unsafe-skill-directory');
+    if (CAN_LINK) cases.push(...Object.keys(selectorScenarios));
     for (const name of cases) {
       const cwd = join(tmp, name);
       mkdirSync(cwd);
@@ -1278,7 +1436,8 @@ if (scenario) {
         assert.match(stdout, /Keep .*hooks\.json/);
       } else if (name === 'recovery-manual') {
         assert.match(stdout, /Keep .*\.claude\/settings\.json/);
-      } else if (!['recovery-interrupted', 'linked-layout', 'shared-directory-alias', 'unsafe-skill-directory', 'kit-findings', 'recovery-hooks'].includes(name)) {
+      } else if (!Object.hasOwn(selectorScenarios, name)
+        && !['recovery-interrupted', 'linked-layout', 'shared-directory-alias', 'unsafe-skill-directory', 'kit-findings', 'recovery-hooks'].includes(name)) {
         assert.match(stdout, name === 'update' ? /Keep .*reversa-add\/notes.md/ : /Remove .*reversa-add\/notes.md/);
         if (name !== 'update') assert.match(stdout, /Backup of the removed files: _reversa_backup\/.+\.tar\.gz/);
         assert.match(stdout, /Remove .*reversa-forward\/SKILL.md/);
