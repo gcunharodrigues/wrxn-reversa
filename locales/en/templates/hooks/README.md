@@ -43,54 +43,22 @@ Requirement: Node.js 18+ available on the PATH (the same one the Reversa install
 
 Remove the block above from `.claude/settings.json`. The file `.reversa/hooks/check-legacy-policy.mjs` can stay; it only acts when the settings file references it.
 
-## Session recovery (optional)
+## Recovery and verification (optional)
 
-The installer ships these handlers without enabling them.
-They read the checkout's active Reversa position for the matching native session.
-They do not acquire ownership, write project files, or start a model turn.
-Use manual recovery from the installed `reversa/references/modo-de-execucao.md` when the handler is disabled, or when no native identity is available.
-If you supply `REVERSA_SESSION_ID` at launch, set it to the verified native ID of that session, not to another session's owner in `state.json`.
+Installation offers recovery hooks by engine and leaves them off by default.
+To enable hooks later, run `npx wrxn-reversa hooks enable --engine=claude-code` from the project root.
+Use `codex` or `omp` for the other supported engines.
+Use `hooks status` to see the configuration and `hooks disable --engine=<id>` to remove only the entries that Reversa created.
+Restart the engine after enabling or disabling hooks.
 
-### Claude Code
+Generated registrations are local; do not add them to Git.
+The installer uses `.claude/settings.local.json`, `.codex/hooks.json`, or `.omp/extensions/reversa-recovery.js`.
+In Codex, review and trust the exact hooks in `/hooks` before use.
+In OMP, open the project from its root to discover the local extension.
+Do not use both the local extension and the manual `--extension` option for the same hook.
+If a global runner already manages Reversa recovery, leave the project hooks off.
 
-Append these handlers to the project's `.claude/settings.json` or `.claude/settings.local.json`.
-Replace the example absolute path with the installed path.
-Keep any existing handler entries.
-
-```json
-{
-  "hooks": {
-    "SessionStart": [{
-      "matcher": "compact|resume",
-      "hooks": [{"type": "command", "command": "node \"/absolute/project/.reversa/hooks/reanchor.mjs\" claude-code", "timeout": 1}]
-    }],
-    "UserPromptSubmit": [{
-      "hooks": [{"type": "command", "command": "node \"/absolute/project/.reversa/hooks/reanchor.mjs\" claude-code", "timeout": 1}]
-    }]
-  }
-}
-```
-
-### Codex
-
-Add the same `hooks` entries to the trusted project's `.codex/hooks.json`.
-Replace `claude-code` at the end of each command with `codex`.
-Review the exact entries in Codex `/hooks` before granting trust.
-Do not bypass the trust check.
-
-### OMP
-
-Opt in at launch:
-
-```sh
-omp --extension "/absolute/project/.reversa/hooks/reanchor-omp.mjs"
-```
-
-The extension supplies the native main-session identity and adds a position hint on the next applicable model request.
-After compaction it queues context without requesting another turn.
-
-### Disable recovery hooks
-
-Remove only the added Claude Code or Codex hook entries and restart the session.
-In OMP, omit the extension flag on the next launch.
-Leave the saved checkpoints and installed handler files intact.
+Recovery shows the owner session's position and warns if `actions.md` already marks its current action complete.
+At the end of the turn, the hook warns without blocking or starting a new turn.
+Hooks do not repair state, grant ownership, or replace human approval.
+When hooks are off, follow manual recovery in `reversa/references/modo-de-execucao.md`.

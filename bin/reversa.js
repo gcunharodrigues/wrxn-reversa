@@ -18,6 +18,7 @@ const commands = {
   'export-diagrams':  () => import('../lib/commands/export-diagrams.js'),
   role:               () => import('../lib/commands/role.js'),
   repo:               () => import('../lib/commands/repo.js'),
+  hooks:               () => import('../lib/commands/hooks.js'),
 };
 
 if (!command || command === '--help' || command === '-h') {
@@ -39,6 +40,8 @@ if (!command || command === '--help' || command === '-h') {
                                --impeccable=skip|<version>|bundled
                                  mantém, fixa na versão já instalada ou usa a versão do pacote
     status             Mostra o estado atual da análise
+    hooks              Ativa, desativa ou consulta os hooks de retomada do projeto
+                       hooks <enable|disable|status> [--engine=claude-code|codex|omp]
     uninstall          Remove o Reversa do projeto
     add-engine         Adiciona suporte a uma engine
                        Opções: --keep-edits  mantém arquivos de skill alterados localmente

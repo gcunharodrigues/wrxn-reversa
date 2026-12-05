@@ -116,6 +116,9 @@ For each phase, in the order Setup, Tests, Core, Integration, Polish (`Preparaç
 3. For the independent set, identify the subset marked `[//]`
    3.1. Execute that subset treating each action as a coherent block, but report each one separately
 4. Execute the remaining actions of the set sequentially
+   Record the initial work-block position with `checkpoint` and start `step` with `T042 [<feature-dir>]` to identify the current action.
+   Do not checkpoint during an in-flight file-list delegation, or change `step` before you import artifacts from that delegation.
+   Before a pause, save verified progress and update the position to the actual next action or the gate awaiting a reply.
    4.1. In a test action (the Tests phase, or a test action that comes before its implementation), run the new test: each test case of new or changed behavior must fail for the expected reason, and a missing module counts as that reason; a test case that protects preserved behavior may pass. Record `status: red` in progress and mark `[X]`, because this is not a failure of the action. A test case of new or changed behavior that passes before the implementation does not stop the phase: record `status: unexpected-green` in progress, mark `[X]`, continue, and name the case in the final report. A test case that fails for another reason is a failure. In an implementation action, run the tests linked to it; a red case there is a failure of the action only when it fails for a reason that this action should resolve (a module that a later action creates does not count). A test action with one `red` case and one `unexpected-green` case writes one progress line for each status.
 5. After each action:
    5.1. Update `feature-dir/actions.md`, changing `[ ]` to `[X]`, with a direct edit by the owner session after it rereads the file, or through the `write` helper.

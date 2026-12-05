@@ -842,6 +842,144 @@ async function kitFindings() {
   }
 }
 
+async function recoveryHooks() {
+  selectedForInstall = ['claude-code', 'codex', 'omp'];
+  selectedRecoveryHooks = ['codex'];
+  mkdirSync('checkout with spaces');
+  process.chdir('checkout with spaces');
+  const claude = '.claude/settings.local.json';
+  const codex = '.codex/hooks.json';
+  const omp = '.omp/extensions/reversa-recovery.js';
+  const personal = { hooks: { UserPromptSubmit: [{ hooks: [{ type: 'command', command: 'personal-check' }] }] } };
+  mkdirSync('.codex');
+  writeFileSync(codex, JSON.stringify(personal));
+  await fixture();
+  assert.ok(!existsSync(claude) && !existsSync(omp));
+  const hooks = (...args) => {
+    const result = spawnSync(process.execPath, [CLI, 'hooks', ...args], { encoding: 'utf8', timeout: 3000 });
+    assert.ifError(result.error);
+    return result;
+  };
+  const run = (...args) => {
+    const result = hooks(...args);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    return result.stdout;
+  };
+  const afterInstall = text(codex);
+  assert.match(run('status'), /codex: configured/);
+  assert.match(afterInstall, /checkout with spaces.*reanchor\.mjs/);
+  const idle = state();
+  const session = 'recovery-hook-owner';
+  setState({ ...idle, active: {
+    flow: 'forward', agent: 'reversa-coding', orchestrator: 'reversa-forward',
+    step: 'T042', step_index: null, step_total: null, status: 'working', mode: 'inline',
+    skill_path: join(process.cwd(), SHARED, 'reversa-coding/SKILL.md'),
+    owner: { harness: 'codex', session, generation: 'test' }, delegations: [],
+  } });
+  for (const command of ['enable', 'disable']) {
+    const refused = hooks(command, '--engine=codex');
+    assert.equal(refused.status, 1, refused.stdout + refused.stderr);
+    assert.match(refused.stdout, /recovery-hook-owner/);
+    assert.equal(text(codex), afterInstall);
+  }
+  setState(idle);
+  assert.deepEqual(JSON.parse(afterInstall).hooks.UserPromptSubmit[0], personal.hooks.UserPromptSubmit[0]);
+  run('enable', '--engine=codex');
+  assert.equal(text(codex), afterInstall);
+  run('enable', '--engine=claude-code');
+  run('enable', '--engine=omp');
+  assert.match(text(claude), /reanchor\.mjs/);
+  assert.match(text(omp), /reanchor-omp\.mjs/);
+  assert.match(run('status'), /omp: configured/);
+  await update();
+  assert.equal(text(codex), afterInstall);
+  run('disable', '--engine=codex');
+  assert.deepEqual(JSON.parse(text(codex)), personal);
+  assert.match(run('status'), /codex: off/);
+  run('enable', '--engine=codex');
+  const custom = { ...personal, extra: true, hooks: JSON.parse(text(codex)).hooks };
+  writeFileSync(codex, JSON.stringify(custom));
+  await uninstall();
+  assert.deepEqual(JSON.parse(text(codex)), { ...personal, extra: true });
+  assert.ok(!existsSync(claude) && !existsSync(omp));
+  assert.ok(!existsSync(STATE));
+}
+
+function recoveryCli(args, { prefix = [], status = 0 } = {}) {
+  const run = spawnSync(process.execPath, [...prefix, CLI, 'hooks', ...args], { encoding: 'utf8', timeout: 3000 });
+  assert.ifError(run.error);
+  assert.equal(run.status, status, run.stdout + run.stderr);
+  return run.stdout + run.stderr;
+}
+
+async function recoveryInvalidRegistration() {
+  const claude = '.claude/settings.local.json';
+  const codex = '.codex/hooks.json';
+  selectedForInstall = ['claude-code', 'codex'];
+  selectedRecoveryHooks = selectedForInstall;
+  await fixture();
+  const config = JSON.parse(text(claude));
+  config.hooks.Stop[0].hooks[0].timeout = 9;
+  writeFileSync(claude, JSON.stringify(config));
+  writeFileSync(codex, '{ invalid');
+  assert.match(recoveryCli(['disable']), /Keep .*settings\.local\.json.*Stop/);
+  const remaining = JSON.parse(text(claude));
+  assert.deepEqual(remaining.hooks, { Stop: config.hooks.Stop });
+  assert.equal(text(codex), '{ invalid');
+  if (CAN_LINK) {
+    unlinkSync(codex);
+    writeFileSync('external-settings.json', '{"personal":true}');
+    symlinkSync('../external-settings.json', codex);
+  }
+  await uninstall();
+  assert.ok(!existsSync(STATE));
+  assert.deepEqual(JSON.parse(text(claude)), remaining);
+  if (CAN_LINK) {
+    assert.ok(lstatSync(codex).isSymbolicLink());
+    assert.equal(text('external-settings.json'), '{"personal":true}');
+  } else assert.equal(text(codex), '{ invalid');
+}
+
+async function recoveryInterruptedEnable() {
+  selectedForInstall = ['claude-code', 'codex'];
+  await fixture();
+  const claude = '.claude/settings.local.json';
+  const codex = '.codex/hooks.json';
+  const fail = `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
+const rename = fs.renameSync;
+fs.renameSync = (from, to) => {
+  if (to === process.cwd() + ${JSON.stringify(`/${codex}`)} || to.replaceAll('\\\\', '/') === process.cwd().replaceAll('\\\\', '/') + ${JSON.stringify(`/${codex}`)}) {
+    throw Object.assign(new Error('Intent-to-registration interruption'), { code: 'EACCES' });
+  }
+  return rename(from, to);
+}; syncBuiltinESMExports();`;
+  assert.match(recoveryCli(['enable'], { prefix: ['--import', `data:text/javascript,${encodeURIComponent(fail)}`], status: 1 }), /Intent-to-registration interruption/);
+  assert.ok(existsSync(claude) && !existsSync(codex));
+  assert.match(recoveryCli(['status']), /claude-code: configured/);
+  assert.match(recoveryCli(['status']), /codex: registration missing/);
+  const configured = text(claude);
+  recoveryCli(['enable']);
+  assert.equal(text(claude), configured);
+  assert.match(recoveryCli(['status']), /codex: configured/);
+  recoveryCli(['disable']);
+  assert.ok(!existsSync(claude) && !existsSync(codex));
+  await uninstall();
+  assert.ok(!existsSync(STATE));
+}
+
+async function recoveryManualRegistration() {
+  const manual = '.claude/settings.json';
+  selectedForInstall = ['claude-code', 'codex'];
+  await fixture();
+  const setup = JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: 'command', command: 'node ".reversa/hooks/reanchor.mjs" claude-code' }] }] } });
+  writeFileSync(manual, setup);
+  assert.match(recoveryCli(['enable', '--engine=claude-code'], { status: 1 }), /duplicate Reversa recovery registration/);
+  assert.ok(!existsSync('.claude/settings.local.json'));
+  await uninstall();
+  assert.equal(text(manual), setup);
+  assert.ok(!existsSync(STATE));
+}
+
 const SCENARIOS = {
   update: () => updateCases(),
   blocks: blockCases,
@@ -850,6 +988,10 @@ const SCENARIOS = {
   legacy: legacyCases,
   language: languageCases,
   ownership: ownershipCases,
+  'recovery-hooks': recoveryHooks,
+  'recovery-invalid': recoveryInvalidRegistration,
+  'recovery-interrupted': recoveryInterruptedEnable,
+  'recovery-manual': recoveryManualRegistration,
   'custom-agent-boundaries': customAgentBoundaries,
   'shared-directory-alias': sharedDirectoryAlias,
   'unsafe-skill-directory': unsafeSkillDirectory,
@@ -876,6 +1018,7 @@ let restoreAnswer = 'none';
 let roleAnswer = 'keep';
 let ownOnUpdateConfirm;
 let selectedForInstall = ['claude-code', 'codex', 'gemini-cli'];
+let selectedRecoveryHooks;
 let selectedForAdd = [];
 let skillsLanguage;
 let specsPrompts = 0;
@@ -891,7 +1034,7 @@ if (scenario) {
           engines: selectedForInstall,
           project_name: 'Installer test', user_name: 'Test user', chat_language: 'pt-br',
           doc_language: 'English', skills_language: skillsLanguage, output_folder: '_reversa_sdd', git_strategy: 'commit', answer_mode: 'chat',
-          role: 'standalone',
+          role: 'standalone', recovery_hooks: selectedRecoveryHooks,
         };
         case 'strategy': {
           const file = /"(.+)"/.exec(question.message)[1];
@@ -926,6 +1069,7 @@ if (scenario) {
   try {
     const cases = ['update', 'uninstall', 'uninstall-outside', 'blocks', 'uninstall-blocks', 'size', 'legacy', 'language', 'ownership', 'custom-agent-boundaries',
       'satellite', 'satellite-en', 'role', 'kit-findings'];
+    cases.push('recovery-hooks', 'recovery-invalid', 'recovery-interrupted', 'recovery-manual');
     if (CAN_LINK) cases.push('uninstall-link', 'linked-layout', 'mirror-migration', 'mirror-uninstall', 'mirror-rollback', 'shared-directory-alias', 'unsafe-skill-directory');
     for (const name of cases) {
       const cwd = join(tmp, name);
@@ -1000,7 +1144,12 @@ if (scenario) {
         assert.match(stdout, /Cannot make this repository a satellite: it has flow state \(_reversa_forward\/\)/);
         assert.match(stdout, /Cannot make this repository a satellite: it has flow state \(completed phases\)/);
         assert.match(stdout, /run `repo remove web` in the hub/);
-      } else if (!['linked-layout', 'shared-directory-alias', 'unsafe-skill-directory', 'kit-findings'].includes(name)) {
+      } else if (name === 'recovery-invalid') {
+        assert.match(stdout, /Keep .*settings\.local\.json.*Stop/);
+        assert.match(stdout, /Keep .*hooks\.json/);
+      } else if (name === 'recovery-manual') {
+        assert.match(stdout, /Keep .*\.claude\/settings\.json/);
+      } else if (!['recovery-interrupted', 'linked-layout', 'shared-directory-alias', 'unsafe-skill-directory', 'kit-findings', 'recovery-hooks'].includes(name)) {
         assert.match(stdout, name === 'update' ? /Keep .*reversa-add\/notes.md/ : /Remove .*reversa-add\/notes.md/);
         if (name !== 'update') assert.match(stdout, /Backup of the removed files: _reversa_backup\/.+\.tar\.gz/);
         assert.match(stdout, /Remove .*reversa-forward\/SKILL.md/);

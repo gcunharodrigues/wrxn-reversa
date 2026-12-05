@@ -116,6 +116,9 @@ Para cada fase, na ordem Preparação, Testes, Núcleo, Integração, Polimento:
 3. Para o conjunto independente, identifique sub-conjunto marcado `[//]`
    3.1. Execute esse sub-conjunto pensando em cada ação como bloco coerente, mas relate à parte
 4. Execute as demais ações do conjunto sequencialmente
+   Marque a posição inicial do bloco com `checkpoint` e use `T042 [<feature-dir>]` no começo de `step` para identificar a ação em andamento.
+   Não faça checkpoint com delegação de lista de arquivos em andamento, nem mude `step` antes de importar os artefatos dessa delegação.
+   Antes de pausar, salve o progresso verificado e atualize a posição para a próxima ação real ou para o gate que aguarda resposta.
    4.1. Numa ação de teste (fase Testes, ou ação de teste que precede sua implementação), rode o teste novo: cada caso de comportamento novo ou alterado deve falhar pelo motivo esperado, e módulo ausente conta como esse motivo; um caso que protege comportamento preservado pode passar. Registre `status: red` no progress e marque `[X]`, porque isso não é falha da ação. Um caso de comportamento novo ou alterado que passa antes da implementação não para a fase: registre `status: unexpected-green` no progress, marque `[X]`, continue e cite o caso no relatório final. Um caso que falha por outro motivo é falha. Numa ação de implementação, rode os testes ligados a ela; um caso vermelho ali é falha da ação só quando falha por motivo que esta ação deveria resolver (um módulo que uma ação posterior cria não conta). Uma ação de teste com um caso `red` e outro `unexpected-green` escreve uma linha de progress para cada status.
 5. Após cada ação:
    5.1. Atualize `feature-dir/actions.md`, mudando `[ ]` para `[X]`, por edição direta da sessão dona depois de reler o arquivo, ou pelo helper `write`.

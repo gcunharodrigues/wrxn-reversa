@@ -1,4 +1,4 @@
-import { anchorFor } from './reanchor.mjs';
+import { anchorFor, recoveryWarning } from './reanchor.mjs';
 
 const identity = ctx => ctx.agent.kind === 'main'
   ? { harness: 'omp', session: ctx.sessionManager.getSessionId() }
@@ -10,6 +10,11 @@ function anchor(ctx) {
 }
 
 export default function reanchor(pi) {
+  registerRecovery(pi, async () => (await import('@oh-my-pi/pi-coding-agent')).VERSION);
+}
+
+export function registerRecovery(pi, readVersion) {
+  let legacy;
   pi.on('before_agent_start', (event, ctx) => {
     if (event.reason !== 'prompt') return;
     const value = anchor(ctx);
@@ -20,6 +25,26 @@ export default function reanchor(pi) {
   pi.on('session_compact', (_event, ctx) => {
     const value = anchor(ctx);
     if (value) pi.sendMessage({ customType: 'reversa-position', content: value, display: false }, { deliverAs: 'nextTurn' });
+  });
+
+  function observe(event, ctx) {
+    const current = identity(ctx);
+    if (!current || event.stop_hook_active === true || (event.session_id && event.session_id !== current.session)) return;
+    const warning = recoveryWarning(ctx.cwd, current);
+    if (warning) ctx.ui?.notify(warning, 'warning');
+  }
+
+  pi.on('session_stop', observe);
+  // Older engines expose only agent_end. Do not request a continuation there.
+  pi.on('agent_end', async (event, ctx) => {
+    if (!identity(ctx)) return;
+    legacy ??= Promise.resolve().then(readVersion).then(version => {
+      const match = /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/.exec(version ?? '');
+      if (!match) return false;
+      const [, major, minor, patch] = match.map(Number);
+      return major < 19 || (major === 19 && (minor < 4 || (minor === 4 && patch < 1)));
+    }).catch(() => false);
+    if (await legacy) observe(event, ctx);
   });
 
   pi.registerTool({
